@@ -276,6 +276,21 @@ export default function Recommendations(){
 
                         </p>
 
+                        {item.Recommended_Species && (
+                            <p className="recommendation-species">
+                                <TreePine size={16}/>
+                                Species:
+                                <b>{item.Recommended_Species}</b>
+                            </p>
+                        )}
+
+                        {item.Why_This_Ward && (
+                            <div className="recommendation-why">
+                                <strong>Why this ward?</strong>
+                                <span>{item.Why_This_Ward}</span>
+                            </div>
+                        )}
+
 
 
 

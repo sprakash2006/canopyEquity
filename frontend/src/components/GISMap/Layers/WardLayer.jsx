@@ -1,5 +1,6 @@
 import { GeoJSON } from "react-leaflet";
 import { useEffect, useState, useRef } from "react";
+import { API_BASE_URL } from "../../../services/api";
 
 export default function WardLayer({
 
@@ -17,7 +18,7 @@ export default function WardLayer({
 
     useEffect(() => {
 
-        fetch("http://127.0.0.1:8000/outputs/ward_rankings_web.geojson")
+        fetch(`${API_BASE_URL}/outputs/ward_rankings_web.geojson`)
 
             .then((res) => {
 

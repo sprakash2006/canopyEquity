@@ -12,6 +12,7 @@ from backend.recommendation_engine.water_feasibility import WaterFeasibility
 from backend.recommendation_engine.carbon_model import CarbonModel
 from backend.recommendation_engine.cooling_model import CoolingModel
 from backend.recommendation_engine.final_recommendation import FinalRecommendation
+from backend.recommendation_engine.species_recommender import SpeciesRecommender
 from backend.recommendation_engine.exporter import RecommendationExporter
 
 
@@ -119,6 +120,9 @@ def run():
     )
 
     wards = final.compute()
+
+    species = SpeciesRecommender(wards)
+    wards = species.compute()
 
 
     print("\nFINAL RECOMMENDATION COMPLETED")

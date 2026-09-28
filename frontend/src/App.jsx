@@ -11,6 +11,7 @@ import Recommendations from "./pages/Recommendations/Recommendations";
 import Reports from "./pages/Reports/Reports";
 import Downloads from "./pages/Downloads/Downloads";
 import Settings from "./pages/Settings/Settings";
+import Runs from "./pages/Runs/Runs";
 
 function App() {
     return (
@@ -60,6 +61,7 @@ function App() {
                     path="downloads"
                     element={<Downloads />}
                 />
+                <Route path="runs" element={<Runs />} />
 
                 <Route
                     path="settings"

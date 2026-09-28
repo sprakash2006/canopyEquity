@@ -7,6 +7,7 @@ import {
     Trees,
     FileBarChart2,
     Download,
+    History,
     Settings,
     ChevronLeft,
     ChevronRight,
@@ -57,6 +58,11 @@ const menuItems = [
         title: "Downloads",
         icon: Download,
         path: "/downloads",
+    },
+    {
+        title: "Run History",
+        icon: History,
+        path: "/runs",
     },
     {
         title: "Settings",

@@ -22,6 +22,7 @@ rasters["benefit"] (0-1)
 
 
 import numpy as np
+from backend.impact_engine.weighting import validated_weights
 
 
 
@@ -32,30 +33,8 @@ class BenefitEngine:
     def __init__(self):
 
 
-        self.weights = {
-
-
-            # Heat stress contribution
-
-            "heat": 0.35,
-
-
-            # Existing canopy deficiency
-
-            "canopy": 0.30,
-
-
-            # Human vulnerability
-
-            "vulnerability": 0.20,
-
-
-            # Vegetation deficit
-
-            "vegetation": 0.15
-
-
-        }
+        self.weights = validated_weights()
+        self.weighting_method = "expert_mcda"
 
 
 

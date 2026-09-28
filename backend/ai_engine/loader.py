@@ -60,10 +60,13 @@ class ModelLoader:
             map_location="cpu"
         )
 
-        missing_keys, unexpected_keys = self.model.load_state_dict(
-            checkpoint,
-            strict=False
-        )
+        missing_keys, unexpected_keys = self.model.load_state_dict(checkpoint, strict=False)
+
+        if missing_keys or unexpected_keys:
+            raise RuntimeError(
+                "Checkpoint is incompatible with the configured SegFormer model. "
+                f"Missing keys: {len(missing_keys)}; unexpected keys: {len(unexpected_keys)}."
+            )
 
         # --------------------------------------------------
         # Move to device

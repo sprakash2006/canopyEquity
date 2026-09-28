@@ -21,9 +21,8 @@ class RasterTiler:
 
             uploads = Path("uploads")
 
-            tif_files = sorted(uploads.glob("*.tif")) + sorted(
-                uploads.glob("*.tiff")
-            )
+            latest = uploads / "latest.tif"
+            tif_files = [latest] if latest.exists() else []
 
             if len(tif_files) > 0:
 
@@ -90,6 +89,11 @@ class RasterTiler:
             )
 
         self.dataset = rasterio.open(self.raster_path)
+
+        if self.dataset.count != 13:
+            raise ValueError(
+                f"CanopyAI requires exactly 13 bands; received {self.dataset.count}."
+            )
 
         print(f"Raster Path : {self.raster_path}")
         print(f"Width       : {self.dataset.width}")

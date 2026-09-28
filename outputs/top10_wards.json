@@ -1,72 +1,72 @@
 [
     {
         "Rank": 1,
-        "ward_name": "BAZAR SITA RAM",
-        "Composite_Score": 88.51791723012427,
+        "ward_name": "ISAPUR",
+        "Composite_Score": 98.8612378208292,
         "Priority": "VERY HIGH",
-        "Impact_Mean": 81.20039548022599
+        "Impact_Mean": 61.99119200228445
     },
     {
         "Rank": 2,
-        "ward_name": "SHAHDARA",
-        "Composite_Score": 88.05899871703957,
+        "ward_name": "NANGAL THAKRAN",
+        "Composite_Score": 86.37984850879596,
         "Priority": "VERY HIGH",
-        "Impact_Mean": 80.2861458971889
+        "Impact_Mean": 53.27003206630788
     },
     {
         "Rank": 3,
-        "ward_name": "KABIR NAGAR",
-        "Composite_Score": 87.28247410000583,
+        "ward_name": "KANJHAWALA",
+        "Composite_Score": 80.33759362739346,
         "Priority": "VERY HIGH",
-        "Impact_Mean": 79.25372572632847
+        "Impact_Mean": 50.38245416364221
     },
     {
         "Rank": 4,
-        "ward_name": "ANARKALI",
-        "Composite_Score": 86.46600058816583,
-        "Priority": "VERY HIGH",
-        "Impact_Mean": 79.570842994369
+        "ward_name": "CHHAWALA",
+        "Composite_Score": 77.69238605481888,
+        "Priority": "HIGH",
+        "Impact_Mean": 42.63567133696782
     },
     {
         "Rank": 5,
-        "ward_name": "MAUJPUR",
-        "Composite_Score": 85.74019151406692,
-        "Priority": "VERY HIGH",
-        "Impact_Mean": 77.56766806271477
+        "ward_name": "BANKNER",
+        "Composite_Score": 67.60549626916706,
+        "Priority": "HIGH",
+        "Impact_Mean": 41.2471140717448
     },
     {
         "Rank": 6,
-        "ward_name": "JAGAT PURI",
-        "Composite_Score": 85.58165847918728,
-        "Priority": "VERY HIGH",
-        "Impact_Mean": 78.19384268682757
+        "ward_name": "BAKHTAWARPUR",
+        "Composite_Score": 57.6647568946119,
+        "Priority": "MEDIUM",
+        "Impact_Mean": 34.15973311495106
     },
     {
         "Rank": 7,
-        "ward_name": "JOHARIPUR",
-        "Composite_Score": 84.84006229684856,
-        "Priority": "VERY HIGH",
-        "Impact_Mean": 75.29865418485336
+        "ward_name": "RANI KHERA",
+        "Composite_Score": 48.93480953729162,
+        "Priority": "MEDIUM",
+        "Impact_Mean": 27.549813238940967
     },
     {
         "Rank": 8,
-        "ward_name": "SABOLI",
-        "Composite_Score": 83.98251816478904,
-        "Priority": "VERY HIGH",
-        "Impact_Mean": 73.59277080154911
+        "ward_name": "DICHAON KALAN",
+        "Composite_Score": 45.401979294736435,
+        "Priority": "MEDIUM",
+        "Impact_Mean": 24.761230476587958
     },
     {
         "Rank": 9,
-        "ward_name": "ROHTASH NAGAR",
-        "Composite_Score": 83.39319958989739,
-        "Priority": "VERY HIGH",
-        "Impact_Mean": 74.87537335057061
+        "ward_name": "NAJAFGARH",
+        "Composite_Score": 44.79789511448446,
+        "Priority": "LOW",
+        "Impact_Mean": 24.255002390368986
     },
     {
         "Rank": 10,
-        "ward_name": "RAM NAGAR EAST",
-        "Composite_Score": 83.27219073720532,
-        "Priority": "VERY HIGH",
-        "Impact_Mean": 75.09741532510976
+        "ward_name": "ALIPUR",
+        "Composite_Score": 43.409767859032414,
+        "Priority": "LOW",
+        "Impact_Mean": 19.970947362333927
     }
 ]

@@ -1,719 +1,229 @@
-"""
-==========================================================
-CanopyAI
-API Services
-==========================================================
-"""
+"""Application service layer for safe, observable pipeline execution."""
 
+from __future__ import annotations
 
 import json
+import os
+import hashlib
 import shutil
+from datetime import datetime, timezone
 from pathlib import Path
+from threading import Lock
+from uuid import uuid4
 
-import numpy as np
 import pandas as pd
-
+import numpy as np
+import rasterio
+from fastapi import HTTPException, UploadFile
 
 from backend.ai_engine.run_engine import run as run_ai
+from backend.ai_engine.model_registry import load_model_metadata
+from backend.api.pipeline_state import fail_pipeline, get_pipeline, reset_pipeline, update_pipeline
 from backend.impact_engine.run_engine import run as run_impact
-from backend.ward_engine.run_engine import run as run_ward
 from backend.recommendation_engine.run_engine import run as run_recommendation
-
-
-from backend.api.pipeline_state import update_pipeline
-
-
-
+from backend.settings import MAX_UPLOAD_BYTES, OUTPUT_DIR, UPLOAD_DIR, ensure_runtime_directories
+from backend.ward_engine.run_engine import run as run_ward
+from backend.zone_engine.run_engine import run as run_zone
 
 
 class AIService:
+    """Coordinates one deterministic local pipeline run at a time.
 
+    Rejecting concurrent runs is safer than corrupting shared GIS outputs. A
+    queue/worker service can replace this lock later without changing routes.
+    """
 
-    def __init__(self):
+    _run_lock = Lock()
 
+    def __init__(self) -> None:
+        ensure_runtime_directories()
+        self.outputs = OUTPUT_DIR
+        self.uploads = UPLOAD_DIR
+        self.prediction_file = self.outputs / "canopy_prediction.tif"
+        self.dashboard_file = self.outputs / "dashboard_data.json"
+        self.statistics_file = self.outputs / "summary_report.json"
+        self.final_recommendation_file = self.outputs / "final_recommendations.csv"
+        self.ward_file = self.outputs / "ward_rankings.geojson"
+        self.runs_dir = self.outputs / "runs"
+        self.runs_dir.mkdir(exist_ok=True)
+        self.active_run_id = None
 
-        self.outputs = Path(
-            "outputs"
-        )
+    @staticmethod
+    def _checksum(path: Path) -> str:
+        digest = hashlib.sha256()
+        with path.open("rb") as source:
+            for chunk in iter(lambda: source.read(1024 * 1024), b""):
+                digest.update(chunk)
+        return digest.hexdigest()
 
-
-        self.uploads = Path(
-            "uploads"
-        )
-
-
-        self.outputs.mkdir(
-            exist_ok=True
-        )
-
-
-        self.uploads.mkdir(
-            exist_ok=True
-        )
-
-
-
-        self.prediction_file = (
-            self.outputs /
-            "canopy_prediction.tif"
-        )
-
-
-        self.dashboard_file = (
-            self.outputs /
-            "dashboard_data.json"
-        )
-
-
-        self.statistics_file = (
-            self.outputs /
-            "summary_report.json"
-        )
-
-
-        self.recommendation_file = (
-            self.outputs /
-            "top10_recommendations.json"
-        )
-
-
-        self.final_recommendation_file = (
-            self.outputs /
-            "final_recommendations.csv"
-        )
-
-
-        self.ward_file = (
-            self.outputs /
-            "ward_rankings.geojson"
-        )
-
-
-
-
-    # =========================================
-    # READ JSON
-    # =========================================
-
-
-    def _read_json(self,file_path):
-
-
-        if not file_path.exists():
-
+    @staticmethod
+    def _read_json(path: Path):
+        if not path.exists():
             return None
-
-
-
-        with open(
-            file_path,
-            "r",
-            encoding="utf-8"
-        ) as file:
-
-
+        with path.open(encoding="utf-8") as file:
             return json.load(file)
 
-
-
-
-    # =========================================
-    # SERIALIZER
-    # =========================================
-
-
-    def make_json_serializable(self,obj):
-
-
-        if obj is None:
-
-            return None
-
-
-
-        if isinstance(obj,dict):
-
-            return {
-
-                k:
-                self.make_json_serializable(v)
-
-                for k,v in obj.items()
-
-            }
-
-
-
-        if isinstance(obj,list):
-
-            return [
-
-                self.make_json_serializable(x)
-
-                for x in obj
-
-            ]
-
-
-
-        if isinstance(obj,np.integer):
-
-            return int(obj)
-
-
-
-        if isinstance(obj,np.floating):
-
-            return float(obj)
-
-
-
-        return obj
-
-    # =========================================
-    # HEALTH
-    # =========================================
-
-
-    def health(self):
-
-
-        return {
-
-
-            "status":
-            "healthy",
-
-
-            "service":
-            "CanopyAI Backend"
-
-
-        }
-
-
-
-
-
-    # =========================================
-    # UPLOAD
-    # =========================================
-
-
-    async def upload(self,file):
-
-
+    @staticmethod
+    def _validate_raster(path: Path) -> dict:
         try:
+            with rasterio.open(path) as raster:
+                if raster.count != 13:
+                    raise ValueError(f"Expected a 13-band satellite GeoTIFF, received {raster.count} bands.")
+                if raster.crs is None:
+                    raise ValueError("The uploaded GeoTIFF has no CRS.")
+                if raster.width < 32 or raster.height < 32:
+                    raise ValueError("The uploaded raster is too small for tiled inference.")
+                if raster.width * raster.height > 250_000_000:
+                    raise ValueError("Raster exceeds the configured 250-million-pixel safety limit.")
+                if raster.transform.is_degenerate or raster.transform.a == 0 or raster.transform.e == 0:
+                    raise ValueError("The uploaded GeoTIFF has an invalid geotransform.")
+                resolution = (abs(raster.transform.a), abs(raster.transform.e))
+                if max(resolution) > 10_000:
+                    raise ValueError("The uploaded GeoTIFF has an implausibly coarse pixel resolution.")
+                sample = raster.read(1, out_shape=(min(256, raster.height), min(256, raster.width))).astype("float32")
+                if not np.isfinite(sample).any():
+                    raise ValueError("The uploaded raster contains no finite numeric pixel values.")
+                return {"width": raster.width, "height": raster.height, "bands": raster.count, "crs": str(raster.crs), "resolution": resolution}
+        except rasterio.errors.RasterioError as error:
+            raise ValueError("Upload is not a readable GeoTIFF.") from error
 
+    async def upload(self, file: UploadFile) -> dict:
+        suffix = Path(file.filename or "").suffix.lower()
+        if suffix not in {".tif", ".tiff"}:
+            raise HTTPException(status_code=415, detail="Only .tif and .tiff GeoTIFF files are accepted.")
 
-            save_path = (
-                self.uploads /
-                file.filename
-            )
-
-
-
-            with open(
-                save_path,
-                "wb"
-            ) as buffer:
-
-
-                shutil.copyfileobj(
-                    file.file,
-                    buffer
-                )
-
-
-
-            update_pipeline(
-                "upload",
-                "completed"
-            )
-
-
-
-            return {
-
-
-                "status":
-                "success",
-
-
-                "filename":
-                file.filename
-
-
-            }
-
-
-
-        except Exception as e:
-
-
-            return {
-
-
-                "status":
-                "error",
-
-
-                "message":
-                str(e)
-
-
-            }
-
-
-
-
-
-
-    # =========================================
-    # RUN COMPLETE AI PIPELINE
-    # =========================================
-
-
-    def predict(self):
-
-
+        temporary = self.uploads / f".{uuid4().hex}{suffix}.uploading"
+        total = 0
         try:
-
-
-
-            update_pipeline(
-                "ai_engine",
-                "running"
-            )
-
-
-            ai_result = run_ai()
-
-
-
-            update_pipeline(
-                "ai_engine",
-                "completed"
-            )
-
-
-
-            update_pipeline(
-                "impact_engine",
-                "running"
-            )
-
-
-            impact_result = run_impact()
-
-
-
-            update_pipeline(
-                "impact_engine",
-                "completed"
-            )
-
-
-
-            update_pipeline(
-                "ward_engine",
-                "running"
-            )
-
-
-            ward_result = run_ward()
-
-
-
-            update_pipeline(
-                "ward_engine",
-                "completed"
-            )
-
-
-
-            update_pipeline(
-                "recommendation_engine",
-                "running"
-            )
-
-
-            recommendation_result = run_recommendation()
-
-
-
-            update_pipeline(
-                "recommendation_engine",
-                "completed"
-            )
-
-
-
-            update_pipeline(
-                "export",
-                "completed"
-            )
-
-
-
-            return {
-
-
-                "status":
-                "success",
-
-
-                "message":
-                "AI Pipeline Completed",
-
-
-                "ai":
-                self.make_json_serializable(
-                    ai_result
-                ),
-
-
-                "impact":
-                self.make_json_serializable(
-                    impact_result
-                ),
-
-
-                "ward":
-                self.make_json_serializable(
-                    ward_result
-                ),
-
-
-                "recommendation":
-                self.make_json_serializable(
-                    recommendation_result
-                )
-
-
-            }
-
-
-
-
-        except Exception as e:
-
-
-            return {
-
-
-                "status":
-                "error",
-
-
-                "message":
-                str(e)
-
-
-            }
-
-    # =========================================
-    # DASHBOARD
-    # =========================================
-
-
-    def dashboard(self):
-
-
+            with temporary.open("wb") as target:
+                while chunk := await file.read(1024 * 1024):
+                    total += len(chunk)
+                    if total > MAX_UPLOAD_BYTES:
+                        raise HTTPException(status_code=413, detail=f"File exceeds the {MAX_UPLOAD_BYTES // (1024 * 1024)} MB upload limit.")
+                    target.write(chunk)
+            metadata = self._validate_raster(temporary)
+            os.replace(temporary, self.uploads / "latest.tif")
+            update_pipeline("upload", "completed")
+            return {"status": "success", "filename": "latest.tif", "size_bytes": total, "raster": metadata}
+        except HTTPException:
+            raise
+        except ValueError as error:
+            raise HTTPException(status_code=422, detail=str(error)) from error
+        finally:
+            await file.close()
+            if temporary.exists():
+                temporary.unlink(missing_ok=True)
+
+    def start_prediction(self) -> dict:
+        if not (self.uploads / "latest.tif").exists():
+            raise HTTPException(status_code=409, detail="Upload a validated 13-band GeoTIFF before starting prediction.")
+        if not self._run_lock.acquire(blocking=False):
+            raise HTTPException(status_code=409, detail="A pipeline run is already in progress.")
+        reset_pipeline()
+        update_pipeline("upload", "completed")
+        self.active_run_id = datetime.now(timezone.utc).strftime("run_%Y%m%dT%H%M%SZ_") + uuid4().hex[:8]
+        run_dir = self.runs_dir / self.active_run_id
+        run_dir.mkdir()
+        upload = self.uploads / "latest.tif"
+        model = load_model_metadata()
+        metadata = {"run_id": self.active_run_id, "status": "running", "created_at": datetime.now(timezone.utc).isoformat(),
+                    "input": {"filename": upload.name, "sha256": self._checksum(upload)},
+                    "model": model, "pipeline_version": "1.1"}
+        (run_dir / "metadata.json").write_text(json.dumps(metadata, indent=2), encoding="utf-8")
+        return {"status": "accepted", "run_id": self.active_run_id, "message": "Pipeline started. Poll /pipeline-status for progress."}
+
+    def execute_prediction(self) -> None:
+        current_step = "ai_engine"
         try:
-
-
-            dashboard_data = self._read_json(
-                self.dashboard_file
-            )
-
-
-            summary_data = self._read_json(
-                self.statistics_file
-            )
-
-
-
-            return {
-
-
-                "status":
-                "success",
-
-
-                "dashboard":
-
-                dashboard_data
-                if dashboard_data
-                else [],
-
-
-
-                "summary":
-
-                summary_data
-                if summary_data
-                else {}
-
-            }
-
-
-
-        except Exception as e:
-
-
-            return {
-
-
-                "status":
-                "error",
-
-
-                "message":
-                str(e)
-
-
-            }
-
-
-
-
-
-    # =========================================
-    # STATISTICS
-    # =========================================
-
-
-    def statistics(self):
-
-
-        data = self._read_json(
-            self.statistics_file
-        )
-
-
-        return {
-
-
-            "status":
-            "success",
-
-
-            "statistics":
-
-            data
-            if data
-            else {}
-
-        }
-
-
-
-
-
-    # =========================================
-    # RECOMMENDATIONS
-    # =========================================
-
-
-        # =========================================
-    # RECOMMENDATIONS
-    # =========================================
-
-    def recommendations(self):
-
-
-        try:
-
-
-            file = self.final_recommendation_file
-
-
-
-            if not file.exists():
-
-
-                return {
-
-
-                    "status": "error",
-
-
-                    "message": "final_recommendations.csv not found",
-
-
-                    "recommendations": []
-
-
-                }
-
-
-
-
-            df = pd.read_csv(file)
-
-
-
-            print(
-                "CSV COLUMNS:"
-            )
-
-
-            print(
-                df.columns.tolist()
-            )
-
-
-
-            # remove NaN values
-
-            df = df.fillna(0)
-
-
-
-            recommendations = df.to_dict(
-
-                orient="records"
-
-            )
-
-
-
-            return {
-
-
-                "status": "success",
-
-
-                "recommendations": recommendations
-
-
-            }
-
-
-
-
-
-        except Exception as e:
-
-
-
-            print(
-                "RECOMMENDATION ERROR:",
-                e
-            )
-
-
-
-            return {
-
-
-                "status": "error",
-
-
-                "message": str(e),
-
-
-                "recommendations": []
-
-
-            }
-
-
-
-    # =========================================
-    # WARD RANKINGS
-    # =========================================
-
-
-    def ward_rankings(self):
-
-
-        try:
-
-
-            data = self._read_json(
-                self.ward_file
-            )
-
-
-            return {
-
-
-                "status":
-                "success",
-
-
-                "data":
-
-                data
-                if data
-                else {}
-
-            }
-
-
-
-
-        except Exception as e:
-
-
-            return {
-
-
-                "status":
-                "error",
-
-
-                "message":
-                str(e)
-
-
-            }
-
-    # =========================================
-    # SYSTEM STATUS
-    # =========================================
-
-
-    def status(self):
-
-
-        return {
-
-
-            "status":
-            "online",
-
-
-            "service":
-            "CanopyAI",
-
-
-            "files": {
-
-
-                "prediction":
-                self.prediction_file.exists(),
-
-
-                "dashboard":
-                self.dashboard_file.exists(),
-
-
-                "statistics":
-                self.statistics_file.exists(),
-
-
-                "recommendations":
-                self.final_recommendation_file.exists(),
-
-
-                "ward_rankings":
-                self.ward_file.exists()
-
-
-            }
-
-
-        }                              
+            update_pipeline(current_step, "running")
+            run_ai(raster_path=self.uploads / "latest.tif")
+            update_pipeline(current_step, "completed")
+            current_step = "impact_engine"
+            update_pipeline(current_step, "running")
+            run_impact(canopy_prediction_path=self.prediction_file)
+            update_pipeline(current_step, "completed")
+            current_step = "ward_engine"
+            update_pipeline(current_step, "running")
+            run_ward()
+            update_pipeline(current_step, "completed")
+            current_step = "recommendation_engine"
+            update_pipeline(current_step, "running")
+            run_recommendation()
+            update_pipeline(current_step, "completed")
+            current_step = "export"
+            update_pipeline(current_step, "running")
+            run_zone()
+            update_pipeline(current_step, "completed")
+            self._archive_active_run("completed")
+        except Exception as error:
+            fail_pipeline(current_step, str(error))
+            self._archive_active_run("failed", str(error))
+        finally:
+            self._run_lock.release()
+
+    def _archive_active_run(self, status: str, error: str | None = None) -> None:
+        if not self.active_run_id:
+            return
+        run_dir = self.runs_dir / self.active_run_id
+        files = ["canopy_prediction.tif", "confidence.tif", "uncertainty.tif", "impact_score.tif", "ward_rankings.csv", "final_recommendations.csv", "summary_report.json", "recommendation_summary.json"]
+        archived = []
+        for name in files:
+            source = self.outputs / name
+            if source.exists():
+                shutil.copy2(source, run_dir / name)
+                archived.append(name)
+        metadata_path = run_dir / "metadata.json"
+        metadata = self._read_json(metadata_path) or {"run_id": self.active_run_id}
+        metadata.update({"status": status, "completed_at": datetime.now(timezone.utc).isoformat(), "files": archived})
+        if error:
+            metadata["error"] = error
+        metadata_path.write_text(json.dumps(metadata, indent=2), encoding="utf-8")
+
+    def runs(self) -> dict:
+        history = []
+        for directory in sorted(self.runs_dir.glob("run_*"), reverse=True):
+            metadata = self._read_json(directory / "metadata.json")
+            if metadata:
+                history.append(metadata)
+        return {"status": "success", "runs": history}
+
+    def health(self) -> dict:
+        return {"status": "healthy", "service": "CanopyAI Backend", "api_version": "v1", "pipeline_version": "1.1", "pipeline": get_pipeline()}
+
+    def dashboard(self) -> dict:
+        return {"status": "success", "dashboard": self._read_json(self.dashboard_file) or [], "summary": self._read_json(self.statistics_file) or {}}
+
+    def statistics(self) -> dict:
+        return {"status": "success", "statistics": self._read_json(self.statistics_file) or {}}
+
+    def recommendations(self) -> dict:
+        if not self.final_recommendation_file.exists():
+            raise HTTPException(status_code=404, detail="Recommendations are not available. Run the pipeline first.")
+        return {"status": "success", "recommendations": pd.read_csv(self.final_recommendation_file).fillna(0).to_dict(orient="records")}
+
+    def ward_rankings(self) -> dict:
+        return {"status": "success", "data": self._read_json(self.ward_file) or {}}
+
+    def budget_plan(self, total_budget: float) -> dict:
+        if total_budget <= 0:
+            raise HTTPException(status_code=422, detail="Budget must be greater than zero.")
+        if not self.final_recommendation_file.exists():
+            raise HTTPException(status_code=404, detail="Run the pipeline before optimizing a budget.")
+        wards = pd.read_csv(self.final_recommendation_file).sort_values("Final_Score", ascending=False)
+        remaining = float(total_budget)
+        plan = []
+        for _, ward in wards.iterrows():
+            per_tree = 200.0
+            trees = min(int(ward["Recommended_Trees"]), int(remaining // per_tree))
+            if trees <= 0:
+                break
+            cost = trees * per_tree
+            remaining -= cost
+            plan.append({"ward_name": ward["ward_name"], "trees": trees, "cost": cost,
+                         "priority": ward.get("Priority", "-"), "species": ward.get("Recommended_Species", "Local native species"),
+                         "why": ward.get("Why_This_Ward", "High expected planting benefit")})
+        return {"status": "success", "total_budget": total_budget, "allocated_budget": total_budget - remaining,
+                "remaining_budget": remaining, "wards": plan}
+
+    def status(self) -> dict:
+        return {"status": "online", "service": "CanopyAI", "api_version": "v1", "pipeline_version": "1.1", "files": {"prediction": self.prediction_file.exists(), "dashboard": self.dashboard_file.exists(), "statistics": self.statistics_file.exists(), "recommendations": self.final_recommendation_file.exists(), "ward_rankings": self.ward_file.exists()}, "pipeline": get_pipeline()}

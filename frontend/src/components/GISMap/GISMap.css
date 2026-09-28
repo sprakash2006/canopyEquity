@@ -710,3 +710,23 @@ input {
     }
 
 }
+.gis-layer-panel {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    z-index: 1000;
+    display: grid;
+    gap: 7px;
+    min-width: 175px;
+    padding: 10px;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.95);
+    box-shadow: 0 8px 22px rgba(15, 23, 42, 0.12);
+    color: #334155;
+    font: 600 11px/1.2 Inter, system-ui, sans-serif;
+}
+
+.gis-layer-panel strong { color: #172018; font-size: 12px; }
+.gis-layer-panel label { display: flex; align-items: center; gap: 7px; cursor: pointer; }
+.gis-layer-panel input { accent-color: #15803d; }

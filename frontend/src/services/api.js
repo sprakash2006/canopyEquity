@@ -1,8 +1,10 @@
 import axios from "axios";
 
+export const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || "http://127.0.0.1:8000";
+
 const api = axios.create({
 
-    baseURL: "http://127.0.0.1:8000",
+    baseURL: API_BASE_URL,
 
     timeout: 600000
 
@@ -71,6 +73,8 @@ export const getWardRankings = () =>
 
     api.get("/ward-rankings");
 
+export const getRuns = () => api.get("/runs");
+
 
 // ==========================================================
 // UPLOAD IMAGE
@@ -138,7 +142,7 @@ export const downloadOutput = (filename) => {
 
     return (
 
-        `${api.defaults.baseURL}/outputs/${filename}`
+        `${API_BASE_URL}/outputs/${encodeURIComponent(filename)}`
 
     );
 

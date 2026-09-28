@@ -15,9 +15,10 @@ from backend.impact_engine.plantability import PlantabilityEngine
 from backend.impact_engine.benefit import BenefitEngine
 from backend.impact_engine.impact_score import ImpactScoreEngine
 from backend.impact_engine.exporter import GeoTIFFExporter
+from backend.impact_engine.web_export import WebTileExporter
 
 
-def run():
+def run(canopy_prediction_path=None):
 
     # ==========================================================
     # HEADER
@@ -37,7 +38,7 @@ def run():
     # LOAD RASTERS
     # ==========================================================
 
-    loader = RasterLoader(DATA_DIR)
+    loader = RasterLoader(DATA_DIR, canopy_prediction_path=canopy_prediction_path)
 
     datasets = loader.load_all()
 
@@ -134,6 +135,12 @@ def run():
     exporter = GeoTIFFExporter(datasets["ndvi"])
 
     exporter.export_all(normalized)
+
+    # Keep the browser overlay in sync with the raster generated in this run.
+    WebTileExporter(datasets["ndvi"]).export(
+        normalized["impact_score"],
+        normalized["landcover"],
+    )
 
     print("\n" + "=" * 70)
     print("EXPORT COMPLETED SUCCESSFULLY")

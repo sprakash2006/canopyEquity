@@ -234,7 +234,7 @@ CanopyAI uses a clean **light, nature-inspired theme** with a centralised token 
 ### Backend (FastAPI)
 ```bash
 # from project root
-pip install -r requirements.txt
+pip install -r requirements.runtime.txt
 uvicorn backend.api.main:app --reload
 # API runs at http://localhost:8000  (docs at /docs)
 ```

@@ -1,11 +1,10 @@
-from pathlib import Path
-
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 
 from backend.api.routes import router
 from backend.api.report import router as report_router
+from backend.settings import ALLOWED_ORIGINS, OUTPUT_DIR, ensure_runtime_directories
 
 
 # ==========================================================
@@ -26,9 +25,11 @@ app = FastAPI(
 app.add_middleware(
     CORSMiddleware,
 
-    allow_origins=[
-        "http://localhost:5173"
-    ],
+    allow_origins=ALLOWED_ORIGINS,
+    # Vite chooses the next available local port when 5173 is occupied.
+    # Keep this restricted to local development hosts rather than allowing
+    # arbitrary websites to call the API.
+    allow_origin_regex=r"http://(localhost|127\.0\.0\.1):\d+",
 
     allow_credentials=True,
 
@@ -46,30 +47,7 @@ app.add_middleware(
 # DIRECTORIES
 # ==========================================================
 
-OUTPUT_DIR = Path("outputs")
-UPLOAD_DIR = Path("uploads")
-
-OUTPUT_DIR.mkdir(
-    parents=True,
-    exist_ok=True
-)
-
-UPLOAD_DIR.mkdir(
-    parents=True,
-    exist_ok=True
-)
-
-
-# ==========================================================
-# REPORT DIRECTORY
-# ==========================================================
-
-REPORT_DIR = OUTPUT_DIR / "reports"
-
-REPORT_DIR.mkdir(
-    parents=True,
-    exist_ok=True
-)
+ensure_runtime_directories()
 
 
 # ==========================================================
@@ -84,17 +62,6 @@ app.mount(
     ),
 
     name="outputs"
-)
-
-
-app.mount(
-    "/uploads",
-
-    StaticFiles(
-        directory=str(UPLOAD_DIR)
-    ),
-
-    name="uploads"
 )
 
 
@@ -117,6 +84,10 @@ def root():
 # ==========================================================
 
 app.include_router(router)
+
+# Versioned API aliases preserve the existing frontend contract while enabling
+# clients to migrate safely to a stable public API namespace.
+app.include_router(router, prefix="/api/v1")
 
 
 # ==========================================================

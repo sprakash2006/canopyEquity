@@ -154,6 +154,14 @@ export default function WardInfoPanel({ ward }) {
 
             </div>
 
+            <div className="ward-explanation">
+                <h3>Why this ward?</h3>
+                <p>{ward.Why_This_Ward || "This ward is ranked from aggregated impact, plantability, and priority indicators."}</p>
+                <p><strong>Water feasibility:</strong> {ward.Water_Class || "Not available"}</p>
+                <p><strong>Recommended species:</strong> {ward.Recommended_Species || "Generate a new recommendation run to obtain species guidance."}</p>
+                <small>Planning guidance only. Confirm land access, utilities, ecology, and maintenance feasibility on site.</small>
+            </div>
+
         </div>
 
     );

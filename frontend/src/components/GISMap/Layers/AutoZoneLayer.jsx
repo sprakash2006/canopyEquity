@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { GeoJSON, useMap } from "react-leaflet";
-import L from "leaflet";
+import { API_BASE_URL } from "../../../services/api";
 
 
 /* Same red -> green ramp used by the pixel heatmap */
@@ -56,7 +56,7 @@ export default function AutoZoneLayer({
             try {
 
                 const res = await fetch(
-                    "http://127.0.0.1:8000/outputs/auto_zones.geojson"
+                    `${API_BASE_URL}/outputs/auto_zones.geojson`
                 );
 
                 if (!res.ok) throw new Error("auto_zones.geojson not found");

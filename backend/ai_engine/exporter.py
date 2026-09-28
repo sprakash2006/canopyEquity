@@ -21,11 +21,13 @@ class GeoTIFFExporter:
     def __init__(
         self,
         mask,
+        confidence,
         reference_dataset,
         output_path="outputs/canopy_prediction.tif"
     ):
 
         self.mask = mask
+        self.confidence = confidence
         self.reference = reference_dataset
         self.output_path = Path(output_path)
 
@@ -84,8 +86,35 @@ class GeoTIFFExporter:
         # --------------------------------------------
 
         self.export_web_version()
+        self.export_confidence()
 
         return self.output_path
+
+    def export_confidence(self):
+        """Export max-softmax confidence (certainty, not measured accuracy)."""
+        if self.confidence is None:
+            return
+        path = self.output_path.parent / "confidence.tif"
+        profile = self.reference.profile.copy()
+        profile.update(dtype=rasterio.float32, count=1, compress="lzw", nodata=-9999.0)
+        with rasterio.open(path, "w", **profile) as dst:
+            dst.write(self.confidence.astype("float32"), 1)
+
+        # `1 - confidence` is an uncertainty proxy, not predictive entropy.
+        uncertainty_path = self.output_path.parent / "uncertainty.tif"
+        with rasterio.open(uncertainty_path, "w", **profile) as dst:
+            dst.write((1.0 - self.confidence).astype("float32"), 1)
+
+        self._export_web_float(path, self.output_path.parent / "confidence_web.tif")
+
+    @staticmethod
+    def _export_web_float(source_path, destination):
+        with rasterio.open(source_path) as src:
+            transform, width, height = calculate_default_transform(src.crs, "EPSG:4326", src.width, src.height, *src.bounds)
+            kwargs = src.meta.copy()
+            kwargs.update(crs="EPSG:4326", transform=transform, width=width, height=height, compress="lzw")
+            with rasterio.open(destination, "w", **kwargs) as dst:
+                reproject(source=rasterio.band(src, 1), destination=rasterio.band(dst, 1), src_transform=src.transform, src_crs=src.crs, dst_transform=transform, dst_crs="EPSG:4326", resampling=Resampling.bilinear)
 
     # =====================================================
     # EXPORT WEB VERSION (EPSG:4326)

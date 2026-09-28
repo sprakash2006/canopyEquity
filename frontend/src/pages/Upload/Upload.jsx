@@ -12,7 +12,8 @@ import {
 
 import {
     uploadImage,
-    runPrediction
+    runPrediction,
+    getPipelineStatus
 } from "../../services/api";
 
 export default function Upload() {
@@ -99,8 +100,31 @@ export default function Upload() {
 
             await runPrediction();
 
-            setProgress(100);
+            setMessage("Analysis is running. This can take several minutes for large imagery...");
 
+            await new Promise((resolve, reject) => {
+                const timer = setInterval(async () => {
+                    try {
+                        const response = await getPipelineStatus();
+                        const steps = Object.values(response.data?.pipeline || {}).filter((step) => step?.status);
+                        const failed = steps.find((step) => step.status === "failed");
+                        const completed = steps.filter((step) => step.status === "completed").length;
+                        setProgress(Math.round((completed / 6) * 100));
+                        if (failed) {
+                            clearInterval(timer);
+                            reject(new Error(failed.error || "Pipeline failed."));
+                        } else if (completed === 6) {
+                            clearInterval(timer);
+                            resolve();
+                        }
+                    } catch (pollError) {
+                        clearInterval(timer);
+                        reject(pollError);
+                    }
+                }, 2000);
+            });
+
+            setProgress(100);
             setMessage("Analysis completed successfully.");
 
             localStorage.setItem(
@@ -127,7 +151,7 @@ export default function Upload() {
 
             console.error(error);
 
-            setMessage("Analysis failed.");
+            setMessage(error.response?.data?.detail || error.message || "Analysis failed.");
 
             setProgress(0);
 

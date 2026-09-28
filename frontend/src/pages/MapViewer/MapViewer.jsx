@@ -1,8 +1,12 @@
 import "./MapViewer.css";
 
 import GISMap from "../../components/GISMap/GISMap";
+import WardInfoPanel from "../../components/WardInfoPanel/WardInfoPanel";
+import { useState } from "react";
 
 export default function MapViewer() {
+
+    const [selectedWard, setSelectedWard] = useState(null);
 
     return (
 
@@ -24,7 +28,8 @@ export default function MapViewer() {
 
                 <div className="map-section">
 
-                    <GISMap />
+                <GISMap onWardSelect={setSelectedWard} />
+                <WardInfoPanel ward={selectedWard} />
 
                 </div>
 

@@ -71,8 +71,6 @@ useEffect(()=>{
                 Array.isArray(data)
             ){
 
-                data = data;
-
             }
 
 

@@ -1,122 +1,31 @@
 import "./Legend.css";
 
+const classes = [
+    ["#166534", "Existing canopy"],
+    ["#cbbf9c", "Bare / other"],
+    ["#64748b", "Built-up — excluded"],
+    ["#d9a441", "Cropland — conditional"],
+];
+
 export default function Legend() {
-
     return (
-
-        <div className="legend">
-
-            {/* =====================================================
-                HEADER
-            ===================================================== */}
-
-            <div className="legend-header">
-
-                <div>
-
-                    <div className="legend-kicker">
-                        CANOPYAI • GIS ANALYTICS
-                    </div>
-
-                    <h3 className="legend-title">
-                        Impact Score
-                    </h3>
-
-                </div>
-
-
-                <div className="legend-badge">
-                    0–100
-                </div>
-
+        <aside className="legend" aria-label="Map legend">
+            <div className="legend-kicker">CANOPYAI · MAP GUIDE</div>
+            <h3 className="legend-title">Plantation priority</h3>
+            <p className="legend-description">
+                Higher scores identify plantable places with greater expected benefit.
+            </p>
+            <div className="legend-gradient" />
+            <div className="legend-scale"><span>0 Low</span><span>50</span><span>100 High</span></div>
+            <div className="legend-divider" />
+            <h4>AI land cover</h4>
+            <div className="legend-classes">
+                {classes.map(([color, label]) => (
+                    <div key={label}><span style={{ backgroundColor: color }} />{label}</div>
+                ))}
             </div>
-
-
-            {/* =====================================================
-                SCORE DESCRIPTION
-            ===================================================== */}
-
-            <div className="legend-description">
-
-                Priority intensity across the analyzed area
-
-            </div>
-
-
-            {/* =====================================================
-                GRADIENT
-            ===================================================== */}
-
-            <div className="legend-gradient-wrap">
-
-                <div className="legend-gradient" />
-
-            </div>
-
-
-            {/* =====================================================
-                SCALE
-            ===================================================== */}
-
-            <div className="legend-scale">
-
-                <span>0</span>
-
-                <span>25</span>
-
-                <span>50</span>
-
-                <span>75</span>
-
-                <span>100</span>
-
-            </div>
-
-
-            {/* =====================================================
-                PRIORITY LABELS
-            ===================================================== */}
-
-            <div className="legend-endcaps">
-
-                <div className="legend-priority">
-
-                    <span className="legend-dot low" />
-
-                    <span>
-                        Low priority
-                    </span>
-
-                </div>
-
-
-                <div className="legend-priority high">
-
-                    <span className="legend-dot high" />
-
-                    <span>
-                        High priority
-                    </span>
-
-                </div>
-
-            </div>
-
-
-            {/* =====================================================
-                FOOTER
-            ===================================================== */}
-
-            <div className="legend-footer">
-
-                <span className="legend-status-dot" />
-
-                AI-derived spatial impact
-
-            </div>
-
-        </div>
-
+            <p className="legend-hint">Use Layers at top-right. Land cover appears from zoom 13.</p>
+            <p className="legend-hint"><b>Confidence:</b> green ≥80%, amber 60–79%, red &lt;60%. This is model certainty, not accuracy.</p>
+        </aside>
     );
-
 }

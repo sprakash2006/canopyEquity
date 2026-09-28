@@ -121,6 +121,19 @@ class FinalRecommendation:
 
         )
 
+        def explanation(row):
+            reasons = [f"impact score {row['Composite_Score']:.1f}"]
+            if row.get("Water_Class") == "HIGH":
+                reasons.append("strong water feasibility")
+            elif row.get("Water_Class") == "LOW":
+                reasons.append("water-constrained; drought-tolerant species advised")
+            else:
+                reasons.append("moderate water feasibility")
+            reasons.append(f"estimated {int(row['Recommended_Trees']):,} trees")
+            return "; ".join(reasons)
+
+        self.wards["Why_This_Ward"] = self.wards.apply(explanation, axis=1)
+
         print("✓ Final Recommendation Generated")
 
         return self.wards

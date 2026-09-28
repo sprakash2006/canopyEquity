@@ -1,0 +1,14 @@
+{
+  "model_id": "canopy-segformer-b0-13band",
+  "version": "1.0",
+  "architecture": "CanopySegFormer wrapping SegformerForSemanticSegmentation",
+  "backbone_source": "nvidia/mit-b0",
+  "input_channels": 13,
+  "output_classes": 4,
+  "checkpoint_path": "checkpoints/best_model.pth",
+  "normalization": "input / 10000.0",
+  "tile_size": 256,
+  "class_mapping": "Not available in current repository; verify against label-generation source.",
+  "training_dataset": "Not available in current repository.",
+  "training_date": "Not available in current repository."
+}

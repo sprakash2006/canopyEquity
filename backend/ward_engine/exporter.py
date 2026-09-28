@@ -28,7 +28,7 @@ class WardExporter:
 
         path = self.output_dir / "ward_rankings.csv"
 
-        self.wards.to_csv(
+        self.wards.drop(columns=["geometry"], errors="ignore").to_csv(
             path,
             index=False
         )

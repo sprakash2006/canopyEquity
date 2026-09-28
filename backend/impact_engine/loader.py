@@ -12,11 +12,14 @@ import rasterio
 
 class RasterLoader:
 
-    def __init__(self, data_dir):
+    def __init__(self, data_dir, canopy_prediction_path=None):
 
         self.data_dir = Path(data_dir)
 
         self.datasets = {}
+        self.canopy_prediction_path = (
+            Path(canopy_prediction_path) if canopy_prediction_path else None
+        )
 
     # =====================================================
     # LOAD SINGLE RASTER
@@ -52,9 +55,14 @@ class RasterLoader:
             "13-band_satellite.tif"
         )
 
-        self.datasets["landcover"] = self.load(
-            "mcd_worldcover_4cls.tif"
-        )
+        # The AI prediction is the authoritative canopy/land-cover layer for
+        # this run. The bundled WorldCover layer is only a documented fallback
+        # for legacy/demo runs without a model prediction.
+        if self.canopy_prediction_path and self.canopy_prediction_path.exists():
+            self.datasets["landcover"] = rasterio.open(self.canopy_prediction_path)
+            print(f"Loaded AI prediction as landcover: {self.canopy_prediction_path}")
+        else:
+            self.datasets["landcover"] = self.load("mcd_worldcover_4cls.tif")
 
         self.datasets["ndvi"] = self.load(
             "mcd_ndvi_2022_2023.tif"

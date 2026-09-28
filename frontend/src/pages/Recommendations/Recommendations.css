@@ -1,119 +1,17 @@
-.recommendation-page{
-
-padding:30px;
-
-color:white;
-
-}
-
-
-
-.recommendation-header h1{
-
-font-size:32px;
-
-margin-bottom:8px;
-
-}
-
-
-
-.recommendation-header p{
-
-color:#94a3b8;
-
-}
-
-
-
-.recommendation-grid{
-
-margin-top:30px;
-
-display:grid;
-
-grid-template-columns:
-repeat(auto-fit,minmax(320px,1fr));
-
-gap:22px;
-
-}
-
-
-
-.recommendation-card{
-
-
-background:#131d2f;
-
-border-radius:22px;
-
-padding:25px;
-
-border:1px solid rgba(255,255,255,.08);
-
-box-shadow:
-0 10px 35px rgba(0,0,0,.3);
-
-}
-
-
-
-.recommendation-title{
-
-
-display:flex;
-
-align-items:center;
-
-gap:15px;
-
-color:#22c55e;
-
-}
-
-
-
-.recommendation-title h2{
-
-color:white;
-
-font-size:22px;
-
-}
-
-
-
-.recommendation-data{
-
-
-margin-top:20px;
-
-}
-
-
-
-.recommendation-data p{
-
-
-display:flex;
-
-align-items:center;
-
-gap:10px;
-
-color:#94a3b8;
-
-margin:14px 0;
-
-}
-
-
-
-.recommendation-data b{
-
-color:white;
-
-margin-left:auto;
-
-}
+.recommendation-page { max-width: var(--content-max-width); margin: 0 auto; color: var(--text); }
+.recommendation-header { margin-bottom: 24px; }
+.recommendation-header h1 { font-size: clamp(26px, 3vw, 34px); letter-spacing: -.03em; }
+.recommendation-header p { margin-top: 6px; color: var(--text-muted); }
+.recommendation-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+.recommendation-card { padding: 20px; background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow-xs); transition: transform var(--transition), box-shadow var(--transition), border-color var(--transition); }
+.recommendation-card:hover { transform: translateY(-3px); border-color: #bbf7d0; box-shadow: var(--shadow-md); }
+.recommendation-title { display: flex; align-items: center; gap: 11px; color: var(--brand-primary); }
+.recommendation-title h2 { color: var(--text); font-size: 18px; line-height: 1.2; }
+.recommendation-data { display: grid; gap: 0; margin-top: 16px; }
+.recommendation-data p { display: flex; align-items: center; gap: 8px; padding: 10px 0; color: var(--text-muted); font-size: 13px; border-bottom: 1px solid var(--border-light); }
+.recommendation-data p svg { color: var(--brand-primary); }
+.recommendation-data b { margin-left: auto; color: var(--text); font-weight: 750; text-align: right; }
+.recommendation-species b { color: var(--brand-primary) !important; max-width: 62%; }
+.recommendation-why { display: grid; gap: 4px; margin-top: 14px; padding: 12px; border-radius: var(--radius-md); background: var(--brand-soft); color: var(--text-secondary); font-size: 12px; line-height: 1.45; }
+.recommendation-why strong { color: var(--brand-primary-dark); }
+@media (max-width: 640px) { .recommendation-grid { grid-template-columns: 1fr; } .recommendation-card { padding: 16px; } }

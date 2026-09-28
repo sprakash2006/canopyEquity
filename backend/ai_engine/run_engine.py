@@ -12,7 +12,7 @@ from backend.ai_engine.stitcher import Stitcher
 from backend.ai_engine.exporter import GeoTIFFExporter
 
 
-def run():
+def run(raster_path=None):
 
     # ==========================================================
     # HEADER
@@ -41,7 +41,7 @@ def run():
     # LOAD SATELLITE IMAGE
     # ==========================================================
 
-    tiler = RasterTiler()
+    tiler = RasterTiler(raster_path=raster_path)
 
     dataset = tiler.load()
 
@@ -81,8 +81,7 @@ def run():
     stitcher = Stitcher(
         predictions=predictions,
         image_height=dataset.height,
-        image_width=dataset.width,
-        tile_size=256
+        image_width=dataset.width
     )
 
     final_mask = stitcher.stitch()
@@ -100,6 +99,7 @@ def run():
 
     exporter = GeoTIFFExporter(
         mask=final_mask,
+        confidence=stitcher.confidence_map,
         reference_dataset=dataset,
         output_path="outputs/canopy_prediction.tif"
     )

@@ -6,7 +6,8 @@ API Routes
 """
 
 
-from fastapi import APIRouter, UploadFile, File
+from fastapi import APIRouter, BackgroundTasks, UploadFile, File, status
+from pydantic import BaseModel, Field
 
 from fastapi.encoders import jsonable_encoder
 
@@ -202,6 +203,14 @@ def clean_json(obj):
 router = APIRouter()
 
 
+class BudgetRequest(BaseModel):
+    total_budget: float = Field(gt=0, le=1_000_000_000)
+
+
+class PlantingScenarioRequest(BaseModel):
+    trees: int = Field(gt=0, le=10_000_000)
+
+
 service = AIService()
 
 
@@ -297,27 +306,11 @@ async def upload(
 # ==========================================================
 
 
-@router.post("/predict")
-def predict():
-
-
-    print("RUNNING PREDICTION API")
-
-
-
-    result = service.predict()
-
-
-
-    cleaned = clean_json(result)
-
-
-
-    return jsonable_encoder(
-
-        cleaned
-
-    )
+@router.post("/predict", status_code=status.HTTP_202_ACCEPTED)
+def predict(background_tasks: BackgroundTasks):
+    result = service.start_prediction()
+    background_tasks.add_task(service.execute_prediction)
+    return jsonable_encoder(clean_json(result))
 
 
 
@@ -482,3 +475,30 @@ def pipeline_status():
         )
 
     })
+
+
+@router.post("/budget-plan")
+def budget_plan(request: BudgetRequest):
+    return jsonable_encoder(clean_json(service.budget_plan(request.total_budget)))
+
+
+@router.post("/planting-scenario")
+def planting_scenario(request: PlantingScenarioRequest):
+    trees = request.trees
+    return {
+        "status": "success",
+        "label": "Scenario estimates — not observed outcomes",
+        "trees": trees,
+        "estimated_cost_inr": trees * 200,
+        "estimated_annual_co2_kg": trees * 25,
+        "estimated_cooling_c": min(2.0, (trees / 20_000) * 2.0),
+        "assumptions": [
+            "Cost, carbon, and cooling coefficients are configurable scenario assumptions.",
+            "Survival, land access, species suitability, and maintenance are not guaranteed."
+        ]
+    }
+
+
+@router.get("/runs")
+def runs():
+    return jsonable_encoder(clean_json(service.runs()))

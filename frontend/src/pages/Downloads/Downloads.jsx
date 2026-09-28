@@ -26,12 +26,9 @@ import {
 import {
     getReportStatus,
     generateFinalReport,
-    downloadFinalReport
+    downloadFinalReport,
+    downloadOutput
 } from "../../services/api";
-
-
-const API_URL =
-    "http://localhost:8000";
 
 
 const files = [
@@ -273,8 +270,7 @@ export default function Downloads() {
                 setDownloading(file);
 
 
-                const url =
-                    `${API_URL}/outputs/${file}`;
+                const url = downloadOutput(file);
 
 
                 const response =
