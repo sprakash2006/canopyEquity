@@ -76,6 +76,8 @@ def run():
 
     wards = water.compute()
 
+    warnings = water.warnings()
+
 
     print("\nWATER FEASIBILITY COMPLETED")
 
@@ -150,6 +152,8 @@ def run():
     # ======================================================
 
     return {
+
+        "warnings": warnings,
 
 
         "status":"success",

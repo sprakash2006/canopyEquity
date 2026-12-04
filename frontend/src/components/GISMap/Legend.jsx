@@ -1,31 +1,55 @@
-import "./Legend.css";
+// Same ramp as COLOR_STOPS in backend/impact_engine/web_export.py,
+// which colours the server-rendered impact PNG.
+import { rampColor } from "../Charts/impactRamp";
 
-const classes = [
-    ["#166534", "Existing canopy"],
-    ["#cbbf9c", "Bare / other"],
-    ["#64748b", "Built-up — excluded"],
-    ["#d9a441", "Cropland — conditional"],
+const RAMP = Array.from({ length: 8 }, (_, i) => rampColor(((i + 0.5) / 8) * 100));
+
+export const LAND_COVER = [
+    ["#22396F", "Canopy"],
+    ["#FCF1D0", "Bare / other"],
+    ["#383A3F", "Built-up"],
+    ["#9A7A26", "Cropland"],
 ];
 
-export default function Legend() {
+const CONFIDENCE = [
+    ["#22396F", "≥ 80%"],
+    ["#9A7A26", "60–79%"],
+    ["#7A2230", "< 60%"],
+];
+
+export default function Legend({ showLandCover = false, showConfidence = false }) {
     return (
         <aside className="legend" aria-label="Map legend">
-            <div className="legend-kicker">CANOPYAI · MAP GUIDE</div>
-            <h3 className="legend-title">Plantation priority</h3>
-            <p className="legend-description">
-                Higher scores identify plantable places with greater expected benefit.
-            </p>
-            <div className="legend-gradient" />
-            <div className="legend-scale"><span>0 Low</span><span>50</span><span>100 High</span></div>
-            <div className="legend-divider" />
-            <h4>AI land cover</h4>
-            <div className="legend-classes">
-                {classes.map(([color, label]) => (
-                    <div key={label}><span style={{ backgroundColor: color }} />{label}</div>
-                ))}
+            <h4>Plantation priority</h4>
+            <div className="legend-scale-bar">
+                {RAMP.map((c) => <span key={c} style={{ background: c }} />)}
             </div>
-            <p className="legend-hint">Use Layers at top-right. Land cover appears from zoom 13.</p>
-            <p className="legend-hint"><b>Confidence:</b> green ≥80%, amber 60–79%, red &lt;60%. This is model certainty, not accuracy.</p>
+            <div className="legend-ticks"><span>0</span><span>50</span><span>100</span></div>
+
+            {showLandCover && (
+                <>
+                    <div className="legend-sep" />
+                    <h4>Land cover</h4>
+                    <div className="legend-classes">
+                        {LAND_COVER.map(([color, label]) => (
+                            <div key={label}><span style={{ background: color }} />{label}</div>
+                        ))}
+                    </div>
+                    <p className="legend-meta">Visible from zoom 13</p>
+                </>
+            )}
+
+            {showConfidence && (
+                <>
+                    <div className="legend-sep" />
+                    <h4>Model confidence</h4>
+                    <div className="legend-classes">
+                        {CONFIDENCE.map(([color, label]) => (
+                            <div key={label}><span style={{ background: color }} />{label}</div>
+                        ))}
+                    </div>
+                </>
+            )}
         </aside>
     );
 }

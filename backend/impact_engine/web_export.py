@@ -7,7 +7,7 @@ Web Tile Exporter
 Turns the impact-score raster into a browser-ready overlay:
 
   * reprojects the score to WGS84 (Leaflet's CRS)
-  * colours it with the red -> yellow -> green priority ramp
+  * colours it with the cream -> gold -> crimson priority ramp
   * tints non-plantable pixels by land cover so the whole
     analysed extent is covered
   * leaves data-gap (NaN) pixels fully transparent
@@ -23,6 +23,7 @@ centres the map on them.  No Delhi hard-coding anywhere.
 import json
 import time
 from pathlib import Path
+from backend.settings import OUTPUT_DIR
 
 import numpy as np
 import rasterio
@@ -34,27 +35,23 @@ from rasterio.warp import (
 from PIL import Image
 
 
-# Red -> yellow -> green priority ramp (score 0..100).
-# Low score = low priority = green, high = red.
+# Cream -> gold -> crimson priority ramp (score 0..100), the app's palette.
+# Same stops as frontend/src/components/Charts/impactRamp.jsx, so the map,
+# its legend and the Impact pages read the same.
 COLOR_STOPS = [
-    (0,   (22, 101, 52)),
-    (8,   (34, 197, 94)),
-    (20,  (163, 230, 53)),
-    (35,  (250, 204, 21)),
-    (50,  (234, 179, 8)),
-    (65,  (249, 115, 22)),
-    (80,  (220, 38, 38)),
-    (100, (153, 27, 27)),
+    (0,   (252, 241, 208)),   # cream
+    (50,  (154, 122, 38)),    # gold
+    (100, (122, 34, 48)),     # crimson
 ]
 
 # Muted tints for non-plantable land cover (score == 0),
 # so the map reads as a full segmentation, not sparse dots.
 #   0 = bare, 1 = tree, 2 = built-up, 3 = cropland
 LANDCOVER_TINT = {
-    0: (180, 180, 180),   # bare -> light grey
-    1: (30, 95, 50),      # existing tree -> forest green
-    2: (120, 120, 125),   # built-up -> muted grey
-    3: (200, 190, 140),   # cropland -> pale tan
+    0: (169, 178, 199),   # bare -> mist
+    1: (34, 57, 111),     # existing tree -> navy
+    2: (56, 58, 63),      # built-up -> graphite
+    3: (154, 122, 38),    # cropland -> gold
 }
 
 PLANTABLE_ALPHA = 220     # bright, dominant
@@ -63,7 +60,7 @@ NON_PLANTABLE_ALPHA = 100  # subtle, basemap shows through
 
 class WebTileExporter:
 
-    def __init__(self, reference_dataset, output_dir="outputs"):
+    def __init__(self, reference_dataset, output_dir=OUTPUT_DIR):
 
         # Any aligned source raster works as the geo reference
         # (same CRS + transform as the score grid).
@@ -205,7 +202,7 @@ class WebTileExporter:
 
             lc = land[non_plantable].astype(np.int32)
 
-            default = (150, 150, 150)
+            default = (169, 178, 199)
 
             r[non_plantable] = np.select(
                 [lc == k for k in LANDCOVER_TINT],

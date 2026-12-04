@@ -26,7 +26,7 @@ def main():
         return
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     model = CanopySegFormer(num_classes=4).to(device)
-    model.load_state_dict(torch.load(args.checkpoint, map_location=device), strict=True)
+    model.load_state_dict(torch.load(args.checkpoint, map_location=device, weights_only=True), strict=True)
     model.eval(); confusion = np.zeros((4, 4), dtype=np.int64)
     with torch.no_grad():
         for image_path, mask_path in pairs:

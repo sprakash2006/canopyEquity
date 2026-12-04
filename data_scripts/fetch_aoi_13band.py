@@ -16,7 +16,7 @@ Band order (matches backend/impact_engine/satellite_impact.py):
 Reflectance = (DN - 1000) / 10000  (baseline >= 04.00). DN 0 = nodata.
 
 Usage (run with the project venv so deps resolve):
-  venv/Scripts/python.exe data_scripts/fetch_aoi_13band.py \
+  .venv311/Scripts/python.exe data_scripts/fetch_aoi_13band.py \
       --aoi data/aoi/user_aoi.geojson \
       --out uploads/aoi.tif \
       --start 2025-11-01 --end 2026-02-28 --max-cloud 20

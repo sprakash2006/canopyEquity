@@ -7,8 +7,12 @@ GeoTIFF Exporter
 """
 
 from pathlib import Path
+from backend.settings import OUTPUT_DIR
 
+import numpy as np
 import rasterio
+
+from backend.ai_engine.stitcher import NODATA_CLASS
 from rasterio.warp import (
     calculate_default_transform,
     reproject,
@@ -23,7 +27,7 @@ class GeoTIFFExporter:
         mask,
         confidence,
         reference_dataset,
-        output_path="outputs/canopy_prediction.tif"
+        output_path=OUTPUT_DIR / "canopy_prediction.tif"
     ):
 
         self.mask = mask
@@ -55,7 +59,11 @@ class GeoTIFFExporter:
 
             count=1,
 
-            compress="lzw"
+            compress="lzw",
+
+            # Not inherited from the input image: its nodata 0 is class 0
+            # "bare/other", which the impact aligner then dropped (#27).
+            nodata=NODATA_CLASS
 
         )
 
@@ -97,13 +105,16 @@ class GeoTIFFExporter:
         path = self.output_path.parent / "confidence.tif"
         profile = self.reference.profile.copy()
         profile.update(dtype=rasterio.float32, count=1, compress="lzw", nodata=-9999.0)
+        # Pixels without input data are NaN in the confidence map (#27).
+        confidence = self.confidence.astype("float32")
+        missing = ~np.isfinite(confidence)
         with rasterio.open(path, "w", **profile) as dst:
-            dst.write(self.confidence.astype("float32"), 1)
+            dst.write(np.where(missing, -9999.0, confidence).astype("float32"), 1)
 
         # `1 - confidence` is an uncertainty proxy, not predictive entropy.
         uncertainty_path = self.output_path.parent / "uncertainty.tif"
         with rasterio.open(uncertainty_path, "w", **profile) as dst:
-            dst.write((1.0 - self.confidence).astype("float32"), 1)
+            dst.write(np.where(missing, -9999.0, 1.0 - confidence).astype("float32"), 1)
 
         self._export_web_float(path, self.output_path.parent / "confidence_web.tif")
 

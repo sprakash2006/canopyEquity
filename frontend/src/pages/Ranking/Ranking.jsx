@@ -1,448 +1,90 @@
-import "./Ranking.css";
+import { useEffect, useMemo, useState } from "react";
 
-import {
-    useEffect,
-    useState
-} from "react";
+import { getWardRankings } from "../../services/api";
+import Icon from "../../components/Icon/Icon";
+import { PageHead, Card, Loading, Empty, PriorityBadge } from "../../components/ui/ui";
 
+const rankOf = (w) => Number(w.Final_Rank ?? w.final_rank ?? w.Rank ?? w.rank ?? 999);
+const nameOf = (w) => w.ward_name ?? w.WARD_NAME ?? w.name ?? w.Name ?? "Unknown ward";
+const scoreOf = (w) => Number(w.Composite_Score ?? w.Final_Score ?? w.final_score ?? w.score ?? 0);
 
-import {
-    getWardRankings
-} from "../../services/api";
+export default function Ranking() {
+    const [wards, setWards] = useState([]);
+    const [loading, setLoading] = useState(true);
+    const [query, setQuery] = useState("");
 
-
-
-export default function Ranking(){
-
-
-    const [wards,setWards] = useState([]);
-
-    const [loading,setLoading] = useState(true);
-
-
-
-
-useEffect(()=>{
-
-    async function loadRanking(){
-
-        try{
-
-            const response = await getWardRankings();
-
-            console.log(
-                "WARD RANKING RESPONSE",
-                response.data
-            );
-
-
-            let data = response.data;
-
-
-
-            // CASE 1: GeoJSON directly
-            if(
-                data.type === "FeatureCollection" &&
-                Array.isArray(data.features)
-            ){
-
-                data = data.features.map(
-                    feature => feature.properties
-                );
-
+    useEffect(() => {
+        async function loadRanking() {
+            try {
+                const response = await getWardRankings();
+                let data = response.data;
+                if (data.type === "FeatureCollection" && Array.isArray(data.features)) {
+                    data = data.features.map((feature) => feature.properties);
+                } else if (data.data && data.data.type === "FeatureCollection") {
+                    data = data.data.features.map((feature) => feature.properties);
+                } else if (Array.isArray(data)) {
+                    // already an array
+                } else if (Array.isArray(data.rankings)) {
+                    data = data.rankings;
+                } else if (Array.isArray(data.ward_rankings)) {
+                    data = data.ward_rankings;
+                } else {
+                    data = [];
+                }
+                setWards(data);
+            } catch (error) {
+                console.error("Ranking Error", error);
+                setWards([]);
+            } finally {
+                setLoading(false);
             }
-
-
-            // CASE 2: wrapped GeoJSON
-            else if(
-                data.data &&
-                data.data.type === "FeatureCollection"
-            ){
-
-                data = data.data.features.map(
-                    feature => feature.properties
-                );
-
-            }
-
-
-            // CASE 3: normal array
-            else if(
-                Array.isArray(data)
-            ){
-
-            }
-
-
-            // CASE 4: backend ranking key
-            else if(
-                Array.isArray(data.rankings)
-            ){
-
-                data = data.rankings;
-
-            }
-
-
-            else if(
-                Array.isArray(data.ward_rankings)
-            ){
-
-                data = data.ward_rankings;
-
-            }
-
-
-            else{
-
-                console.log(
-                    "UNKNOWN FORMAT",
-                    data
-                );
-
-                data=[];
-
-            }
-
-
-
-            console.log(
-                "FINAL RANKING ARRAY",
-                data
-            );
-
-
-            setWards(data);
-
-
         }
+        loadRanking();
+    }, []);
 
-        catch(error){
-
-            console.error(
-                "Ranking Error",
-                error
-            );
-
-            setWards([]);
-
-        }
-
-        finally{
-
-            setLoading(false);
-
-        }
-
-    }
-
-
-    loadRanking();
-
-
-},[]);
-
-
-
-
-
-
+    const rows = useMemo(() => {
+        const sorted = [...wards].sort((a, b) => rankOf(a) - rankOf(b));
+        const q = query.trim().toLowerCase();
+        return q ? sorted.filter((w) => String(nameOf(w)).toLowerCase().includes(q)) : sorted;
+    }, [wards, query]);
 
     return (
-
-        <div className="ranking-page">
-
-
-
-
-
-
-            <div className="page-header">
-
-
-                <h1>
-                    Ward Ranking
-                </h1>
-
-
-                <p>
-                    AI generated urban canopy priority ranking
-                </p>
-
-
-            </div>
-
-
-
-
-
-
-
-
-            {
-
-
-            loading ?
-
-
-            <h2>
-                Loading rankings...
-            </h2>
-
-
-
-            :
-
-
-
-            <div className="ranking-table">
-
-
-
-
-
-
-
-                <div className="table-header">
-
-
-                    <span>
-                        Rank
-                    </span>
-
-
-                    <span>
-                        Ward
-                    </span>
-
-
-                    <span>
-                        Score
-                    </span>
-
-
-                    <span>
-                        Priority
-                    </span>
-
-
-                </div>
-
-
-
-
-
-
-
-
-
-
-                {
-
-
-                [...wards]
-
-                .sort(
-
-                    (a,b)=>
-
-
-                    Number(
-
-                        a.Final_Rank ??
-                        a.final_rank ??
-                        a.Rank ??
-                        a.rank ??
-                        999
-
-                    )
-
-                    -
-
-                    Number(
-
-                        b.Final_Rank ??
-                        b.final_rank ??
-                        b.Rank ??
-                        b.rank ??
-                        999
-
-                    )
-
-
-                )
-
-
-                .slice(0,10)
-
-
-                .map((ward,index)=>(
-
-
-
-
-                    <div
-
-                    className="table-row"
-
-                    key={index}
-
-                    >
-
-
-
-
-
-
-                        <span>
-
-
-                            #
-
-                            {
-
-                            ward.Final_Rank ??
-
-                            ward.final_rank ??
-
-                            ward.Rank ??
-
-                            ward.rank ??
-
-                            index+1
-
-                            }
-
-
-                        </span>
-
-
-
-
-
-
-
-                        <span>
-
-
-                        {
-
-                        ward.ward_name ??
-
-                        ward.WARD_NAME ??
-
-                        ward.name ??
-
-                        ward.Name ??
-
-                        "Unknown Ward"
-
-                        }
-
-
-                        </span>
-
-
-
-
-
-
-
-
-                        <span>
-
-
-                        {
-
-                        Number(
-
-                            ward.Composite_Score ??
-
-                            ward.Final_Score ??
-
-                            ward.final_score ??
-
-                            ward.score ??
-
-                            0
-
-                        )
-                        .toFixed(2)
-
-
-                        }
-
-
-                        </span>
-
-
-
-
-
-
-
-
-
-                        <span
-
-                        className="priority-badge"
-
-                        >
-
-
-
-                        {
-
-                        ward.Priority ??
-
-                        ward.priority ??
-
-                        "N/A"
-
-
-                        }
-
-
-                        </span>
-
-
-
-
-
-
+        <div className="page">
+            <PageHead title="Ward ranking" meta={loading ? undefined : `${wards.length} wards`}>
+                <label className="search-field">
+                    <Icon name="search" size={16} />
+                    <input className="input" placeholder="Filter wards" value={query} onChange={(e) => setQuery(e.target.value)} aria-label="Filter wards" />
+                </label>
+            </PageHead>
+
+            <Card flush>
+                {loading ? (
+                    <div style={{ padding: 24 }}><Loading label="Loading rankings" /></div>
+                ) : rows.length === 0 ? (
+                    <Empty>No wards.</Empty>
+                ) : (
+                    <div className="table-wrap" style={{ maxHeight: "calc(100vh - 230px)" }}>
+                        <table className="tbl">
+                            <thead>
+                                <tr><th>Rank</th><th>Ward</th><th className="num">Composite score</th><th>Priority</th></tr>
+                            </thead>
+                            <tbody>
+                                {rows.map((ward, index) => {
+                                    const name = nameOf(ward);
+                                    return (
+                                        <tr key={`${name}-${index}`}>
+                                            <td className="rank">{ward.Final_Rank ?? ward.final_rank ?? ward.Rank ?? ward.rank ?? index + 1}</td>
+                                            <td className="cell-ellipsis" title={name}>{name}</td>
+                                            <td className="num">{scoreOf(ward).toFixed(2)}</td>
+                                            <td><PriorityBadge value={ward.Priority ?? ward.priority} /></td>
+                                        </tr>
+                                    );
+                                })}
+                            </tbody>
+                        </table>
                     </div>
-
-
-
-
-
-                ))
-
-
-
-                }
-
-
-
-
-
-
-
-
-            </div>
-
-
-
-
-            }
-
-
-
-
-
+                )}
+            </Card>
         </div>
-
-
     );
-
 }

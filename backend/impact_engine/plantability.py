@@ -137,7 +137,10 @@ class PlantabilityEngine:
 
         )
 
-
+        # Constant rainfall (placeholder) says nothing about water: neutral
+        # 0.5, not 0 ("no water anywhere"). Issue #14.
+        if not np.isfinite(max_val - min_val) or max_val - min_val <= 1e-6:
+            return np.where(np.isfinite(rainfall), 0.5, np.nan).astype(np.float32)
 
         normalized = (
 

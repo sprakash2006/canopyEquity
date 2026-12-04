@@ -7,6 +7,7 @@ Loader
 """
 
 from pathlib import Path
+from backend.settings import OUTPUT_DIR
 
 import pandas as pd
 import json
@@ -16,7 +17,7 @@ class RecommendationLoader:
 
     def __init__(self):
 
-        self.output_dir = Path("outputs")
+        self.output_dir = OUTPUT_DIR
 
         self.wards = None
 

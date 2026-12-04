@@ -7,6 +7,8 @@ Loader
 """
 
 from pathlib import Path
+from backend.runtime_layers import WARDS_FILENAME, valid_runtime_layers
+from backend.settings import DATA_DIR, OUTPUT_DIR, UPLOAD_DIR
 
 import geopandas as gpd
 import rasterio
@@ -14,11 +16,19 @@ import rasterio
 
 class WardLoader:
 
-    def __init__(self):
+    # Delhi's wards; used unless a fetched city's wards match latest.tif.
+    BASELINE_WARDS = "mcd_wards_master.geojson"
 
-        self.data_dir = Path("data")
+    def __init__(self, data_dir=None, upload_dir=None, output_dir=None):
 
-        self.output_dir = Path("outputs")
+        self.data_dir = Path(data_dir or DATA_DIR)
+
+        self.upload_dir = Path(upload_dir or UPLOAD_DIR)
+
+        self.output_dir = Path(output_dir or OUTPUT_DIR)
+
+        # "fetched" or "baseline" (issue #30).
+        self.source = None
 
         self.wards = None
 
@@ -30,15 +40,20 @@ class WardLoader:
 
     def load_wards(self):
 
-        files = list(self.data_dir.glob("*.geojson"))
+        # A fetched city's own wards, only if they belong to the current
+        # latest.tif (same manifest check as the other runtime layers).
+        if WARDS_FILENAME in valid_runtime_layers(self.upload_dir):
+            path = self.upload_dir / WARDS_FILENAME
+            self.source = "fetched"
+        else:
+            path = self.data_dir / self.BASELINE_WARDS
+            self.source = "baseline"
 
-        if len(files) == 0:
+        if not path.exists():
 
             raise FileNotFoundError(
-                "Ward GeoJSON not found."
+                f"Ward GeoJSON not found: {path}"
             )
-
-        path = files[0]
 
         self.wards = gpd.read_file(path)
 
@@ -46,7 +61,7 @@ class WardLoader:
         print("=" * 70)
         print("WARD BOUNDARIES LOADED")
         print("=" * 70)
-        print(f"File   : {path.name}")
+        print(f"File   : {path.name} ({self.source})")
         print(f"Wards  : {len(self.wards)}")
         print(f"CRS    : {self.wards.crs}")
 

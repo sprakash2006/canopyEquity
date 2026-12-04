@@ -5,6 +5,7 @@ AI Engine
 ==========================================================
 """
 
+from backend.settings import OUTPUT_DIR
 from backend.ai_engine.loader import ModelLoader
 from backend.ai_engine.tiler import RasterTiler
 from backend.ai_engine.predictor import Predictor
@@ -81,7 +82,8 @@ def run(raster_path=None):
     stitcher = Stitcher(
         predictions=predictions,
         image_height=dataset.height,
-        image_width=dataset.width
+        image_width=dataset.width,
+        valid_mask=tiler.valid_mask
     )
 
     final_mask = stitcher.stitch()
@@ -101,7 +103,7 @@ def run(raster_path=None):
         mask=final_mask,
         confidence=stitcher.confidence_map,
         reference_dataset=dataset,
-        output_path="outputs/canopy_prediction.tif"
+        output_path=OUTPUT_DIR / "canopy_prediction.tif"
     )
 
     exporter.export()

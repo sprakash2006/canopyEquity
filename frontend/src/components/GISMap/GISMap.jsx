@@ -1,4 +1,3 @@
-import "./GISMap.css";
 import "leaflet/dist/leaflet.css";
 import { MapContainer, TileLayer, ZoomControl, ScaleControl, useMap } from "react-leaflet";
 import { useEffect, useState } from "react";
@@ -50,9 +49,9 @@ export default function GISMap({ onWardSelect }) {
                 />
 
                 <div className="gis-layer-panel" role="group" aria-label="Map layers">
-                    <strong>Map layers</strong>
+                    <span className="eyebrow">Layers</span>
                     <label><input type="checkbox" checked={showImpact} onChange={(e) => setShowImpact(e.target.checked)} /> Plantation priority</label>
-                    <label><input type="checkbox" checked={showLandCover} onChange={(e) => setShowLandCover(e.target.checked)} /> AI land cover</label>
+                    <label><input type="checkbox" checked={showLandCover} onChange={(e) => setShowLandCover(e.target.checked)} /> Land cover</label>
                     <label><input type="checkbox" checked={showWards} onChange={(e) => setShowWards(e.target.checked)} /> Ward boundaries</label>
                     <label><input type="checkbox" checked={showConfidence} onChange={(e) => setShowConfidence(e.target.checked)} /> Model confidence</label>
                     <label><input type="checkbox" checked={satellite} onChange={(e) => setSatellite(e.target.checked)} /> Satellite basemap</label>
@@ -62,7 +61,7 @@ export default function GISMap({ onWardSelect }) {
                 {showLandCover && <PredictionLayer />}
                 {showWards && <WardLayer onWardSelect={onWardSelect} />}
                 {showConfidence && <ConfidenceLayer />}
-                <Legend />
+                <Legend showLandCover={showLandCover} showConfidence={showConfidence} />
             </MapContainer>
         </div>
     );

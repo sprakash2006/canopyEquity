@@ -12,6 +12,9 @@ import Reports from "./pages/Reports/Reports";
 import Downloads from "./pages/Downloads/Downloads";
 import Settings from "./pages/Settings/Settings";
 import Runs from "./pages/Runs/Runs";
+import Planner from "./pages/Planner/Planner";
+import ImpactHexagons from "./pages/Impact/ImpactHexagons";
+import ImpactPixels from "./pages/Impact/ImpactPixels";
 
 function App() {
     return (
@@ -61,6 +64,9 @@ function App() {
                     path="downloads"
                     element={<Downloads />}
                 />
+                <Route path="impact" element={<ImpactHexagons />} />
+                <Route path="impact/:hexId" element={<ImpactPixels />} />
+                <Route path="planner" element={<Planner />} />
                 <Route path="runs" element={<Runs />} />
 
                 <Route

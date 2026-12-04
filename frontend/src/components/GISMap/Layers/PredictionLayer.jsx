@@ -8,12 +8,12 @@ import { API_BASE_URL } from "../../../services/api";
 window.proj4 = proj4;
 
 // Semantic classes from the SegFormer model. This is deliberately separate
-// from the red/yellow plantation-priority overlay.
+// from the plantation-priority overlay; colours match Legend.jsx.
 const CLASS_COLOURS = {
-    0: "#cbbf9c", // bare / other
-    1: "#166534", // canopy
-    2: "#64748b", // built-up
-    3: "#d9a441", // cropland
+    0: "#FCF1D0", // bare / other
+    1: "#22396F", // canopy
+    2: "#383A3F", // built-up
+    3: "#9A7A26", // cropland
 };
 
 export default function PredictionLayer() {

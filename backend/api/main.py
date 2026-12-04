@@ -1,10 +1,23 @@
-from fastapi import FastAPI
+import sys
+
+# The pipeline prints symbols such as → and ✓. When output is piped (log file,
+# service manager) Windows Python defaults to cp1252 and those prints raise
+# UnicodeEncodeError, aborting a fetch or run. Write UTF-8 and never fail on
+# an unencodable character.
+for _stream in (sys.stdout, sys.stderr):
+    if hasattr(_stream, "reconfigure"):
+        _stream.reconfigure(encoding="utf-8", errors="backslashreplace")
+
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 
 from backend.api.routes import router
 from backend.api.report import router as report_router
-from backend.settings import ALLOWED_ORIGINS, OUTPUT_DIR, ensure_runtime_directories
+from backend.api.impact_hex import router as impact_router
+from backend.api.planner import router as planner_router
+from backend.settings import ALLOWED_ORIGINS, FETCH_MAX_BODY_BYTES, OUTPUT_DIR, ensure_runtime_directories
 
 
 # ==========================================================
@@ -19,8 +32,39 @@ app = FastAPI(
 
 
 # ==========================================================
+# REQUEST SIZE LIMIT FOR JSON UPLOADS
+# ==========================================================
+
+# FastAPI reads a JSON body fully into memory before validation, so cap it
+# from the Content-Length header first. /upload streams to disk and has its
+# own limit (CANOPY_MAX_UPLOAD_MB).
+_BODY_LIMITED_PATHS = ("/fetch-city-imagery", "/api/v1/fetch-city-imagery")
+
+
+@app.middleware("http")
+async def limit_json_body_size(request: Request, call_next):
+    if request.method == "POST" and request.url.path in _BODY_LIMITED_PATHS:
+        length = request.headers.get("content-length")
+        if length is None:
+            return JSONResponse(status_code=411, content={"detail": "Content-Length header is required."})
+        try:
+            too_large = int(length) > FETCH_MAX_BODY_BYTES
+        except ValueError:
+            return JSONResponse(status_code=400, content={"detail": "Invalid Content-Length header."})
+        if too_large:
+            return JSONResponse(
+                status_code=413,
+                content={"detail": f"Request body exceeds {FETCH_MAX_BODY_BYTES // (1024 * 1024)} MB "
+                                   "(CANOPY_FETCH_MAX_BODY_MB). Simplify the ward boundaries."},
+            )
+    return await call_next(request)
+
+
+# ==========================================================
 # CORS
 # ==========================================================
+# Registered after the size limit so CORS headers wrap every response,
+# including 413s, and the browser can read the error message.
 
 app.add_middleware(
     CORSMiddleware,
@@ -95,3 +139,11 @@ app.include_router(router, prefix="/api/v1")
 # ==========================================================
 
 app.include_router(report_router)
+
+# Hexagon and pixel-level impact-score views.
+app.include_router(impact_router)
+app.include_router(impact_router, prefix="/api/v1")
+
+# Interactive planner: adjustable TPIS weights, water filter, 0/1 Knapsack.
+app.include_router(planner_router)
+app.include_router(planner_router, prefix="/api/v1")

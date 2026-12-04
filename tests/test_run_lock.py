@@ -94,6 +94,11 @@ from rasterio.transform import from_origin
 
 import backend.imagery_fetcher.sentinel_fetcher as sentinel_fetcher
 
+# ~1 km² square in Delhi: passes the #7 input limits.
+SQUARE = {"type": "Polygon", "coordinates": [[[77.20, 28.60], [77.21, 28.60], [77.21, 28.61], [77.20, 28.61], [77.20, 28.60]]]}
+BOUNDARY = {"type": "Feature", "geometry": SQUARE, "properties": {}}
+WARDS = {"type": "FeatureCollection", "features": [{"type": "Feature", "geometry": SQUARE, "properties": {}}]}
+
 
 def _geotiff_upload(tmp_path):
     path = tmp_path / "new.tif"
@@ -145,7 +150,7 @@ def test_fetch_rejected_while_run_in_progress(service, monkeypatch):
     AIService._run_lock.acquire()
 
     with pytest.raises(HTTPException) as excinfo:
-        service.fetch_city_imagery({}, {}, max_cloud=30)
+        service.fetch_city_imagery(BOUNDARY, WARDS, max_cloud=30)
 
     assert excinfo.value.status_code == 409
     assert called == []
@@ -154,16 +159,18 @@ def test_fetch_rejected_while_run_in_progress(service, monkeypatch):
 def test_fetch_holds_lock_and_writes_into_uploads_dir(service, monkeypatch):
     seen = {}
 
-    def fake_fetch(boundary, save_path, max_cloud, wards_geojson):
+    def fake_fetch(boundary, save_path, max_cloud, wards_geojson, **_kwargs):
         seen["locked"] = AIService._run_lock.locked()
         seen["save_path"] = save_path
+        save_path.write_bytes(b"new city")
         return {"status": "success"}
 
     monkeypatch.setattr(sentinel_fetcher, "fetch", fake_fetch)
-    service.fetch_city_imagery({}, {}, max_cloud=30)
+    service.fetch_city_imagery(BOUNDARY, WARDS, max_cloud=30)
 
     assert seen["locked"] is True                      # predict/upload blocked meanwhile
-    assert seen["save_path"] == service.uploads / "latest.tif"
+    assert seen["save_path"].parent.parent == service.uploads    # staged, then promoted
+    assert (service.uploads / "latest.tif").read_bytes() == b"new city"
     assert _lock_is_free()
 
 
@@ -173,5 +180,5 @@ def test_fetch_failure_releases_lock(service, monkeypatch):
 
     monkeypatch.setattr(sentinel_fetcher, "fetch", failing_fetch)
     with pytest.raises(RuntimeError):
-        service.fetch_city_imagery({}, {}, max_cloud=30)
+        service.fetch_city_imagery(BOUNDARY, WARDS, max_cloud=30)
     assert _lock_is_free()

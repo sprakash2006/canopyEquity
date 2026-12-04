@@ -25,14 +25,12 @@ def _band(resolution_m, value):
 
 
 def _scene():
-    """Native Sentinel-2 L2A resolutions; B10 absent as in L2A."""
+    """Native Sentinel-2 L2A resolutions, including the 20 m SCL."""
     resolution = {
         "B01": 60, "B02": 10, "B03": 10, "B04": 10, "B05": 20, "B06": 20,
-        "B07": 20, "B08": 10, "B8A": 20, "B09": 60, "B11": 20, "B12": 20,
+        "B07": 20, "B08": 10, "B8A": 20, "B09": 60, "B11": 20, "B12": 20, "SCL": 20,
     }
-    bands = {name: _band(res, i + 1) for i, (name, res) in enumerate(resolution.items())}
-    bands["B10"] = None
-    return bands
+    return {name: _band(res, i + 1) for i, (name, res) in enumerate(resolution.items())}
 
 
 def test_stack_uses_10m_reference_grid_even_though_b01_is_60m():
@@ -44,13 +42,26 @@ def test_stack_uses_10m_reference_grid_even_though_b01_is_60m():
     assert abs(res_y) == pytest.approx(10)
 
 
-def test_band_order_values_and_b10_padding():
+def test_band_order_matches_the_training_image():
+    """Issue #16: B01..B09, B8A, B11, B12, SCL — no B10 slot."""
     stack, _ = _stack_to_reference(_scene())
 
-    assert np.all(stack[FULL_BAND_ORDER.index("B10")] == 0)
-    assert np.all(stack[FULL_BAND_ORDER.index("B02")] == 2)
-    assert np.all(stack[FULL_BAND_ORDER.index("B01")] == 1)  # upsampled, not dropped
+    assert FULL_BAND_ORDER[10:] == ["B11", "B12", "SCL"] and "B10" not in FULL_BAND_ORDER
+    assert np.all(stack[10] == 11) and np.all(stack[11] == 12)   # B11, B12 in slots 11, 12
+    assert np.all(stack[12] == 13)                               # SCL last, nearest-resampled
+    assert np.all(stack[FULL_BAND_ORDER.index("B01")] == 1)      # upsampled, not dropped
     assert stack.dtype == np.float32
+
+
+def test_band_descriptions_match_the_training_image():
+    import rasterio
+    from backend.imagery_fetcher.sentinel_fetcher import BAND_DESCRIPTIONS
+    from backend.settings import DATA_DIR
+    path = DATA_DIR / "13-band_satellite.tif"
+    if not path.exists():
+        pytest.skip("training image not present")
+    with rasterio.open(path) as src:
+        assert tuple(src.descriptions) == BAND_DESCRIPTIONS
 
 
 def test_missing_reference_band_is_reported():
@@ -61,10 +72,10 @@ def test_missing_reference_band_is_reported():
 
 
 # ---------------------------------------------------------------------------
-# Issue #2: L2A BOA offset (+1000 DN from processing baseline 04.00)
+# Issues #2 / #16: the model expects L2A DN *with* the +1000 offset
 # ---------------------------------------------------------------------------
 
-from backend.imagery_fetcher.sentinel_fetcher import _boa_offset_dn, _remove_boa_offset
+from backend.imagery_fetcher.sentinel_fetcher import _boa_offset_dn, _to_training_dn
 
 
 @pytest.mark.parametrize("baseline, expected", [
@@ -80,22 +91,70 @@ def test_boa_offset_depends_on_processing_baseline(baseline, expected):
     assert _boa_offset_dn(props) == expected
 
 
-def test_offset_removed_from_real_bands_only():
+def test_modern_scene_is_already_in_training_dn():
     stack = np.full((13, 2, 2), 1500, dtype=np.float32)
-    b10 = FULL_BAND_ORDER.index("B10")
-    stack[b10] = 0
-    stack[0, 0, 0] = np.nan   # nodata
-    stack[1, 0, 0] = 400      # darker than the offset
-
-    out = _remove_boa_offset(stack, 1000)
-
-    assert out[2, 1, 1] == 500          # 1500 DN -> 0.05 reflectance * 10000
-    assert np.all(out[b10] == 0)        # zero placeholder untouched
-    assert np.isnan(out[0, 0, 0])       # nodata preserved
-    assert out[1, 0, 0] == 0            # clipped, not negative
-    assert stack[2, 1, 1] == 1500       # input not mutated
+    stack[0, 0, 0] = np.nan
+    assert np.array_equal(_to_training_dn(stack, 1000), stack, equal_nan=True)
 
 
-def test_no_offset_leaves_stack_unchanged():
-    stack = np.full((13, 2, 2), 1500, dtype=np.float32)
-    assert np.array_equal(_remove_boa_offset(stack, 0), stack)
+def test_pre_2022_scene_gets_the_offset_added_except_scl():
+    stack = np.full((13, 2, 2), 500, dtype=np.float32)
+    scl = FULL_BAND_ORDER.index("SCL")
+    stack[scl] = 4
+    stack[0, 0, 0] = np.nan
+
+    out = _to_training_dn(stack, 0)
+
+    assert out[2, 1, 1] == 1500          # 0.05 reflectance -> 1500 DN, as in training
+    assert np.all(out[scl] == 4)         # class codes untouched
+    assert np.isnan(out[0, 0, 0])
+    assert stack[2, 1, 1] == 500         # input not mutated
+
+
+# ---------------------------------------------------------------------------
+# Issue #16: NDVI removes the offset; uploads in another layout are rejected
+# ---------------------------------------------------------------------------
+
+def _write_stack(path, data, descriptions=None):
+    import rasterio
+    from rasterio.transform import from_origin
+    with rasterio.open(path, "w", driver="GTiff", height=data.shape[1], width=data.shape[2], count=13,
+                       dtype="float32", crs="EPSG:32643", transform=from_origin(500_000, 3_200_000, 10, 10)) as dst:
+        dst.write(data.astype("float32"))
+        for i, name in enumerate(descriptions or []):
+            dst.set_band_description(i + 1, name)
+    return path
+
+
+def test_ndvi_uses_reflectance_not_offset_dn(tmp_path):
+    import rasterio
+    from backend.imagery_fetcher.aux_fetcher import derive_ndvi
+    data = np.full((13, 4, 4), 1000.0)
+    data[3] = 1000 + 500     # red reflectance 0.05
+    data[7] = 1000 + 3000    # nir reflectance 0.30
+    derive_ndvi(_write_stack(tmp_path / "s.tif", data), tmp_path / "ndvi.tif")
+    with rasterio.open(tmp_path / "ndvi.tif") as src:
+        assert src.read(1)[0, 0] == pytest.approx((0.30 - 0.05) / (0.30 + 0.05), abs=1e-4)
+
+
+def _upload_ok(path):
+    import rasterio
+    from backend.api.services import AIService
+    with rasterio.open(path) as raster:
+        AIService._check_band_layout(raster)
+
+
+def test_upload_in_training_layout_is_accepted(tmp_path):
+    from backend.imagery_fetcher.sentinel_fetcher import BAND_DESCRIPTIONS
+    data = np.full((13, 40, 40), 2000.0); data[12] = 4
+    _upload_ok(_write_stack(tmp_path / "ok.tif", data, BAND_DESCRIPTIONS))
+    _upload_ok(_write_stack(tmp_path / "unnamed.tif", data))        # no descriptions: SCL values decide
+
+
+def test_upload_with_b10_layout_is_rejected(tmp_path):
+    names = ["B01", "B02", "B03", "B04", "B05", "B06", "B07", "B08", "B8A", "B09", "B10", "B11", "B12"]
+    data = np.full((13, 40, 40), 2000.0)
+    with pytest.raises(ValueError, match="training order"):
+        _upload_ok(_write_stack(tmp_path / "named.tif", data, names))
+    with pytest.raises(ValueError, match="SCL"):
+        _upload_ok(_write_stack(tmp_path / "unnamed.tif", data))    # band 13 is reflectance

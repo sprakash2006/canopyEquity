@@ -7,6 +7,7 @@ Exporter
 """
 
 from pathlib import Path
+from backend.settings import OUTPUT_DIR
 import json
 
 
@@ -16,7 +17,7 @@ class WardExporter:
 
         self.wards = wards
 
-        self.output_dir = Path("outputs")
+        self.output_dir = OUTPUT_DIR
 
         self.output_dir.mkdir(exist_ok=True)
 
@@ -206,7 +207,11 @@ class WardExporter:
 
             "top_ward": str(
                 self.wards.iloc[0]["ward_name"]
-            )
+            ),
+
+            # Scores are relative to this run (#13); ranges in score_scales.json.
+            "score_scale": "relative_to_this_run",
+            "score_scales_file": "score_scales.json"
 
         }
 

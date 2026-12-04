@@ -6,12 +6,15 @@ API Routes
 """
 
 
-from fastapi import APIRouter, UploadFile, File, HTTPException, status
+from fastapi import APIRouter, Depends, UploadFile, File, HTTPException, status
 from pydantic import BaseModel, Field
 
 from fastapi.encoders import jsonable_encoder
 
+from backend.api.auth import require_api_key
+from backend.config import CO2_HORIZON_YEARS, CO2_KG_PER_TREE_PER_YEAR, COST_PER_TREE
 from backend.api.services import AIService
+from backend.imagery_fetcher.limits import FetchTimeout
 
 from backend.api.pipeline_state import get_pipeline
 
@@ -213,7 +216,9 @@ class PlantingScenarioRequest(BaseModel):
 
 class CityImageryRequest(BaseModel):
     """Boundary and Census-enriched wards for a new city analysis."""
-    boundary: dict
+    # Optional: defaults to the union of the wards (issue #23), so the UI
+    # does not have to send a large ward file twice.
+    boundary: dict | None = None
     wards: dict
     max_cloud: float = Field(default=30, gt=0, le=100)
 
@@ -284,7 +289,7 @@ def health():
 # ==========================================================
 
 
-@router.post("/upload")
+@router.post("/upload", dependencies=[Depends(require_api_key)])
 async def upload(
     
     file:UploadFile = File(...)
@@ -300,7 +305,7 @@ async def upload(
     )
 
 
-@router.post("/fetch-city-imagery")
+@router.post("/fetch-city-imagery", dependencies=[Depends(require_api_key)])
 def fetch_city_imagery(request: CityImageryRequest):
     """Fetch the 10 m Sentinel stack, 30 m Landsat LST, and ward UVI.
 
@@ -316,6 +321,8 @@ def fetch_city_imagery(request: CityImageryRequest):
             max_cloud=request.max_cloud,
         )
         return jsonable_encoder(clean_json(result))
+    except FetchTimeout as error:
+        raise HTTPException(status_code=504, detail=str(error)) from error
     except (ImportError, RuntimeError, ValueError) as error:
         raise HTTPException(status_code=422, detail=str(error)) from error
 
@@ -333,7 +340,7 @@ def fetch_city_imagery(request: CityImageryRequest):
 # ==========================================================
 
 
-@router.post("/predict", status_code=status.HTTP_202_ACCEPTED)
+@router.post("/predict", status_code=status.HTTP_202_ACCEPTED, dependencies=[Depends(require_api_key)])
 def predict():
     # start_prediction() launches the pipeline worker itself, so a client
     # disconnect can no longer leave the run lock held.
@@ -517,11 +524,17 @@ def planting_scenario(request: PlantingScenarioRequest):
         "status": "success",
         "label": "Scenario estimates — not observed outcomes",
         "trees": trees,
-        "estimated_cost_inr": trees * 200,
-        "estimated_annual_co2_kg": trees * 25,
+        "estimated_cost_inr": trees * COST_PER_TREE,
+        "cost_per_tree_inr": COST_PER_TREE,
+        # Per-year rate of a mature tree (#19): an upper bound for saplings.
+        "estimated_annual_co2_kg": trees * CO2_KG_PER_TREE_PER_YEAR,
+        f"estimated_{CO2_HORIZON_YEARS}y_co2_kg_upper_bound": trees * CO2_KG_PER_TREE_PER_YEAR * CO2_HORIZON_YEARS,
+        "co2_kg_per_tree_per_year": CO2_KG_PER_TREE_PER_YEAR,
         "estimated_cooling_c": min(2.0, (trees / 20_000) * 2.0),
         "assumptions": [
             "Cost, carbon, and cooling coefficients are configurable scenario assumptions.",
+            f"Carbon uses {CO2_KG_PER_TREE_PER_YEAR} kg CO2 per tree per year, a mature-tree rate; "
+            "young trees absorb much less, so these totals are an upper bound.",
             "Survival, land access, species suitability, and maintenance are not guaranteed."
         ]
     }

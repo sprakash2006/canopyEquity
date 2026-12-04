@@ -275,7 +275,57 @@ Open `http://localhost:5175/upload`.
 ### Key API Endpoints
 `POST /upload` · `POST /predict` · `GET /dashboard` · `GET /statistics` · `GET /recommendations` · `GET /ward-rankings` · `GET /pipeline-status` · `GET /health`
 
+**Upload format.** The model was trained on `data/13-band_satellite.tif`, so uploads must use the same layout: 13 bands in the order **B01, B02, B03, B04, B05, B06, B07, B08, B8A, B09, B11, B12, SCL**. There is no B10. Values are Sentinel-2 L2A DN *with* the +1000 offset of processing baseline ≥ 04.00 (reflectance = (DN − 1000) / 10000). Band 13 is the scene classification (codes 0–11). `/upload` rejects files whose band names or band 13 show another layout. `/fetch-city-imagery` writes this format itself.
+
+### API access control
+`POST /upload`, `POST /predict`, `POST /fetch-city-imagery` and `POST /report/generate` change data or use heavy compute, so they are protected. Read-only endpoints stay open.
+
+- **Local development (default):** leave `CANOPY_API_KEY` unset. The protected endpoints then accept requests from this machine only (`127.0.0.1` / `::1`); nothing else to configure.
+- **Anywhere else (LAN, server, behind a reverse proxy):** set a long random key for the backend, in `.env` or the environment:
+  ```powershell
+  $env:CANOPY_API_KEY = -join ((48..57 + 97..122) | Get-Random -Count 40 | ForEach-Object { [char]$_ })
+  ```
+  and give the same value to the frontend before `npm run dev` / `npm run build`:
+  ```powershell
+  $env:VITE_CANOPY_API_KEY = $env:CANOPY_API_KEY
+  ```
+  Behind a proxy on the same host every request looks like `127.0.0.1`, so always set the key there.
+
+The key is a shared secret, not per-user login: Vite embeds `VITE_*` values in the JavaScript bundle, so anyone who can open the frontend can read it. It keeps strangers on the network from triggering runs; it does not separate users.
+
+### City imagery fetch limits
+`POST /fetch-city-imagery` rejects oversized requests before any download, and stops runaway fetches. Defaults (override in `.env`):
+
+| Setting | Default | Delhi uses |
+|---|---|---|
+| `CANOPY_FETCH_MAX_AREA_KM2` | 2,000 km² | 1,393 km² |
+| `CANOPY_FETCH_MAX_BODY_MB` | 25 MB | ~9 MB |
+| `CANOPY_FETCH_MAX_WARDS` | 2,000 | 250 |
+| `CANOPY_FETCH_MAX_VERTICES` | 1,000,000 | ~320,000 |
+| `CANOPY_FETCH_TIMEOUT_S` | 900 s overall (checked between steps) | 24 s for a 1 km² test patch |
+| `CANOPY_FETCH_HTTP_TIMEOUT_S` | 60 s per network request | |
+| `CANOPY_FETCH_MIN_COVERAGE` | 0.95 — share of the polygon the Sentinel-2 mosaic must cover | |
+| `CANOPY_FETCH_SCENE_CANDIDATES` | 3 dates checked for cloud over the polygon | |
+| `CANOPY_FETCH_WARN_AOI_CLOUD_PCT` | warn above 10 % cloud/shadow over the polygon | |
+| `CANOPY_FETCH_WARN_LST_GAP_DAYS` | warn when Landsat LST is > 30 days from the Sentinel date | |
+| `CANOPY_FETCH_MIN_LST_CLEAR` | 0.8 — cloud-free LST share sought before settling | |
+
+Scenes: tiles from one Sentinel-2 pass are mosaicked, the date with least cloud over the polygon is used, and Landsat LST is cloud-masked and taken from the date closest to the Sentinel scene. Problems are returned as `warnings`.
+
+Errors: 413 body too large, 422 invalid or oversized input, 504 timed out. A fetch downloads into a temporary folder and replaces `uploads/latest.tif` and its layers only when it fully succeeds; other files in `uploads/` are left alone.
+
 ---
+
+### Running the tests
+
+The test suite needs the dev requirements (runtime plus pytest):
+
+```bash
+pip install -r requirements.dev.txt
+python -m pytest -q tests
+```
+
+Some tests read the latest pipeline outputs and skip themselves when `outputs/` has none.
 
 ## 📁 Project Structure
 

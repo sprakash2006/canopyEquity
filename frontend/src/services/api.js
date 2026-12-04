@@ -2,11 +2,19 @@ import axios from "axios";
 
 export const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || "http://127.0.0.1:8000";
 
+// Optional key for the protected endpoints (/upload, /predict,
+// /fetch-city-imagery, /report/generate). Needed only when the backend sets
+// CANOPY_API_KEY. Note: Vite bakes VITE_* values into the JS bundle, so
+// anyone who can load this frontend can read the key.
+const API_KEY = import.meta.env.VITE_CANOPY_API_KEY;
+
 const api = axios.create({
 
     baseURL: API_BASE_URL,
 
-    timeout: 600000
+    timeout: 600000,
+
+    headers: API_KEY ? { "X-API-Key": API_KEY } : {}
 
 });
 
@@ -123,6 +131,27 @@ export const uploadImage = (
     );
 
 };
+
+
+// ==========================================================
+// FETCH A CITY FROM SATELLITE (issue #23)
+// ==========================================================
+
+// The backend allows up to CANOPY_FETCH_TIMEOUT_S (900 s by default) for a
+// fetch, longer than the client's default 10-minute timeout.
+const FETCH_CITY_TIMEOUT_MS = 16 * 60 * 1000;
+
+export const fetchCityImagery = ({ wards, boundary = null, maxCloud = 30 }) =>
+
+    api.post(
+
+        "/fetch-city-imagery",
+
+        { wards, boundary, max_cloud: maxCloud },
+
+        { timeout: FETCH_CITY_TIMEOUT_MS }
+
+    );
 
 
 // ==========================================================
@@ -251,5 +280,35 @@ export const downloadFinalReport = async () => {
 // ==========================================================
 // DEFAULT AXIOS INSTANCE
 // ==========================================================
+
+// ==========================================================
+// IMPACT SCORE: HEXAGONS AND PIXELS
+// ==========================================================
+
+export const getImpactSources = () => api.get("/impact/sources");
+
+export const getImpactHexagons = (source = "current") =>
+    api.get("/impact/hexagons", { params: { source } });
+
+export const getImpactPixels = (source, hex) =>
+    api.get("/impact/pixels", { params: { source, hex } });
+
+
+// ==========================================================
+// BUDGET PLAN
+// ==========================================================
+
+export const getBudgetPlan = (totalBudget) =>
+    api.post("/budget-plan", { total_budget: totalBudget });
+
+
+// ==========================================================
+// PLANNER (weights, water check, 0/1 knapsack)
+// ==========================================================
+
+export const getPlanDefaults = () => api.get("/plan/defaults");
+
+export const getPlan = (body) => api.post("/plan", body);
+
 
 export default api;

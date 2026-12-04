@@ -1,22 +1,5 @@
-import "./Downloads.css";
-
-import {
-    Download,
-    FileText,
-    Database,
-    Map,
-    Image,
-    FileSpreadsheet,
-    Loader2,
-    CheckCircle,
-    ArrowDownToLine,
-    Files,
-    Sparkles,
-    BrainCircuit,
-    BarChart3,
-    Leaf,
-    ShieldCheck
-} from "lucide-react";
+import Icon from "../../components/Icon/Icon";
+import { PageHead, Card, Note, Badge } from "../../components/ui/ui";
 
 import {
     useEffect,
@@ -37,49 +20,49 @@ const files = [
         name: "AI Canopy Prediction",
         file: "canopy_prediction_web.tif",
         type: "GeoTIFF",
-        icon: <Image />
+        icon: "raster"
     },
 
     {
         name: "Ward Rankings GeoJSON",
         file: "ward_rankings_web.geojson",
-        type: "GIS Data",
-        icon: <Map />
+        type: "GeoJSON",
+        icon: "map"
     },
 
     {
         name: "Dashboard Data",
         file: "dashboard_data.json",
         type: "JSON",
-        icon: <Database />
+        icon: "database"
     },
 
     {
         name: "Top Recommendations",
         file: "top10_recommendations.json",
-        type: "AI Output",
-        icon: <FileText />
+        type: "JSON",
+        icon: "file"
     },
 
     {
         name: "Final Recommendations",
         file: "final_recommendations.csv",
         type: "CSV",
-        icon: <FileSpreadsheet />
+        icon: "table"
     },
 
     {
         name: "Optimized Plantation Plan",
         file: "optimized_plan.csv",
         type: "CSV",
-        icon: <FileSpreadsheet />
+        icon: "table"
     },
 
     {
         name: "AI Evaluation Report",
         file: "CanopyAI_Evaluation_Report.pdf",
-        type: "PDF Report",
-        icon: <FileText />
+        type: "PDF",
+        icon: "file"
     }
 
 ];
@@ -351,512 +334,52 @@ export default function Downloads() {
 
 
     return (
+        <div className="page">
+            <PageHead title="Downloads" meta={`${files.length + 1} files`} />
 
-        <div className="downloads">
-
-
-            {/* =================================================
-                PAGE HEADER
-            ================================================= */}
-
-            <div className="downloads-header">
-
-                <div className="downloads-title-row">
-
-                    <div className="downloads-title-icon">
-
-                        <ArrowDownToLine
-                            size={19}
-                            strokeWidth={2}
-                        />
-
-                    </div>
-
-
-                    <div>
-
-                        <div className="downloads-eyebrow">
-
-                            <Sparkles
-                                size={11}
-                            />
-
-                            AI OUTPUT CENTER
-
-                        </div>
-
-
-                        <h1>
-                            Download AI Results
-                        </h1>
-
-
-                        <p>
-                            Export generated GIS, AI and
-                            recommendation outputs
-                        </p>
-
-                    </div>
-
+            <section className="report-cover">
+                <span className="icon-tile lg"><Icon name="report" size={22} /></span>
+                <div>
+                    <span className="eyebrow">Decision report</span>
+                    <h2>Final explainable AI report</h2>
                 </div>
-
-
-                {/* HEADER SUMMARY */}
-
-                <div className="downloads-summary">
-
-                    <div className="summary-icon">
-
-                        <Files
-                            size={17}
-                        />
-
-                    </div>
-
-
-                    <div>
-
-                        <strong>
-                            {files.length + 1}
-                        </strong>
-
-                        <span>
-                            Files Ready
-                        </span>
-
-                    </div>
-
-                </div>
-
-            </div>
-
-
-            {/* =================================================
-                FINAL EXPLAINABLE AI REPORT
-            ================================================= */}
-
-            <section className="final-report-card">
-
-                <div className="final-report-main">
-
-
-                    {/* ICON */}
-
-                    <div className="final-report-icon">
-
-                        <BrainCircuit
-                            size={28}
-                            strokeWidth={1.8}
-                        />
-
-                    </div>
-
-
-                    {/* CONTENT */}
-
-                    <div className="final-report-content">
-
-                        <div className="final-report-eyebrow">
-
-                            <Sparkles
-                                size={12}
-                            />
-
-                            CANOPYAI DECISION REPORT
-
-                        </div>
-
-
-                        <h2>
-                            Final Explainable AI Report
-                        </h2>
-
-
-                        <p>
-
-                            Generate a comprehensive PDF
-                            explaining the complete CanopyAI
-                            analysis — from satellite imagery
-                            and AI canopy prediction to model
-                            evaluation, spatial impact scoring,
-                            ward prioritization and plantation
-                            recommendations.
-
-                        </p>
-
-
-                        {/* REPORT FEATURES */}
-
-                        <div className="final-report-features">
-
-                            <span>
-
-                                <Map
-                                    size={14}
-                                />
-
-                                Spatial Maps
-
-                            </span>
-
-
-                            <span>
-
-                                <BrainCircuit
-                                    size={14}
-                                />
-
-                                AI Analysis
-
-                            </span>
-
-
-                            <span>
-
-                                <BarChart3
-                                    size={14}
-                                />
-
-                                Model Metrics
-
-                            </span>
-
-
-                            <span>
-
-                                <Leaf
-                                    size={14}
-                                />
-
-                                Planting Strategy
-
-                            </span>
-
-
-                            <span>
-
-                                <ShieldCheck
-                                    size={14}
-                                />
-
-                                Explainable Results
-
-                            </span>
-
-                        </div>
-
-                    </div>
-
-
-                    {/* ACTION */}
-
-                    <div className="final-report-action">
-
-                        {!reportReady ? (
-
-                            <button
-                                className="generate-report-btn"
-                                onClick={
-                                    handleGenerateReport
-                                }
-                                disabled={
-                                    generatingReport
-                                }
-                            >
-
-                                {generatingReport ? (
-
-                                    <>
-
-                                        <Loader2
-                                            size={17}
-                                            className="spin"
-                                        />
-
-                                        Generating...
-
-                                    </>
-
-                                ) : (
-
-                                    <>
-
-                                        <FileText
-                                            size={17}
-                                        />
-
-                                        Generate Report
-
-                                    </>
-
-                                )}
-
-                            </button>
-
-                        ) : (
-
-                            <button
-                                className="generate-report-btn report-download-btn"
-                                onClick={
-                                    handleDownloadReport
-                                }
-                            >
-
-                                <Download
-                                    size={17}
-                                />
-
-                                Download PDF
-
-                            </button>
-
-                        )}
-
-                    </div>
-
-                </div>
-
-
-                {/* SUCCESS */}
-
-                {reportReady && (
-
-                    <div className="final-report-success">
-
-                        <CheckCircle
-                            size={16}
-                        />
-
-                        <span>
-
-                            Final explainable AI report
-                            is ready for download.
-
-                        </span>
-
-                        <span className="report-status-badge">
-
-                            PDF READY
-
-                        </span>
-
-                    </div>
-
+                {!reportReady ? (
+                    <button className="btn btn-primary" onClick={handleGenerateReport} disabled={generatingReport}>
+                        <Icon name={generatingReport ? "spinner" : "file"} size={16} />
+                        {generatingReport ? "Generating" : "Generate report"}
+                    </button>
+                ) : (
+                    <button className="btn btn-primary" onClick={handleDownloadReport}>
+                        <Icon name="download" size={16} />
+                        Download PDF
+                    </button>
                 )}
-
-
-                {/* ERROR */}
-
-                {reportError && (
-
-                    <div className="final-report-error">
-
-                        <span>
-                            {reportError}
-                        </span>
-
-                    </div>
-
-                )}
-
             </section>
 
+            {reportError && <Note tone="crimson" icon="alert">{String(reportError)}</Note>}
 
-            {/* =================================================
-                OUTPUT CATEGORIES
-            ================================================= */}
-
-            <div className="downloads-section-header">
-
-                <div>
-
-                    <span>
-                        GENERATED OUTPUTS
-                    </span>
-
-                    <h2>
-                        Available Files
-                    </h2>
-
-                </div>
-
-
-                <div className="ready-indicator">
-
-                    <span />
-
-                    All outputs ready
-
-                </div>
-
-            </div>
-
-
-            {/* =================================================
-                DOWNLOAD GRID
-            ================================================= */}
-
-            <div className="download-grid">
-
-                {files.map(
-                    (item, index) => (
-
-                        <div
-                            className="download-card"
-                            key={index}
-                        >
-
-                            {/* CARD TOP */}
-
-                            <div className="download-card-top">
-
-                                <div className="file-icon">
-
-                                    {item.icon}
-
-                                </div>
-
-
-                                <span className="file-ready">
-
-                                    <CheckCircle
-                                        size={11}
-                                    />
-
-                                    Ready
-
-                                </span>
-
+            <Card title="Pipeline outputs" flush>
+                <div className="row-list">
+                    {files.map((item) => (
+                        <div className="row-item" key={item.file}>
+                            <span className="icon-tile"><Icon name={item.icon} size={18} /></span>
+                            <div className="row-item-main">
+                                <div className="row-item-title">{item.name}</div>
+                                <div className="row-item-sub mono" title={item.file}>{item.file}</div>
                             </div>
-
-
-                            {/* FILE INFO */}
-
-                            <div className="file-info">
-
-                                <h3>
-                                    {item.name}
-                                </h3>
-
-
-                                <p>
-                                    {item.file}
-                                </p>
-
-                            </div>
-
-
-                            {/* TYPE */}
-
-                            <div className="file-meta">
-
-                                <span className="file-type">
-
-                                    {item.type}
-
-                                </span>
-
-
-                                <span className="file-generated">
-
-                                    AI Generated
-
-                                </span>
-
-                            </div>
-
-
-                            {/* DOWNLOAD */}
-
+                            <Badge tone="mist">{item.type}</Badge>
                             <button
-
-                                className="download-button"
-
-                                onClick={() =>
-                                    downloadFile(
-                                        item.file
-                                    )
-                                }
-
-                                disabled={
-                                    downloading ===
-                                    item.file
-                                }
-
+                                className="btn btn-secondary btn-sm"
+                                onClick={() => downloadFile(item.file)}
+                                disabled={downloading === item.file}
                             >
-
-                                {downloading ===
-                                item.file ? (
-
-                                    <>
-
-                                        <Loader2
-                                            size={15}
-                                            className="spin"
-                                        />
-
-                                        Downloading...
-
-                                    </>
-
-                                ) : (
-
-                                    <>
-
-                                        <Download
-                                            size={15}
-                                        />
-
-                                        Download File
-
-                                    </>
-
-                                )}
-
+                                <Icon name={downloading === item.file ? "spinner" : "download"} size={16} />
+                                Download
                             </button>
-
                         </div>
-
-                    )
-                )}
-
-            </div>
-
-
-            {/* =================================================
-                STATUS
-            ================================================= */}
-
-            <div className="download-status">
-
-                <div className="status-icon">
-
-                    <CheckCircle
-                        size={16}
-                    />
-
+                    ))}
                 </div>
-
-
-                <div>
-
-                    <strong>
-                        All AI-generated outputs are ready
-                    </strong>
-
-                    <span>
-                        GIS layers, model predictions and
-                        recommendation reports are available
-                        for export.
-                    </span>
-
-                </div>
-
-            </div>
-
-
+            </Card>
         </div>
-
     );
-
 }

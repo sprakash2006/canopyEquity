@@ -25,3 +25,10 @@ Thumbs.db
 .DS_Store
 .env
 dataset/
+
+# Local run data (issue #25): uploads, per-run archives and generated listings
+uploads/
+outputs/runs/
+outputs/*.pdf
+structure.txt
+.pytest_cache/

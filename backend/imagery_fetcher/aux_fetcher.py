@@ -9,7 +9,7 @@ we're not running on the pre-baked Delhi data:
 
     uploads/ndvi.tif        derived from Sentinel B04, B08
     uploads/worldcover.tif  ESA WorldCover 10m (remapped to 4 classes)
-    uploads/lst.tif         MODIS 8-day LST (~1 km, resampled)
+    uploads/lst.tif         Landsat 8/9 C2 L2 surface temperature (30 m, cloud-masked)
     uploads/rainfall.tif    uniform placeholder (0.5)
 
 All rasters are written to the SAME grid as
@@ -22,12 +22,16 @@ pipeline degrades gracefully rather than crashing.
 ==========================================================
 """
 
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from backend.settings import UPLOAD_DIR
 
 import numpy as np
 import rasterio
 from rasterio.enums import Resampling
+
+from backend.imagery_fetcher.limits import FetchTimeout, check_deadline
+from backend.settings import FETCH_HTTP_TIMEOUT_S
 
 
 # ESA WorldCover 10-class → CanopyAI 4-class remap
@@ -61,8 +65,11 @@ def derive_ndvi(sentinel_path, save_path):
 
     with rasterio.open(sentinel_path) as src:
 
-        red = src.read(4).astype(np.float32)   # B04
-        nir = src.read(8).astype(np.float32)   # B08
+        # The stack is in training DN (reflectance * 10000 + 1000, #16);
+        # NDVI needs true reflectance, like the GEE-harmonised Delhi NDVI.
+        from backend.imagery_fetcher.sentinel_fetcher import TRAINING_OFFSET_DN
+        red = np.maximum(src.read(4).astype(np.float32) - TRAINING_OFFSET_DN, 0)   # B04
+        nir = np.maximum(src.read(8).astype(np.float32) - TRAINING_OFFSET_DN, 0)   # B08
 
         with np.errstate(divide="ignore", invalid="ignore"):
             ndvi = (nir - red) / (nir + red + 1e-6)
@@ -96,7 +103,8 @@ def fetch_worldcover(geom, ref_path, save_path):
 
     catalog = pystac_client.Client.open(
         "https://planetarycomputer.microsoft.com/api/stac/v1",
-        modifier=planetary_computer.sign_inplace
+        modifier=planetary_computer.sign_inplace,
+        timeout=FETCH_HTTP_TIMEOUT_S,
     )
 
     search = catalog.search(
@@ -144,7 +152,8 @@ def fetch_worldcover(geom, ref_path, save_path):
         resampling=Resampling.nearest
     )
 
-    src_classes = da.squeeze().values.astype(np.uint16)
+    # NaN outside the polygon -> 0 (not a WorldCover class) before the cast.
+    src_classes = np.nan_to_num(da.squeeze().values, nan=0).astype(np.uint16)
 
     # Remap to 4 classes
     out = np.zeros_like(src_classes, dtype=np.uint8)
@@ -164,84 +173,124 @@ def fetch_worldcover(geom, ref_path, save_path):
 # =====================================================
 
 
-def fetch_lst(geom, ref_path, save_path):
+# Landsat C2 L2 surface temperature scale: K = DN * 0.00341802 + 149.0
+ST_SCALE, ST_OFFSET_K = 0.00341802, 149.0
+LST_SEARCH_DAYS = 120
+LST_MAX_TRIES = 3
 
-    import pystac_client, planetary_computer
+
+def _landsat_date_lst(items, geom_shape):
+    """Cloud-masked LST (deg C) mosaic of one date's Landsat tiles.
+
+    Returns (DataArray on the first tile's 30 m grid, clear share of polygon).
+    """
     import rioxarray as rxr
-    from shapely.geometry import shape
+    from rioxarray.merge import merge_arrays
+    from backend.imagery_fetcher import scenes
 
-    print("[aux] fetching Landsat Collection 2 L2 surface temperature (30 m) ...")
+    layers = []
+    for item in items:
+        st = item.assets.get("lwir11") or item.assets.get("ST_B10") or item.assets.get("st_b10")
+        qa = item.assets.get("qa_pixel") or item.assets.get("QA_PIXEL")
+        if st is None or qa is None:
+            print(f"[aux] {item.id}: missing surface-temperature or QA asset, skipped")
+            continue
+        try:
+            st_da = rxr.open_rasterio(st.href, masked=True).rio.clip(
+                [geom_shape.__geo_interface__], crs="EPSG:4326", from_disk=True, all_touched=True)
+            qa_da = rxr.open_rasterio(qa.href, masked=True).rio.clip(
+                [geom_shape.__geo_interface__], crs="EPSG:4326", from_disk=True, all_touched=True)
+        except Exception as e:
+            print(f"[aux] {item.id}: clip skipped ({e})")
+            continue
+        qa_da = qa_da.rio.reproject_match(st_da, resampling=Resampling.nearest)
+        clear = scenes.landsat_clear_mask(qa_da.values)
+        lst = (st_da.astype("float32") * ST_SCALE + ST_OFFSET_K - 273.15).where(clear)
+        layers.append(lst.astype("float32").rio.write_nodata(np.nan, encoded=False))
+
+    if not layers:
+        return None, 0.0
+    if len(layers) > 1:
+        crs = layers[0].rio.crs
+        layers = [l if l.rio.crs == crs else l.rio.reproject(crs, resolution=30) for l in layers]
+        mosaic = merge_arrays(layers, nodata=np.nan)
+    else:
+        mosaic = layers[0]
+    values = mosaic.squeeze().values
+    inside = scenes.polygon_pixels(geom_shape, mosaic.rio.crs, mosaic.rio.transform(), values.shape)
+    return mosaic, scenes.share(np.isfinite(values), inside)
+
+
+def fetch_lst(geom, ref_path, save_path, scene_date=None, deadline=None):
+    """Cloud-masked Landsat 8/9 LST on its native 30 m grid (issue #15).
+
+    Picks the date closest to the Sentinel-2 scene whose tiles cover the
+    polygon, mosaics that date's tiles, and masks cloud, cirrus and shadow
+    with QA_PIXEL. Tries up to LST_MAX_TRIES dates until FETCH_MIN_LST_CLEAR
+    of the polygon is clear; otherwise keeps the clearest one and says so.
+    Returns details for the layer record.
+    """
+    import pystac_client, planetary_computer
+    from shapely.geometry import shape
+    from backend.imagery_fetcher import scenes
+    from backend.settings import FETCH_MIN_COVERAGE, FETCH_MIN_LST_CLEAR, FETCH_WARN_LST_GAP_DAYS
+
+    print("[aux] fetching Landsat 8/9 Collection 2 L2 surface temperature (30 m) ...")
 
     geom_shape = shape(geom)
-    bbox = list(geom_shape.bounds)
-
     catalog = pystac_client.Client.open(
         "https://planetarycomputer.microsoft.com/api/stac/v1",
-        modifier=planetary_computer.sign_inplace
+        modifier=planetary_computer.sign_inplace,
+        timeout=FETCH_HTTP_TIMEOUT_S,
     )
 
-    # Search a wider window — MODIS composites are 8-day, so 120 days
-    # gives us plenty of scenes to average.
-    now = datetime.utcnow()
-    start = (now - timedelta(days=120)).strftime("%Y-%m-%d")
-    end = now.strftime("%Y-%m-%d")
+    # Search around the Sentinel date when known, else the last 120 days.
+    centre = datetime.fromisoformat(scene_date[:10]) if scene_date else datetime.now(timezone.utc).replace(tzinfo=None)
+    start = (centre - timedelta(days=LST_SEARCH_DAYS)).strftime("%Y-%m-%d")
+    end = min(centre + timedelta(days=LST_SEARCH_DAYS), datetime.now(timezone.utc).replace(tzinfo=None)).strftime("%Y-%m-%d")
 
-    search = catalog.search(
+    items = list(catalog.search(
         collections=["landsat-c2-l2"],
-        bbox=bbox,
+        bbox=list(geom_shape.bounds),
         datetime=f"{start}/{end}",
-        query={"eo:cloud_cover": {"lt": 40}}
-    )
-
-    items = list(search.items())
-
+        # Landsat 7 (SLC-off stripes) is excluded.
+        query={"eo:cloud_cover": {"lt": 40}, "platform": {"in": ["landsat-8", "landsat-9"]}},
+    ).items())
     if not items:
+        raise RuntimeError(f"No Landsat 8/9 scenes between {start} and {end} for this area")
+
+    candidates = scenes.rank_landsat_dates(items, geom_shape, scene_date, FETCH_MIN_COVERAGE)
+    if not candidates:
         raise RuntimeError(
-            "No Landsat Collection 2 Level-2 scenes in the last 120 days for this area"
-        )
+            f"No Landsat date covers the polygon (best {scenes.best_footprint_coverage(items, geom_shape):.0%})")
 
-    # Prefer the least-cloudy recent scene.
-    items.sort(
-        key=lambda i: (i.properties.get("eo:cloud_cover", 100),
-                       i.properties.get("datetime", ""))
-    )
-    item = items[0]
+    best = None
+    for cand in candidates[:LST_MAX_TRIES]:
+        check_deadline(deadline, f"Landsat {cand['date']}")
+        mosaic, clear = _landsat_date_lst(cand["items"], geom_shape)
+        print(f"[aux] Landsat {cand['date']}: gap {cand['gap_days']} d, clear {clear:.0%} of polygon")
+        if mosaic is not None and (best is None or clear > best[2]):
+            best = (cand, mosaic, clear)
+        if clear >= FETCH_MIN_LST_CLEAR:
+            break
+    if best is None or best[2] == 0:
+        raise RuntimeError("Every candidate Landsat scene is cloud-covered over the polygon")
 
-    # Planetary Computer normally uses the lower-case lwir11 asset key.
-    asset = (
-        item.assets.get("lwir11")
-        or item.assets.get("ST_B10")
-        or item.assets.get("st_b10")
-    )
+    cand, mosaic, clear = best
+    mosaic.rio.to_raster(save_path, compress="lzw")
+    values = mosaic.squeeze().values
+    print(f"[aux] wrote {save_path}  range=[{np.nanmin(values):.1f}, {np.nanmax(values):.1f}] deg C")
 
-    if asset is None:
-        raise RuntimeError(
-            f"Landsat item {item.id} missing its surface-temperature asset. "
-            f"Available: {list(item.assets.keys())[:8]}"
-        )
-
-    da = rxr.open_rasterio(asset.href, masked=True)
-
-    da = da.rio.clip(
-        [geom_shape.__geo_interface__],
-        crs="EPSG:4326",
-        from_disk=True,
-        all_touched=True
-    )
-
-    # Reproject to Sentinel grid (bilinear — continuous)
-    # Keep Landsat's native 30 m grid. The impact aligner resamples it only
-    # when combining LST with the 10 m vegetation and canopy layers.
-    da = da.astype("float32") * 0.00341802 + 149.0 - 273.15
-
-    # MODIS LST comes in Kelvin scaled by 0.02.
-    # We don't need real Kelvin — the normalizer stretches to 0..1.
-    da.rio.write_nodata(np.nan, inplace=True)
-    da.rio.to_raster(save_path, compress="lzw")
-    values = da.squeeze().values
-
-    print(f"[aux] wrote {save_path}  "
-          f"range=[{np.nanmin(values):.1f}, {np.nanmax(values):.1f}]")
+    warnings = []
+    if cand["gap_days"] is not None and cand["gap_days"] > FETCH_WARN_LST_GAP_DAYS:
+        warnings.append(f"LST scene ({cand['date']}) is {cand['gap_days']} days from the Sentinel-2 "
+                        f"scene; heat and vegetation are from different seasons.")
+    if clear < FETCH_MIN_LST_CLEAR:
+        warnings.append(f"only {clear:.0%} of the polygon has cloud-free LST; "
+                        f"the rest is left empty rather than guessed.")
+    return {"scene_date": cand["date"], "date_gap_days": cand["gap_days"],
+            "clear_coverage": round(clear, 4), "scene_ids": [i.id for i in cand["items"]],
+            "warnings": warnings}
 
 
 # =====================================================
@@ -289,62 +338,105 @@ def make_rainfall_placeholder(ref_path, save_path):
 # =====================================================
 
 
-def build_all_aux(geom, sentinel_path="uploads/latest.tif",
-                  uploads_dir="uploads"):
+def _layer(status, source, detail=None):
+    """Status record for one auxiliary layer (issue #14).
+
+    status: "fetched" (downloaded), "derived" (computed from the Sentinel
+    stack) or "placeholder" (constant stand-in: the layer carries no
+    information for this city and the result must say so).
+    """
+    record = {"status": status, "source": source}
+    if detail:
+        record["detail"] = detail
+    return record
+
+
+def build_all_aux(geom, sentinel_path=UPLOAD_DIR / "latest.tif",
+                  uploads_dir=UPLOAD_DIR, deadline=None, scene_date=None):
 
     """Called after Sentinel is downloaded. Produces every aux
-       raster the impact engine expects. Any single failure is
-       logged but doesn't kill the whole pipeline."""
+       raster the impact engine expects. A failed download falls back to a
+       constant placeholder so the run can continue, but the returned
+       status says "placeholder" with the reason; the fetch response, the
+       runtime manifest and the pipeline run all carry it as a warning."""
 
     uploads_dir = Path(uploads_dir)
     uploads_dir.mkdir(parents=True, exist_ok=True)
 
     results = {}
 
-    # ---- NDVI (always works — pure math on Sentinel bands) ----
+    # ---- NDVI (pure math on Sentinel bands) ----
     try:
         derive_ndvi(sentinel_path, uploads_dir / "ndvi.tif")
-        results["ndvi"] = "ok"
+        results["ndvi"] = _layer("derived", "Sentinel-2 B08/B04")
     except Exception as e:
-        print(f"[aux] NDVI derivation FAILED: {e} — writing zeros")
+        print(f"[aux] NDVI derivation FAILED: {e} — writing constant placeholder")
         write_placeholder(
             sentinel_path, uploads_dir / "ndvi.tif",
             value=0.0, label="ndvi placeholder"
         )
-        results["ndvi"] = f"placeholder ({e})"
+        results["ndvi"] = _layer("placeholder", "constant 0.0",
+                                 f"NDVI could not be derived: {e}")
 
     # ---- WorldCover ----
+    check_deadline(deadline, "WorldCover")
     try:
         fetch_worldcover(geom, sentinel_path, uploads_dir / "worldcover.tif")
-        results["worldcover"] = "ok"
+        results["worldcover"] = _layer("fetched", "ESA WorldCover (Planetary Computer)")
     except Exception as e:
         print(f"[aux] WorldCover FAILED: {e} — writing class-0 placeholder")
         write_placeholder(
             sentinel_path, uploads_dir / "worldcover.tif",
             value=0, dtype="uint8", label="worldcover placeholder (all class 0)"
         )
-        results["worldcover"] = f"placeholder ({e})"
+        results["worldcover"] = _layer("placeholder", "constant class 0 (bare/other)",
+                                       f"WorldCover download failed: {e}")
 
     # ---- LST ----
+    check_deadline(deadline, "Landsat LST")
     try:
-        fetch_lst(geom, sentinel_path, uploads_dir / "lst.tif")
-        results["lst"] = "ok"
+        details = fetch_lst(geom, sentinel_path, uploads_dir / "lst.tif",
+                            scene_date=scene_date, deadline=deadline) or {}
+        results["lst"] = {**_layer("fetched", "Landsat 8/9 Collection 2 L2 surface temperature (cloud-masked)"),
+                          **details}
+    except FetchTimeout:
+        raise
     except Exception as e:
-        print(f"[aux] LST FAILED: {e} — writing 0.5 placeholder")
+        print(f"[aux] LST FAILED: {e} — writing constant placeholder")
         write_placeholder(
             sentinel_path, uploads_dir / "lst.tif",
-            value=0.5, label="lst placeholder (neutral heat)"
+            value=0.5, label="lst placeholder (no heat information)"
         )
-        results["lst"] = f"placeholder ({e})"
+        results["lst"] = _layer("placeholder", "constant",
+                                f"Landsat LST download failed: {e}. Heat does not vary across the city.")
 
-    # ---- Rainfall placeholder (always) ----
-    try:
-        make_rainfall_placeholder(
-            sentinel_path, uploads_dir / "rainfall.tif"
-        )
-        results["rainfall"] = "ok (placeholder)"
-    except Exception as e:
-        print(f"[aux] rainfall placeholder FAILED: {e}")
-        results["rainfall"] = f"error: {e}"
+    # ---- Rainfall: no source for fetched cities yet (always placeholder) ----
+    make_rainfall_placeholder(
+        sentinel_path, uploads_dir / "rainfall.tif"
+    )
+    results["rainfall"] = _layer(
+        "placeholder", "constant",
+        "No rainfall source is wired up for fetched cities. Water feasibility "
+        "does not vary across the city.",
+    )
 
     return results
+
+
+def placeholder_warnings(aux_results):
+    """Human-readable warnings for every placeholder layer."""
+    return [
+        f"{name}: {info.get('detail', 'placeholder used')}"
+        for name, info in (aux_results or {}).items()
+        if isinstance(info, dict) and info.get("status") == "placeholder"
+    ]
+
+
+def aux_warnings(aux_results):
+    """Quality warnings of layers that were fetched (e.g. LST date gap)."""
+    return [
+        f"{name}: {warning}"
+        for name, info in (aux_results or {}).items()
+        if isinstance(info, dict)
+        for warning in info.get("warnings") or []
+    ]

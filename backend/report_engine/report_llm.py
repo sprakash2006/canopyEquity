@@ -61,10 +61,21 @@ GEMINI_API_KEY = os.getenv(
     "GEMINI_API_KEY"
 )
 
-MODEL_NAME = os.getenv(
-    "GEMINI_REPORT_MODEL",
-    "gemini-3.6-flash"
-)
+DEFAULT_MODEL = "gemini-3.6-flash"
+
+
+def resolve_model_name(environ=os.environ):
+    """GEMINI_REPORT_MODEL, else the older GEMINI_MODEL name that
+    .env.example used to document, else the default. Empty values (a copied
+    `NAME=` line) count as unset (issue #22)."""
+    for name in ("GEMINI_REPORT_MODEL", "GEMINI_MODEL"):
+        value = (environ.get(name) or "").strip()
+        if value:
+            return value
+    return DEFAULT_MODEL
+
+
+MODEL_NAME = resolve_model_name()
 
 
 # ============================================================

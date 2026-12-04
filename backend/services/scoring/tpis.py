@@ -6,6 +6,7 @@ TPIS Intelligence Engine
 ==========================================================
 """
 
+from backend.config import CO2_HORIZON_YEARS, CO2_KG_PER_TREE_PER_YEAR, COST_PER_TREE
 import numpy as np
 import pandas as pd
 
@@ -25,11 +26,12 @@ class TPISScorer:
 
         }
 
-        self.base_tree_cost = 200
+        self.base_tree_cost = COST_PER_TREE
 
         self.max_trees = 20000
 
-        self.co2_per_tree = 25
+        # kg CO2 per tree over the horizon, from the per-year rate (#19).
+        self.co2_per_tree = CO2_KG_PER_TREE_PER_YEAR * CO2_HORIZON_YEARS
 
     # ======================================================
     # NORMALIZATION

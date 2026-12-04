@@ -21,9 +21,9 @@ export default function ConfidenceLayer() {
                     pixelValuesToColorFn: (values) => {
                         const value = Number(values?.[0]);
                         if (!Number.isFinite(value) || value <= 0) return null;
-                        if (value >= .8) return "#15803d";
-                        if (value >= .6) return "#f59e0b";
-                        return "#dc2626";
+                        if (value >= .8) return "#22396F";
+                        if (value >= .6) return "#9A7A26";
+                        return "#7A2230";
                     } });
                 layer.addTo(map);
             } catch (error) { console.error("Confidence layer error:", error); }

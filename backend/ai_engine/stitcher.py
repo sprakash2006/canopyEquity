@@ -1,5 +1,9 @@
 import numpy as np
 
+# Class value written for pixels without real input data (issue #27). Class 0
+# is "bare/other", so it can no longer double as "no data".
+NODATA_CLASS = 255
+
 
 class Stitcher:
 
@@ -8,8 +12,12 @@ class Stitcher:
         predictions,
         image_height,
         image_width,
-        num_classes=4
+        num_classes=4,
+        valid_mask=None
     ):
+
+        # Pixels with real input data (RasterTiler.valid_mask); None = all.
+        self.valid_mask = valid_mask
 
         self.predictions = predictions
 
@@ -204,13 +212,16 @@ class Stitcher:
         # Pixels with no prediction
         # -----------------------------------------------------
 
+        if self.valid_mask is not None:
+            valid &= self.valid_mask
+
         self.final_mask[
             ~valid
-        ] = 0
+        ] = NODATA_CLASS
 
         self.confidence_map[
             ~valid
-        ] = 0.0
+        ] = np.nan
 
         # =====================================================
         # REPORT

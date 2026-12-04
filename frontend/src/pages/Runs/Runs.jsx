@@ -1,21 +1,46 @@
 import { useEffect, useState } from "react";
-import { History, CheckCircle2, XCircle, Clock } from "lucide-react";
+
 import { getRuns } from "../../services/api";
-import "./Runs.css";
+import { PageHead, Card, Note, Empty, Badge, Loading } from "../../components/ui/ui";
 
 export default function Runs() {
-    const [runs, setRuns] = useState([]);
+    const [runs, setRuns] = useState(null);
     const [error, setError] = useState("");
-    useEffect(() => { getRuns().then((r) => setRuns(r.data.runs || [])).catch(() => setError("Run history is unavailable.")); }, []);
-    return <section className="runs-page">
-        <header><div><span>REPRODUCIBILITY</span><h1>Analysis run history</h1><p>Archived outputs, input checksums, and pipeline metadata.</p></div><History /></header>
-        {error && <div className="runs-empty">{error}</div>}
-        {!error && !runs.length && <div className="runs-empty"><Clock /> No archived runs yet. Complete an analysis to create one.</div>}
-        <div className="runs-grid">{runs.map((run) => <article className="run-card" key={run.run_id}>
-            <div className="run-card-top">{run.status === "completed" ? <CheckCircle2 /> : <XCircle />}<strong>{run.status || "unknown"}</strong></div>
-            <h2>{run.run_id}</h2><p>{run.created_at ? new Date(run.created_at).toLocaleString() : "Timestamp unavailable"}</p>
-            <dl><div><dt>Pipeline</dt><dd>{run.pipeline_version || "Not recorded"}</dd></div><div><dt>Archived files</dt><dd>{run.files?.length ?? 0}</dd></div></dl>
-            <small>Input SHA-256: {run.input?.sha256 ? `${run.input.sha256.slice(0, 16)}…` : "Not recorded"}</small>
-        </article>)}</div>
-    </section>;
+
+    useEffect(() => {
+        getRuns()
+            .then((r) => setRuns(r.data.runs || []))
+            .catch(() => setError("Run history is unavailable."));
+    }, []);
+
+    return (
+        <div className="page">
+            <PageHead title="Run history" meta={runs ? `${runs.length} archived runs` : undefined} />
+            {error && <Note tone="crimson" icon="alert">{error}</Note>}
+            {!error && runs === null && <Loading label="Loading runs" />}
+            {runs && runs.length === 0 && <Card><Empty>No archived runs.</Empty></Card>}
+            {runs && runs.length > 0 && (
+                <Card flush>
+                    <div className="table-wrap">
+                        <table className="tbl">
+                            <thead>
+                                <tr><th>Started</th><th>Status</th><th>Input</th><th className="num">Files</th><th>Input SHA-256</th></tr>
+                            </thead>
+                            <tbody>
+                                {runs.map((run) => (
+                                    <tr key={run.run_id}>
+                                        <td>{run.created_at ? new Date(run.created_at).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" }) : "--"}</td>
+                                        <td><Badge tone={run.status === "completed" ? "navy" : "crimson"}>{run.status === "completed" ? "Completed" : run.status || "Unknown"}</Badge></td>
+                                        <td className="cell-ellipsis" title={run.input?.filename}>{run.input?.filename || "--"}</td>
+                                        <td className="num">{run.files?.length ?? 0}</td>
+                                        <td className="mono faint" title={run.input?.sha256}>{run.input?.sha256 ? `${run.input.sha256.slice(0, 12)}…` : "--"}</td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                    </div>
+                </Card>
+            )}
+        </div>
+    );
 }

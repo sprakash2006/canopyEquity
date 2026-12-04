@@ -6,6 +6,7 @@ GeoTIFF Exporter
 """
 
 from pathlib import Path
+from backend.settings import OUTPUT_DIR
 
 import rasterio
 import numpy as np
@@ -17,7 +18,7 @@ class GeoTIFFExporter:
 
         self.reference = reference_dataset
 
-        self.output_dir = Path("outputs")
+        self.output_dir = OUTPUT_DIR
 
         self.output_dir.mkdir(exist_ok=True)
 

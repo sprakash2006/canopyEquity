@@ -7,6 +7,7 @@ import os
 import hashlib
 import shutil
 import threading
+import time
 from datetime import datetime, timezone
 from pathlib import Path
 from threading import Lock
@@ -19,11 +20,14 @@ from fastapi import HTTPException, UploadFile
 
 from backend.ai_engine.run_engine import run as run_ai
 from backend.ai_engine.model_registry import load_model_metadata
-from backend.api.pipeline_state import fail_pipeline, get_pipeline, reset_pipeline, update_pipeline
+from backend.api.pipeline_state import add_pipeline_warnings, fail_pipeline, get_pipeline, reset_pipeline, update_pipeline
 from backend.impact_engine.run_engine import run as run_impact
 from backend.recommendation_engine.run_engine import run as run_recommendation
-from backend.runtime_layers import clear_runtime_layers
-from backend.settings import MAX_UPLOAD_BYTES, OUTPUT_DIR, UPLOAD_DIR, ensure_runtime_directories
+from backend.runtime_layers import MANIFEST_FILENAME, SENTINEL_FILENAME, clear_runtime_layers
+from backend.settings import (
+    FETCH_HTTP_TIMEOUT_S, FETCH_MAX_AREA_KM2, FETCH_MAX_VERTICES, FETCH_MAX_WARDS, FETCH_TIMEOUT_S,
+    MAX_UPLOAD_BYTES, OUTPUT_DIR, UPLOAD_DIR, ensure_runtime_directories,
+)
 from backend.ward_engine.run_engine import run as run_ward
 from backend.zone_engine.run_engine import run as run_zone
 
@@ -59,26 +63,77 @@ class AIService:
         # How the pipeline worker is started; tests replace this.
         self._launch_worker = _start_daemon_thread
 
-    def fetch_city_imagery(self, boundary: dict, wards: dict, max_cloud: float) -> dict:
+    def fetch_city_imagery(self, boundary: dict | None, wards: dict, max_cloud: float) -> dict:
         """Download imagery + layers for a new city into uploads/.
 
         Holds the run lock for the whole fetch: the fetcher deletes and
         rewrites latest.tif and every runtime layer, so neither a pipeline
         run nor an upload nor a second fetch may overlap it.
         """
+        # Cheap checks first: no lock, no network for an oversized request.
+        from backend.imagery_fetcher.limits import validate_fetch_request
+
+        # No boundary: the city is the union of its wards (#17 unions features).
+        if not boundary:
+            boundary = wards
+
+        limits = validate_fetch_request(
+            boundary, wards,
+            max_area_km2=FETCH_MAX_AREA_KM2,
+            max_wards=FETCH_MAX_WARDS,
+            max_vertices=FETCH_MAX_VERTICES,
+        )
+
         if not self._run_lock.acquire(blocking=False):
             raise HTTPException(status_code=409, detail=RUN_IN_PROGRESS)
+        # Fetch into a private staging folder; uploads/ is only touched after
+        # everything succeeded, so a failed or timed-out fetch leaves the
+        # previous latest.tif and its layers intact.
+        staging = self.uploads / f".fetch-{uuid4().hex}"
         try:
             from backend.imagery_fetcher.sentinel_fetcher import fetch
 
-            return fetch(
-                boundary,
-                save_path=self.uploads / "latest.tif",
-                max_cloud=max_cloud,
-                wards_geojson=wards,
-            )
+            staging.mkdir()
+            deadline = time.monotonic() + FETCH_TIMEOUT_S
+            with rasterio.Env(
+                GDAL_HTTP_TIMEOUT=FETCH_HTTP_TIMEOUT_S,
+                GDAL_HTTP_CONNECTTIMEOUT=min(30, FETCH_HTTP_TIMEOUT_S),
+                GDAL_HTTP_MAX_RETRY=3,
+                GDAL_HTTP_RETRY_DELAY=2,
+            ):
+                result = fetch(
+                    boundary,
+                    save_path=staging / SENTINEL_FILENAME,
+                    max_cloud=max_cloud,
+                    wards_geojson=wards,
+                    cleanup=False,
+                    deadline=deadline,
+                )
+            self._promote_staged_fetch(staging)
+            result["saved_path"] = str(self.uploads / SENTINEL_FILENAME)
+            if result.get("wards"):
+                result["wards"]["path"] = str(self.uploads / Path(result["wards"]["path"]).name)
+            result["limits"] = limits
+            return result
         finally:
+            shutil.rmtree(staging, ignore_errors=True)
             self._run_lock.release()
+
+    def _promote_staged_fetch(self, staging: Path) -> None:
+        """Move a finished fetch from staging into uploads/ (lock held).
+
+        Old runtime layers go first, then each staged file is moved with
+        os.replace (same filesystem). The manifest is moved last, so an
+        interruption can never leave a manifest that vouches for layers that
+        are not all in place; the loader would just fall back to baseline.
+        """
+        clear_runtime_layers(self.uploads)
+        staged = [path for path in staging.iterdir() if path.name != MANIFEST_FILENAME]
+        for path in staged:
+            os.replace(path, self.uploads / path.name)
+        manifest = staging / MANIFEST_FILENAME
+        if manifest.exists():
+            os.replace(manifest, self.uploads / MANIFEST_FILENAME)
 
     @staticmethod
     def _checksum(path: Path) -> str:
@@ -94,6 +149,28 @@ class AIService:
             return None
         with path.open(encoding="utf-8") as file:
             return json.load(file)
+
+    @staticmethod
+    def _check_band_layout(raster) -> None:
+        """Reject 13-band files that are not in the training layout (#16).
+
+        The model was trained on B01..B09, B8A, B11, B12, SCL. A common
+        alternative (B10 in slot 11, B11/B12 shifted, no SCL) is accepted by
+        a band count check but cut agreement to ~8 % on Delhi tiles.
+        """
+        from backend.imagery_fetcher.sentinel_fetcher import BAND_DESCRIPTIONS, FULL_BAND_ORDER
+
+        expected = ", ".join(FULL_BAND_ORDER)
+        names = [d or "" for d in raster.descriptions]
+        if all(names):
+            codes = [n.split("_")[0].upper() for n in names]
+            if codes != [d.split("_")[0].upper() for d in BAND_DESCRIPTIONS]:
+                raise ValueError(f"Band order {', '.join(codes)} does not match the model's training order: {expected}.")
+        scl = raster.read(13, out_shape=(min(256, raster.height), min(256, raster.width))).astype("float32")
+        scl = scl[np.isfinite(scl)]
+        if scl.size and (scl.max() > 11 or np.any(scl != np.round(scl))):
+            raise ValueError("Band 13 must be the Sentinel-2 scene classification (SCL, codes 0-11), but it holds "
+                             f"reflectance-like values. Expected band order: {expected}.")
 
     @staticmethod
     def _validate_raster(path: Path) -> dict:
@@ -115,6 +192,7 @@ class AIService:
                 sample = raster.read(1, out_shape=(min(256, raster.height), min(256, raster.width))).astype("float32")
                 if not np.isfinite(sample).any():
                     raise ValueError("The uploaded raster contains no finite numeric pixel values.")
+                AIService._check_band_layout(raster)
                 return {"width": raster.width, "height": raster.height, "bands": raster.count, "crs": str(raster.crs), "resolution": resolution}
         except rasterio.errors.RasterioError as error:
             raise ValueError("Upload is not a readable GeoTIFF.") from error
@@ -189,21 +267,24 @@ class AIService:
 
     def execute_prediction(self) -> None:
         current_step = "ai_engine"
+        self.run_warnings = []
         try:
             update_pipeline(current_step, "running")
             run_ai(raster_path=self.uploads / "latest.tif")
             update_pipeline(current_step, "completed")
             current_step = "impact_engine"
             update_pipeline(current_step, "running")
-            run_impact(canopy_prediction_path=self.prediction_file)
+            impact_result = run_impact(canopy_prediction_path=self.prediction_file) or {}
+            self.run_warnings = list(impact_result.get("warnings") or [])
+            add_pipeline_warnings(self.run_warnings)
             update_pipeline(current_step, "completed")
             current_step = "ward_engine"
             update_pipeline(current_step, "running")
-            run_ward()
+            self._add_run_warnings(run_ward())
             update_pipeline(current_step, "completed")
             current_step = "recommendation_engine"
             update_pipeline(current_step, "running")
-            run_recommendation()
+            self._add_run_warnings(run_recommendation())
             update_pipeline(current_step, "completed")
             current_step = "export"
             update_pipeline(current_step, "running")
@@ -216,11 +297,16 @@ class AIService:
         finally:
             self._run_lock.release()
 
+    def _add_run_warnings(self, result) -> None:
+        warnings = list((result or {}).get("warnings") or []) if isinstance(result, dict) else []
+        self.run_warnings.extend(warnings)
+        add_pipeline_warnings(warnings)
+
     def _archive_active_run(self, status: str, error: str | None = None) -> None:
         if not self.active_run_id:
             return
         run_dir = self.runs_dir / self.active_run_id
-        files = ["canopy_prediction.tif", "confidence.tif", "uncertainty.tif", "impact_score.tif", "ward_rankings.csv", "final_recommendations.csv", "summary_report.json", "recommendation_summary.json"]
+        files = ["canopy_prediction.tif", "confidence.tif", "uncertainty.tif", "impact_score.tif", "ward_rankings.csv", "final_recommendations.csv", "summary_report.json", "recommendation_summary.json", "score_scales.json"]
         archived = []
         for name in files:
             source = self.outputs / name
@@ -229,7 +315,8 @@ class AIService:
                 archived.append(name)
         metadata_path = run_dir / "metadata.json"
         metadata = self._read_json(metadata_path) or {"run_id": self.active_run_id}
-        metadata.update({"status": status, "completed_at": datetime.now(timezone.utc).isoformat(), "files": archived})
+        metadata.update({"status": status, "completed_at": datetime.now(timezone.utc).isoformat(), "files": archived,
+                         "warnings": list(getattr(self, "run_warnings", []) or [])})
         if error:
             metadata["error"] = error
         metadata_path.write_text(json.dumps(metadata, indent=2), encoding="utf-8")
@@ -259,26 +346,65 @@ class AIService:
     def ward_rankings(self) -> dict:
         return {"status": "success", "data": self._read_json(self.ward_file) or {}}
 
+    @staticmethod
+    def _cost_per_tree(ward) -> float:
+        from backend.config import COST_PER_TREE
+        try:
+            trees, budget = float(ward.get("Recommended_Trees")), float(ward.get("Estimated_Budget"))
+        except (TypeError, ValueError):
+            return float(COST_PER_TREE)
+        if np.isfinite(trees) and np.isfinite(budget) and trees > 0 and budget > 0:
+            return budget / trees
+        return float(COST_PER_TREE)
+
     def budget_plan(self, total_budget: float) -> dict:
         if total_budget <= 0:
             raise HTTPException(status_code=422, detail="Budget must be greater than zero.")
         if not self.final_recommendation_file.exists():
             raise HTTPException(status_code=404, detail="Run the pipeline before optimizing a budget.")
-        wards = pd.read_csv(self.final_recommendation_file).sort_values("Final_Score", ascending=False)
+        wards = pd.read_csv(self.final_recommendation_file)
+        # Unscored wards go last rather than breaking the sort.
+        wards["Final_Score"] = pd.to_numeric(wards.get("Final_Score"), errors="coerce")
+        wards = wards.sort_values("Final_Score", ascending=False, na_position="last")
+        trees_wanted = pd.to_numeric(wards.get("Recommended_Trees"), errors="coerce")
+
         remaining = float(total_budget)
         plan = []
-        for _, ward in wards.iterrows():
-            per_tree = 200.0
-            trees = min(int(ward["Recommended_Trees"]), int(remaining // per_tree))
+        skipped = {"no_trees_recommended": 0, "invalid_tree_count": 0, "not_affordable": 0}
+        # Walk every ward (issue #21). It used to stop at the first ward that
+        # got 0 trees: a ward recommending 0 trees, or one costlier per tree
+        # than what was left, ended the plan even when cheaper wards below
+        # still fitted; a missing tree count raised a 500.
+        for (_, ward), wanted in zip(wards.iterrows(), trees_wanted):
+            if not np.isfinite(wanted) or wanted < 0:
+                skipped["invalid_tree_count"] += 1
+                continue
+            if int(wanted) == 0:
+                skipped["no_trees_recommended"] += 1
+                continue
+            # Same per-tree cost as the ward's pipeline budget (#20).
+            per_tree = self._cost_per_tree(ward)
+            trees = min(int(wanted), int(remaining // per_tree))
             if trees <= 0:
-                break
+                skipped["not_affordable"] += 1
+                continue
             cost = trees * per_tree
             remaining -= cost
-            plan.append({"ward_name": ward["ward_name"], "trees": trees, "cost": cost,
-                         "priority": ward.get("Priority", "-"), "species": ward.get("Recommended_Species", "Local native species"),
-                         "why": ward.get("Why_This_Ward", "High expected planting benefit")})
-        return {"status": "success", "total_budget": total_budget, "allocated_budget": total_budget - remaining,
-                "remaining_budget": remaining, "wards": plan}
+            plan.append({"ward_name": self._text(ward.get("ward_name"), "Unnamed ward"), "trees": trees,
+                         "cost": round(cost, 2), "cost_per_tree": round(per_tree, 2),
+                         "priority": self._text(ward.get("Priority"), "-"),
+                         "species": self._text(ward.get("Recommended_Species"), "Local native species"),
+                         "why": self._text(ward.get("Why_This_Ward"), "High expected planting benefit")})
+        return {"status": "success", "total_budget": total_budget,
+                "allocated_budget": round(total_budget - remaining, 2),
+                "remaining_budget": round(remaining, 2), "wards": plan, "skipped_wards": skipped}
+
+    @staticmethod
+    def _text(value, default: str) -> str:
+        """CSV text cell, or the default for empty/NaN cells."""
+        if value is None or (isinstance(value, float) and not np.isfinite(value)) or str(value).strip() == "":
+            return default
+        return str(value)
 
     def status(self) -> dict:
         return {"status": "online", "service": "CanopyAI", "api_version": "v1", "pipeline_version": "1.1", "files": {"prediction": self.prediction_file.exists(), "dashboard": self.dashboard_file.exists(), "statistics": self.statistics_file.exists(), "recommendations": self.final_recommendation_file.exists(), "ward_rankings": self.ward_file.exists()}, "pipeline": get_pipeline()}

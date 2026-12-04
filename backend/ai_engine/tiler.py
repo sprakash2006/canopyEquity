@@ -1,7 +1,23 @@
 from pathlib import Path
+from backend.settings import DATA_DIR, UPLOAD_DIR
 
 import numpy as np
 import rasterio
+
+
+def valid_pixels(img, nodata=None):
+    """Pixels with real data: every band finite, and not all bands equal to
+    the declared nodata. (B10 is always zero-padded, so "any band == nodata"
+    would reject every pixel.) Issue #27."""
+    valid = np.ones(img.shape[1:], dtype=bool)
+    for band in img:
+        valid &= np.isfinite(band)
+    if nodata is not None and np.isfinite(nodata):
+        all_nodata = np.ones(img.shape[1:], dtype=bool)
+        for band in img:
+            all_nodata &= band == nodata
+        valid &= ~all_nodata
+    return valid
 
 
 class RasterTiler:
@@ -19,7 +35,7 @@ class RasterTiler:
 
         if raster_path is None:
 
-            uploads = Path("uploads")
+            uploads = UPLOAD_DIR
 
             latest = uploads / "latest.tif"
             tif_files = [latest] if latest.exists() else []
@@ -36,7 +52,7 @@ class RasterTiler:
 
             else:
 
-                raster_path = "data/13-band_satellite.tif"
+                raster_path = DATA_DIR / "13-band_satellite.tif"
 
                 print()
                 print("=" * 70)
@@ -69,6 +85,7 @@ class RasterTiler:
         self.stride = self.tile_size - self.overlap
 
         self.dataset = None
+        self.valid_mask = None
         self.tiles = []
 
     # =====================================================
@@ -125,6 +142,13 @@ class RasterTiler:
         # -----------------------------------------------------
 
         img = self.dataset.read().astype(np.float32)
+
+        # NaN (outside a fetched polygon, tile no-data edges) must never reach
+        # the model: one NaN pixel turns the whole 256 px tile's SegFormer
+        # output into NaN (issue #27). Record which pixels are real, then fill
+        # the rest with 0, the same value used to pad edge tiles.
+        self.valid_mask = valid_pixels(img, self.dataset.nodata)
+        img[~np.isfinite(img)] = 0.0
 
         print("\nRAW IMAGE")
         print("Shape    :", img.shape)
@@ -213,6 +237,11 @@ class RasterTiler:
                     :valid_h,
                     :valid_w
                 ] = tile
+
+                # Tiles with no real pixel are skipped: their prediction
+                # could only land on pixels that are nodata anyway.
+                if not self.valid_mask[y:y + valid_h, x:x + valid_w].any():
+                    continue
 
                 # -------------------------------------------------
                 # Save tile metadata

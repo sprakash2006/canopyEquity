@@ -1,355 +1,70 @@
 import {
     ResponsiveContainer,
-    LineChart,
-    Line,
+    BarChart,
+    Bar,
     CartesianGrid,
     XAxis,
     YAxis,
     Tooltip,
-    ReferenceLine
+    ReferenceLine,
 } from "recharts";
 
-import "./LineChart.css";
+import { AXIS_TICK, AXIS_LINE, GRID, CURSOR } from "./theme";
 
+const short = (name) => (name.length > 18 ? `${name.slice(0, 17)}…` : name);
 
-export default function PlantationChart({
+// Top-10 ward composite scores against the city average.
+export default function PlantationChart({ dashboard = [], summary = {} }) {
+    const data = dashboard.slice(0, 10).map((ward, index) => ({
+        name: ward.ward_name || ward.Ward_Name || `Ward ${index + 1}`,
+        score: Number(ward.Composite_Score ?? ward.score ?? ward.Impact_Mean ?? 0),
+    }));
 
-    dashboard = [],
+    const avg = summary.average_score != null ? Number(summary.average_score) : null;
 
-    summary = {}
+    if (!data.length) return <div className="empty">No ward scores.</div>;
 
-}) {
-
-
-    /* =========================================================
-       EXISTING DATA LOGIC
-       ========================================================= */
-
-    const chartData = dashboard
-
-        .slice(0, 10)
-
-        .map((ward, index) => ({
-
-            name:
-
-                ward.ward_name ||
-
-                ward.Ward_Name ||
-
-                `Ward ${index + 1}`,
-
-            score:
-
-                Number(
-
-                    ward.Composite_Score ??
-
-                    ward.score ??
-
-                    ward.Impact_Mean ??
-
-                    0
-
-                )
-
-        }));
-
-
-    /* =========================================================
-       LOCAL MAXIMUM FOR VISUAL SCALE
-       ========================================================= */
-
-    const maxScore = chartData.length
-
-        ? Math.max(
-            ...chartData.map(
-                item => item.score
-            )
-        )
-
-        : 100;
-
-
-    const chartMax =
-        Math.ceil(
-            Math.max(maxScore, 100) / 10
-        ) * 10;
-
+    const top = data.reduce((a, b) => (b.score > a.score ? b : a), data[0]);
 
     return (
-
-        <div className="impact-chart">
-
-
-            {/* =================================================
-                CHART
-            ================================================= */}
-
-            <div className="impact-chart-container">
-
-                <ResponsiveContainer
-                    width="100%"
-                    height="100%"
-                >
-
-                    <LineChart
-
-                        data={chartData}
-
-                        margin={{
-                            top: 8,
-                            right: 10,
-                            left: -18,
-                            bottom: 2
-                        }}
-
-                    >
-
-                        <CartesianGrid
-
-                            stroke="#edf1ee"
-
-                            strokeDasharray="3 5"
-
-                            vertical={false}
-
-                        />
-
-
-                        <XAxis
-
-                            dataKey="name"
-
-                            axisLine={false}
-
-                            tickLine={false}
-
-                            tick={{
-                                fill: "#94a3b8",
-                                fontSize: 8,
-                                fontWeight: 600
-                            }}
-
-                            tickMargin={8}
-
-                        />
-
-
+        <>
+            <div className="chart-box" style={{ height: Math.max(240, data.length * 30 + 40) }}>
+                <ResponsiveContainer width="100%" height="100%">
+                    <BarChart data={data} layout="vertical" margin={{ top: 4, right: 16, left: 4, bottom: 4 }} barCategoryGap={6}>
+                        <CartesianGrid {...GRID} vertical horizontal={false} />
+                        <XAxis type="number" tick={AXIS_TICK} axisLine={AXIS_LINE} tickLine={false} />
                         <YAxis
-
-                            domain={[
-                                0,
-                                chartMax
-                            ]}
-
-                            axisLine={false}
-
+                            type="category"
+                            dataKey="name"
+                            width={140}
+                            tick={AXIS_TICK}
+                            tickFormatter={short}
+                            axisLine={AXIS_LINE}
                             tickLine={false}
-
-                            tick={{
-                                fill: "#94a3b8",
-                                fontSize: 8
-                            }}
-
-                            width={40}
-
+                            interval={0}
                         />
-
-
-                        <ReferenceLine
-
-                            y={
-                                summary.average_score
-                                    ? Number(
-                                        summary.average_score
-                                    )
-                                    : undefined
-                            }
-
-                            stroke="#cbd5e1"
-
-                            strokeDasharray="4 4"
-
-                            ifOverflow="extendDomain"
-
-                        />
-
-
-                        <Tooltip
-
-                            cursor={{
-                                stroke: "#dce8df",
-                                strokeWidth: 1
-                            }}
-
-                            content={
-                                <ImpactTooltip />
-                            }
-
-                        />
-
-
-                        <Line
-
-                            type="monotone"
-
-                            dataKey="score"
-
-                            stroke="#166534"
-
-                            strokeWidth={2.5}
-
-                            dot={{
-                                r: 3.5,
-                                fill: "#ffffff",
-                                stroke: "#166534",
-                                strokeWidth: 2
-                            }}
-
-                            activeDot={{
-                                r: 5,
-                                fill: "#166534",
-                                stroke: "#ffffff",
-                                strokeWidth: 2
-                            }}
-
-                            connectNulls
-
-                            isAnimationActive
-
-                            animationDuration={700}
-
-                        />
-
-                    </LineChart>
-
+                        <Tooltip cursor={CURSOR} content={<ScoreTooltip />} isAnimationActive={false} />
+                        {avg != null && Number.isFinite(avg) && (
+                            <ReferenceLine x={avg} stroke="#383A3F" strokeOpacity={0.6} strokeDasharray="4 3" ifOverflow="extendDomain" />
+                        )}
+                        <Bar dataKey="score" fill="#22396F" radius={[0, 3, 3, 0]} isAnimationActive={false} />
+                    </BarChart>
                 </ResponsiveContainer>
-
             </div>
-
-
-            {/* =================================================
-                CHART FOOTER
-            ================================================= */}
-
-            <div className="impact-chart-footer">
-
-                <div className="impact-chart-stat">
-
-                    <span>
-                        HIGHEST SCORE
-                    </span>
-
-                    <strong>
-
-                        {chartData.length
-                            ? Math.max(
-                                ...chartData.map(
-                                    item => item.score
-                                )
-                            ).toFixed(2)
-                            : "--"
-                        }
-
-                    </strong>
-
-                </div>
-
-
-                <div className="impact-chart-divider" />
-
-
-                <div className="impact-chart-stat">
-
-                    <span>
-                        CITY AVERAGE
-                    </span>
-
-                    <strong>
-
-                        {summary.average_score !==
-                            undefined &&
-                        summary.average_score !==
-                            null
-
-                            ? Number(
-                                summary.average_score
-                            ).toFixed(2)
-
-                            : "--"
-                        }
-
-                    </strong>
-
-                </div>
-
-
-                <div className="impact-chart-divider" />
-
-
-                <div className="impact-chart-stat">
-
-                    <span>
-                        AREAS SHOWN
-                    </span>
-
-                    <strong>
-                        {chartData.length}
-                    </strong>
-
-                </div>
-
-            </div>
-
-        </div>
-
+            <p className="finding">
+                Highest: <strong>{top.name}</strong> at {top.score.toFixed(2)}
+                {avg != null && Number.isFinite(avg) && <> · city average {avg.toFixed(2)} (dashed)</>}
+            </p>
+        </>
     );
-
 }
 
-
-/* ============================================================
-   CUSTOM TOOLTIP
-   ============================================================ */
-
-function ImpactTooltip({
-    active,
-    payload,
-    label
-}) {
-
-    if (
-        !active ||
-        !payload ||
-        !payload.length
-    ) {
-
-        return null;
-
-    }
-
-
+function ScoreTooltip({ active, payload, label }) {
+    if (!active || !payload?.length) return null;
     return (
-
-        <div className="impact-tooltip">
-
-            <span>
-                {label}
-            </span>
-
-            <strong>
-                {Number(
-                    payload[0].value
-                ).toFixed(2)}
-            </strong>
-
-            <small>
-                Impact Score
-            </small>
-
+        <div className="chart-tooltip">
+            <span>{label}</span>
+            <strong>{Number(payload[0].value).toFixed(2)}</strong>
         </div>
-
     );
-
 }

@@ -20,6 +20,8 @@ class RasterLoader:
         self.data_dir = Path(data_dir)
         self.upload_dir = Path(upload_dir)
         self._valid_runtime = None
+        # Where each layer came from: runtime / baseline / prediction (#14).
+        self.sources = {}
 
         self.datasets = {}
         self.canopy_prediction_path = (
@@ -63,9 +65,11 @@ class RasterLoader:
         # for legacy/demo runs without a model prediction.
         if self.canopy_prediction_path and self.canopy_prediction_path.exists():
             self.datasets["landcover"] = rasterio.open(self.canopy_prediction_path)
+            self.sources["landcover"] = "prediction"
             print(f"Loaded AI prediction as landcover: {self.canopy_prediction_path}")
         else:
             self.datasets["landcover"] = self.load("mcd_worldcover_4cls.tif")
+            self.sources["landcover"] = "baseline"
 
         self.datasets["ndvi"] = self.load_runtime_or_baseline(
             "ndvi.tif", "mcd_ndvi_2022_2023.tif"
@@ -102,9 +106,11 @@ class RasterLoader:
         if runtime_filename in self._valid_runtime:
             raster = rasterio.open(runtime_path)
             print(f"Loaded runtime layer: {runtime_path}")
+            self.sources[Path(runtime_filename).stem] = "runtime"
             return raster
         if runtime_path.exists():
             print(f"Ignoring {runtime_path}: not built from the current latest.tif")
+        self.sources[Path(runtime_filename).stem] = "baseline"
         return self.load(baseline_filename)
 
     # =====================================================

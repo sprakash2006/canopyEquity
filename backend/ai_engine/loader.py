@@ -7,6 +7,7 @@ SegFormer Model Loader
 """
 
 from pathlib import Path
+from backend.settings import CHECKPOINT_PATH
 
 import torch
 
@@ -21,9 +22,7 @@ class ModelLoader:
             "cuda" if torch.cuda.is_available() else "cpu"
         )
 
-        self.checkpoint = Path(
-            "checkpoints/best_model.pth"
-        )
+        self.checkpoint = CHECKPOINT_PATH
 
         self.model = None
 
@@ -57,7 +56,11 @@ class ModelLoader:
 
         checkpoint = torch.load(
             self.checkpoint,
-            map_location="cpu"
+            map_location="cpu",
+            # Tensors only: a full pickle load can run arbitrary code if the
+            # checkpoint file is ever replaced. The checkpoint is a plain
+            # state_dict, so nothing is lost.
+            weights_only=True,
         )
 
         missing_keys, unexpected_keys = self.model.load_state_dict(checkpoint, strict=False)

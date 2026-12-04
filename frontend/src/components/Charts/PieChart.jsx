@@ -1,280 +1,42 @@
-import {
-    PieChart,
-    Pie,
-    Cell,
-    ResponsiveContainer,
-    Tooltip
-} from "recharts";
+import { PRIORITIES } from "../ui/ui";
 
-import "./PieChart.css";
-
-
-/*
-    Risk / priority scale
-    VERY HIGH → HIGH → MEDIUM → LOW → VERY LOW
-*/
-
-const COLORS = [
-    "#ba1a1a",
-    "#f48c24",
-    "#eab552",
-    "#7fa38f",
-    "#3e6752"
-];
-
-
-export default function LandCoverChart({
-    dashboard = []
-}) {
-
-    const priorityCount = {
-
-        "VERY HIGH": 0,
-
-        "HIGH": 0,
-
-        "MEDIUM": 0,
-
-        "LOW": 0,
-
-        "VERY LOW": 0
-
-    };
-
-
+// Ward counts per priority class as a segmented bar.
+export default function LandCoverChart({ dashboard = [] }) {
+    const counts = Object.fromEntries(PRIORITIES.map((p) => [p.key, 0]));
     dashboard.forEach((ward) => {
-
-        const priority = (
-
-            ward.Priority ||
-
-            ward.priority ||
-
-            "LOW"
-
-        ).toUpperCase();
-
-
-        if (
-            priorityCount[priority] !== undefined
-        ) {
-
-            priorityCount[priority]++;
-
-        }
-
+        const key = String(ward.Priority || ward.priority || "LOW").toUpperCase();
+        if (counts[key] !== undefined) counts[key] += 1;
     });
 
-
-    const data = Object.entries(
-        priorityCount
-    ).map(
-        ([name, value]) => ({
-            name,
-            value
-        })
-    );
-
-
     const total = dashboard.length;
+    if (!total) return <div className="empty">No wards.</div>;
 
+    const dominant = PRIORITIES.reduce((a, b) => (counts[b.key] > counts[a.key] ? b : a), PRIORITIES[0]);
 
     return (
-
-        <div className="priority-chart">
-
-
-            {/* =================================================
-                CHART
-            ================================================= */}
-
-            <div className="priority-chart-visual">
-
-                <ResponsiveContainer
-                    width="100%"
-                    height="100%"
-                >
-
-                    <PieChart>
-
-                        <Pie
-
-                            data={data}
-
-                            dataKey="value"
-
-                            nameKey="name"
-
-                            cx="50%"
-
-                            cy="50%"
-
-                            innerRadius="55%"
-
-                            outerRadius="78%"
-
-                            paddingAngle={2}
-
-                            stroke="#ffffff"
-
-                            strokeWidth={2}
-
-                            isAnimationActive={true}
-
-                            animationDuration={700}
-
-                        >
-
-                            {data.map(
-                                (entry, index) => (
-
-                                    <Cell
-                                        key={`cell-${index}`}
-                                        fill={
-                                            COLORS[
-                                                index %
-                                                COLORS.length
-                                            ]
-                                        }
-                                    />
-
-                                )
-                            )}
-
-                        </Pie>
-
-
-                        <Tooltip
-                            content={
-                                <PriorityTooltip />
-                            }
-                        />
-
-                    </PieChart>
-
-                </ResponsiveContainer>
-
-
-                {/* =================================================
-                    CENTER VALUE
-                ================================================= */}
-
-                <div className="priority-center">
-
-                    <strong>
-                        {total}
-                    </strong>
-
-                    <span>
-                        Wards
-                    </span>
-
-                </div>
-
+        <>
+            <div className="segbar" role="img" aria-label="Wards by priority">
+                {PRIORITIES.filter((p) => counts[p.key] > 0).map((p) => (
+                    <span
+                        key={p.key}
+                        style={{ flexGrow: counts[p.key], background: p.color }}
+                        title={`${p.label}: ${counts[p.key]}`}
+                    />
+                ))}
             </div>
-
-
-            {/* =================================================
-                CUSTOM LEGEND
-            ================================================= */}
-
-            <div className="priority-legend">
-
-                {data.map(
-                    (item, index) => (
-
-                        <div
-                            className="priority-legend-item"
-                            key={item.name}
-                        >
-
-                            <span
-                                className="priority-dot"
-                                style={{
-                                    backgroundColor:
-                                        COLORS[
-                                            index %
-                                            COLORS.length
-                                        ]
-                                }}
-                            />
-
-
-                            <span className="priority-name">
-                                {item.name}
-                            </span>
-
-
-                            <strong className="priority-value">
-                                {item.value}
-                            </strong>
-
-
-                            <span className="priority-percent">
-
-                                {total > 0
-                                    ? `${Math.round(
-                                        (
-                                            item.value /
-                                            total
-                                        ) * 100
-                                    )}%`
-                                    : "0%"
-                                }
-
-                            </span>
-
-                        </div>
-
-                    )
-                )}
-
+            <div className="legend-list">
+                {PRIORITIES.map((p) => (
+                    <div className="legend-row" key={p.key}>
+                        <span className="legend-swatch" style={{ background: p.color }} />
+                        <span>{p.label}</span>
+                        <span className="num">{counts[p.key]}</span>
+                        <span className="pct">{Math.round((counts[p.key] / total) * 100)}%</span>
+                    </div>
+                ))}
             </div>
-
-        </div>
-
+            <p className="finding">
+                {total} wards · largest class: <strong>{dominant.label}</strong> ({Math.round((counts[dominant.key] / total) * 100)}%)
+            </p>
+        </>
     );
-
-}
-
-
-/* ============================================================
-   CUSTOM TOOLTIP
-   ============================================================ */
-
-function PriorityTooltip({
-    active,
-    payload
-}) {
-
-    if (
-        !active ||
-        !payload ||
-        !payload.length
-    ) {
-
-        return null;
-
-    }
-
-
-    const item = payload[0];
-
-
-    return (
-
-        <div className="priority-tooltip">
-
-            <span>
-                {item.name}
-            </span>
-
-            <strong>
-                {item.value} wards
-            </strong>
-
-        </div>
-
-    );
-
 }

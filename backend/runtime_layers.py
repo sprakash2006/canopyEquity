@@ -18,7 +18,8 @@ from pathlib import Path
 
 SENTINEL_FILENAME = "latest.tif"
 MANIFEST_FILENAME = "runtime_layers.json"
-RUNTIME_LAYERS = ("ndvi.tif", "lst.tif", "rainfall.tif", "vulnerability.tif", "worldcover.tif")
+WARDS_FILENAME = "wards.geojson"  # the fetched city's wards (#30)
+RUNTIME_LAYERS = ("ndvi.tif", "lst.tif", "rainfall.tif", "vulnerability.tif", "worldcover.tif", WARDS_FILENAME)
 
 
 def file_sha256(path: Path) -> str:
@@ -51,6 +52,18 @@ def clear_runtime_layers(upload_dir: Path) -> list[str]:
             path.unlink()
             removed.append(name)
     return removed
+
+
+def runtime_scene(upload_dir: Path) -> dict:
+    """Scene details from the manifest, only if it matches latest.tif."""
+    upload_dir = Path(upload_dir)
+    if not valid_runtime_layers(upload_dir):
+        return {}
+    try:
+        manifest = json.loads((upload_dir / MANIFEST_FILENAME).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    return manifest.get("scene") or {}
 
 
 def valid_runtime_layers(upload_dir: Path) -> set[str]:
