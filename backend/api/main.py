@@ -17,6 +17,7 @@ from backend.api.routes import router
 from backend.api.report import router as report_router
 from backend.api.impact_hex import router as impact_router
 from backend.api.planner import router as planner_router
+from backend.api.insights import router as insights_router
 from backend.settings import ALLOWED_ORIGINS, FETCH_MAX_BODY_BYTES, OUTPUT_DIR, ensure_runtime_directories
 
 
@@ -147,3 +148,7 @@ app.include_router(impact_router, prefix="/api/v1")
 # Interactive planner: adjustable TPIS weights, water filter, 0/1 Knapsack.
 app.include_router(planner_router)
 app.include_router(planner_router, prefix="/api/v1")
+
+# Model accuracy, weight sensitivity, cooling fit and phased plans.
+app.include_router(insights_router)
+app.include_router(insights_router, prefix="/api/v1")

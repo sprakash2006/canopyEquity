@@ -1,82 +1,82 @@
 [
     {
         "name": "Unknown",
-        "priority": "LOW",
+        "priority": "VERY HIGH",
         "score": 0.0,
-        "trees": 20000,
-        "budget": 4800000.0,
-        "cooling": "2.0\u00b0C"
+        "trees": 19317,
+        "budget": 4636080.0,
+        "cooling": "0.03\u00b0C"
     },
     {
         "name": "Unknown",
-        "priority": "LOW",
+        "priority": "VERY HIGH",
         "score": 0.0,
-        "trees": 16668,
-        "budget": 3876906.0,
-        "cooling": "1.67\u00b0C"
+        "trees": 16457,
+        "budget": 3876453.0,
+        "cooling": "0.03\u00b0C"
     },
     {
         "name": "Unknown",
-        "priority": "LOW",
+        "priority": "VERY HIGH",
         "score": 0.0,
-        "trees": 12936,
-        "budget": 2901575.0,
-        "cooling": "1.29\u00b0C"
+        "trees": 13947,
+        "budget": 3253977.0,
+        "cooling": "0.05\u00b0C"
     },
     {
         "name": "Unknown",
-        "priority": "LOW",
+        "priority": "VERY HIGH",
         "score": 0.0,
-        "trees": 13949,
-        "budget": 3160187.0,
-        "cooling": "1.39\u00b0C"
+        "trees": 17724,
+        "budget": 4119303.0,
+        "cooling": "0.02\u00b0C"
     },
     {
         "name": "Unknown",
-        "priority": "LOW",
+        "priority": "VERY HIGH",
         "score": 0.0,
-        "trees": 12943,
-        "budget": 2903349.0,
-        "cooling": "1.29\u00b0C"
+        "trees": 12343,
+        "budget": 2838397.0,
+        "cooling": "0.08\u00b0C"
     },
     {
         "name": "Unknown",
-        "priority": "LOW",
+        "priority": "VERY HIGH",
         "score": 0.0,
-        "trees": 8768,
-        "budget": 1885477.0,
-        "cooling": "0.88\u00b0C"
+        "trees": 11881,
+        "budget": 2658156.0,
+        "cooling": "0.03\u00b0C"
     },
     {
         "name": "Unknown",
-        "priority": "LOW",
+        "priority": "VERY HIGH",
         "score": 0.0,
-        "trees": 8851,
-        "budget": 1904947.0,
-        "cooling": "0.89\u00b0C"
+        "trees": 9810,
+        "budget": 2172840.0,
+        "cooling": "0.06\u00b0C"
     },
     {
         "name": "Unknown",
-        "priority": "LOW",
+        "priority": "VERY HIGH",
         "score": 0.0,
-        "trees": 8017,
-        "budget": 1710597.0,
-        "cooling": "0.8\u00b0C"
+        "trees": 8364,
+        "budget": 1844776.0,
+        "cooling": "0.31\u00b0C"
     },
     {
         "name": "Unknown",
-        "priority": "LOW",
+        "priority": "VERY HIGH",
         "score": 0.0,
-        "trees": 6866,
-        "budget": 1447439.0,
-        "cooling": "0.69\u00b0C"
+        "trees": 8198,
+        "budget": 1802077.0,
+        "cooling": "0.24\u00b0C"
     },
     {
         "name": "Unknown",
-        "priority": "LOW",
+        "priority": "VERY HIGH",
         "score": 0.0,
-        "trees": 4611,
-        "budget": 948956.0,
-        "cooling": "0.46\u00b0C"
+        "trees": 8612,
+        "budget": 1887464.0,
+        "cooling": "0.06\u00b0C"
     }
 ]

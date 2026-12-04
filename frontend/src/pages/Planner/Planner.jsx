@@ -6,6 +6,7 @@ import "leaflet/dist/leaflet.css";
 import { API_BASE_URL, getPlan, getPlanDefaults } from "../../services/api";
 import Icon from "../../components/Icon/Icon";
 import { PageHead, Card, Kpi, Note, Loading, Badge, fmt } from "../../components/ui/ui";
+import { PhasedPlanCard } from "../../components/Insights/Insights";
 
 const FACTORS = [
     { key: "heat", label: "Heat", hint: "Land surface temperature" },
@@ -122,7 +123,7 @@ export default function Planner() {
         layer.on("mouseover", () => {
             const w = byName[feature.properties?.ward_name];
             if (!w) return;
-            layer.bindTooltip(`<strong>${w.ward_name}</strong> · TPIS ${w.tpis.toFixed(1)} · ${STATUS[w.status].label}`, { sticky: true, className: "hex-tooltip" }).openTooltip();
+            layer.bindTooltip(`<strong>${w.ward_name}</strong> · Score ${w.tpis.toFixed(1)} · ${STATUS[w.status].label}`, { sticky: true, className: "hex-tooltip" }).openTooltip();
         });
     };
 
@@ -183,7 +184,7 @@ export default function Planner() {
 
                         <div className="field">
                             <div className="weights-head">
-                                <span className="field-label">TPIS weights</span>
+                                <span className="field-label">Score weights</span>
                                 <button className="btn btn-ghost btn-sm" onClick={() => setWeights(DEFAULT_WEIGHTS)}>Reset</button>
                             </div>
                             {FACTORS.map((f) => (
@@ -218,11 +219,11 @@ export default function Planner() {
                                 <Kpi label="Wards selected" value={fmt(chosen.wards)} hint={`${plan.counts.water_excluded} set aside for water`} tone="midnight" />
                                 <Kpi label="Trees" value={fmt(chosen.trees)} />
                                 <Kpi label="Cost" value={`₹${fmt(chosen.cost)}`} hint={`₹${fmt(chosen.remaining)} left`} tone="gold" />
-                                <Kpi label="TPIS total" value={fmt(chosen.tpis_total, 1)} hint={solver === "exact" ? "Optimal" : `${fmt(plan.greedy_gap_pct, 2)}% below optimal`} />
+                                <Kpi label="Priority score total" value={fmt(chosen.tpis_total, 1)} hint={solver === "exact" ? "Optimal" : `${fmt(plan.greedy_gap_pct, 2)}% below optimal`} />
                             </section>
 
                             <p className="finding" style={{ marginTop: 0 }}>
-                                Exact: {fmt(plan.exact.wards)} wards, TPIS {fmt(plan.exact.tpis_total, 1)} · Greedy: {fmt(plan.greedy.wards)} wards, TPIS {fmt(plan.greedy.tpis_total, 1)}
+                                Exact: {fmt(plan.exact.wards)} wards, score {fmt(plan.exact.tpis_total, 1)} · Greedy: {fmt(plan.greedy.wards)} wards, score {fmt(plan.greedy.tpis_total, 1)}
                                 {" "}· greedy gap <strong>{fmt(plan.greedy_gap_pct, 2)}%</strong> · DP cost unit ₹{fmt(plan.exact.cost_unit)}
                             </p>
 
@@ -244,12 +245,12 @@ export default function Planner() {
                                 </div>
                             </Card>
 
-                            <Card title="Ward ranking by TPIS" flush>
+                            <Card title="Ward ranking" flush>
                                 <div className="table-wrap" style={{ maxHeight: 480 }}>
                                     <table className="tbl">
                                         <thead>
                                             <tr>
-                                                <th>#</th><th>Ward</th><th className="num">TPIS</th>
+                                                <th>#</th><th>Ward</th><th className="num">Priority score</th>
                                                 {FACTORS.map((f) => <th key={f.key} className="num">{f.label}</th>)}
                                                 <th className="num">Trees</th><th className="num">Cost (₹)</th><th className="num">Water (m)</th><th>Status</th>
                                             </tr>
@@ -273,6 +274,8 @@ export default function Planner() {
                             </Card>
                         </>
                     )}
+
+                    <PhasedPlanCard />
                 </div>
             </div>
         </div>

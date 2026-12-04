@@ -1,0 +1,13 @@
+{
+  "n": 250,
+  "slope_c_per_canopy_share": -5.9411,
+  "intercept_c": 43.237,
+  "r2": 0.4905,
+  "canopy_share_range": [
+    0.0,
+    0.7636
+  ],
+  "usable": true,
+  "method": "fitted",
+  "crown_area_m2_per_tree": 20
+}

@@ -8,6 +8,8 @@ Tree Allocation Engine
 
 import numpy as np
 
+from backend.config import TREE_SPACING_M2
+
 
 class TreeAllocator:
 
@@ -63,11 +65,20 @@ class TreeAllocator:
 
         )
 
-        self.wards["Recommended_Trees"] = (
+        trees = trees.round()
 
-            trees.round().astype(int)
+        # Never more trees than the ward's plantable space holds (#10):
+        # plantable m² (bare land, half of cropland, roads removed) / spacing.
+        if "Plantable_Area_m2" in self.wards:
+            area = self.wards["Plantable_Area_m2"].astype(float).fillna(0).clip(lower=0)
+            capacity = np.floor(area / TREE_SPACING_M2)
+            self.wards["Tree_Capacity"] = capacity.astype(int)
+            capped = int((trees > capacity).sum())
+            trees = np.minimum(trees, capacity)
+            print(f"Trees capped by plantable space in {capped} wards "
+                  f"(1 tree per {TREE_SPACING_M2} m²)")
 
-        )
+        self.wards["Recommended_Trees"] = trees.astype(int)
 
         print("✓ Tree Allocation Completed")
 

@@ -6,7 +6,7 @@ import { PageHead, Card, Loading, Empty, PriorityBadge } from "../../components/
 
 const rankOf = (w) => Number(w.Final_Rank ?? w.final_rank ?? w.Rank ?? w.rank ?? 999);
 const nameOf = (w) => w.ward_name ?? w.WARD_NAME ?? w.name ?? w.Name ?? "Unknown ward";
-const scoreOf = (w) => Number(w.Composite_Score ?? w.Final_Score ?? w.final_score ?? w.score ?? 0);
+const scoreOf = (w) => Number(w.Composite_Score ?? w.score ?? 0);
 
 export default function Ranking() {
     const [wards, setWards] = useState([]);
@@ -66,7 +66,7 @@ export default function Ranking() {
                     <div className="table-wrap" style={{ maxHeight: "calc(100vh - 230px)" }}>
                         <table className="tbl">
                             <thead>
-                                <tr><th>Rank</th><th>Ward</th><th className="num">Composite score</th><th>Priority</th></tr>
+                                <tr><th>Rank</th><th>Ward</th><th className="num">Priority score</th><th>Priority</th></tr>
                             </thead>
                             <tbody>
                                 {rows.map((ward, index) => {

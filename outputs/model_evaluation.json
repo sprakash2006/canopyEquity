@@ -1,0 +1,40 @@
+{
+  "model": "SegFormer-B0, 13 Sentinel-2 bands, 4 classes",
+  "classes": [
+    "bare",
+    "tree",
+    "built-up",
+    "cropland"
+  ],
+  "validation": {
+    "pixel_accuracy": 0.8871,
+    "macro_f1": 0.8717,
+    "mean_iou": 0.7772,
+    "per_class_iou": {
+      "bare": 0.8152,
+      "tree": 0.6259,
+      "built-up": 0.841,
+      "cropland": 0.8268
+    },
+    "pixels": 13238272,
+    "tiles": 202
+  },
+  "holdout": {
+    "pixel_accuracy": 0.9328,
+    "macro_f1": 0.8156,
+    "mean_iou": 0.7015,
+    "per_class_iou": {
+      "bare": 0.9389,
+      "tree": 0.5634,
+      "built-up": 0.7289,
+      "cropland": 0.5749
+    },
+    "pixels": 376832
+  },
+  "train_overlap_share": 0.9715,
+  "caveats": [
+    "97% of validation pixels also lie in a training tile (256 px tiles every 128 px, split at random).",
+    "The checkpoint was chosen on validation loss.",
+    "Holdout pixels sit next to training tiles in the same scene, so even the holdout figure is optimistic for a new city."
+  ]
+}

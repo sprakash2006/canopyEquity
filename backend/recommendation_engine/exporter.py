@@ -29,7 +29,7 @@ class RecommendationExporter:
     # Fields the map's ward panel shows (issue #28).
     MAP_FIELDS = (
         "Recommended_Trees", "Estimated_Budget", "Annual_CO2_Tons", "Estimated_Cooling_C",
-        "Water_Class", "Recommended_Species", "Why_This_Ward", "Final_Score", "Final_Rank",
+        "Water_Class", "Recommended_Species", "Why_This_Ward", "Composite_Score", "Priority", "Final_Rank",
     )
 
     def add_to_map_geojson(self):

@@ -9,7 +9,7 @@ const FLOW = [
     { icon: "satellite", title: "Imagery", sub: "Sentinel-2, 13 bands" },
     { icon: "analysis", title: "Segmentation", sub: "Per-pixel land cover" },
     { icon: "raster", title: "Impact raster", sub: "Score 0–100 per pixel" },
-    { icon: "ranking", title: "Ward ranking", sub: "TPIS per ward" },
+    { icon: "ranking", title: "Ward ranking", sub: "Priority score per ward" },
     { icon: "tree", title: "Plantation plan", sub: "Budget-constrained" },
 ];
 

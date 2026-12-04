@@ -6,6 +6,7 @@ import Icon, { BrandMark } from "../../components/Icon/Icon";
 import PlantationChart from "../../components/Charts/LineChart";
 import LandCoverChart from "../../components/Charts/PieChart";
 import { Card, Kpi, Loading, PRIORITIES } from "../../components/ui/ui";
+import { CoolingCard, ModelAccuracyCard, SensitivityCard } from "../../components/Insights/Insights";
 
 const OUTPUTS = [
     "Canopy prediction (GeoTIFF)",
@@ -101,13 +102,20 @@ export default function Reports() {
                     </section>
 
                     <div className="grid-main">
-                        <Card title="Top 10 wards by composite score">
+                        <Card title="Top 10 wards by Priority score">
                             <PlantationChart dashboard={[...wards].sort((a, b) => Number(b.Composite_Score || 0) - Number(a.Composite_Score || 0))} summary={summary} />
                         </Card>
                         <Card title="Wards by priority">
                             <LandCoverChart dashboard={wards} />
                         </Card>
                     </div>
+
+                    <div className="grid-main">
+                        <ModelAccuracyCard />
+                        <CoolingCard />
+                    </div>
+
+                    <SensitivityCard />
 
                     <Card title="Generated outputs">
                         <div className="dl">

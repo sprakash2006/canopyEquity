@@ -41,7 +41,7 @@ export default function WardInfoPanel({ ward }) {
             </div>
 
             <div className="ward-stats">
-                <Stat icon="target" label="Impact score" value={num(ward.Composite_Score, 1)} />
+                <Stat icon="target" label="Priority score" value={num(ward.Composite_Score, 1)} />
                 <Stat icon="tree" label="Trees" value={num(ward.Recommended_Trees)} />
                 <Stat
                     icon="rupee"

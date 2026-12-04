@@ -6,6 +6,7 @@ Ward Ranking Engine
 """
 
 import numpy as np
+import pandas as pd
 
 
 class WardRanking:
@@ -55,19 +56,35 @@ class WardRanking:
     # PRIORITY CLASS
     # =====================================================
 
-    @staticmethod
-    def priority(score):
+    # Priority classes from this run's own ranking (improvement #2). Fixed
+    # cut-offs (80/65/45) collapsed every ward into LOW whenever a city's
+    # scores were all low. Shares are of wards with a positive score.
+    PRIORITY_SHARES = (("VERY HIGH", 0.10), ("HIGH", 0.20), ("MEDIUM", 0.30))
 
-        if score >= 80:
-            return "VERY HIGH"
+    @classmethod
+    def priority_classes(cls, scores):
+        """VERY HIGH = top 10 %, HIGH = next 20 %, MEDIUM = next 30 %, rest LOW.
 
-        elif score >= 65:
-            return "HIGH"
-
-        elif score >= 45:
-            return "MEDIUM"
-
-        return "LOW"
+        Wards with no positive score are LOW. If every positive score is the
+        same, the ranking cannot separate them and they are all MEDIUM.
+        """
+        scores = pd.to_numeric(pd.Series(scores), errors="coerce").fillna(0)
+        classes = pd.Series("LOW", index=scores.index, dtype=object)
+        positive = scores[scores > 0]
+        if positive.empty:
+            return classes
+        if positive.max() - positive.min() <= 1e-9:
+            classes[positive.index] = "MEDIUM"
+            return classes
+        # Share of positive wards scoring strictly higher than this one.
+        above = positive.rank(ascending=False, method="min").sub(1) / len(positive)
+        label = pd.Series("LOW", index=positive.index, dtype=object)
+        edge = 0.0
+        for name, share in cls.PRIORITY_SHARES:
+            start, edge = edge, edge + share
+            label[(above >= start - 1e-12) & (above < edge - 1e-12)] = name
+        classes[positive.index] = label
+        return classes
 
     # =====================================================
     # COMPUTE RANKING
@@ -210,17 +227,7 @@ class WardRanking:
 
         ).round(2)
 
-        self.wards["Priority"] = (
-
-            self.wards["Composite_Score"]
-
-            .apply(
-
-                self.priority
-
-            )
-
-        )
+        self.wards["Priority"] = self.priority_classes(self.wards["Composite_Score"])
 
         print("✓ Ward Ranking Completed")
 

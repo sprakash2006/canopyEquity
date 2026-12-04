@@ -6,12 +6,81 @@ derived from categorical land cover and rainfall-based water scoring. Impact
 uses a spatially smoothed geometric combination of benefit and plantability,
 then is displayed on a 0–100 scale.
 
-These are expert-guided implementation weights, not learned AI weights. Weight
-sensitivity analysis and externally validated coefficients are not available
-yet and must be completed before policy use. The repository now includes a
-utility to calculate top-k ranking stability when real factor arrays and
-alternative weights are supplied; it intentionally writes no result until such
-inputs exist.
+These are expert-guided implementation weights, not learned AI weights, and
+no externally validated coefficients exist yet. Each run measures how much the
+ranking depends on them (see *Weight sensitivity* below).
+
+## One Priority score
+
+Every page and export ranks wards by one number, the **Priority score**
+(`Composite_Score`, 0–100). Per ward it combines the impact raster's
+mean (60%), max (20%), median (10%) and plantable pixel count (10%), then
+scales across this run's wards. The Recommendations order (`Final_Rank`),
+the budget plan and the phased plan all follow it. The earlier blended
+`Final_Score` and the separate TPIS ranking are gone; the Planner still lets
+a user move the four benefit weights, and at the default weights its score is
+exactly the Priority score.
+
+## Priority classes are relative
+
+Classes come from each run's own ranking, not fixed cut-offs, so a city whose
+scores are all low still gets a usable split:
+
+| Class | Wards |
+|---|---|
+| Very high | top 10% |
+| High | next 20% |
+| Medium | next 30% |
+| Low | the rest, and every ward scoring 0 |
+
+Tied wards share a class (`WardRanking.priority_classes`).
+
+## Weight sensitivity
+
+`backend/ward_engine/sensitivity.py` moves each of the four weights by ±10%
+(the other three rescaled so the weights still sum to 1), re-scores every ward
+from its mean factor values for this run (`Factor_Heat` …), and compares the new top
+20 with the original. `outputs/sensitivity.json` holds, for all eight
+scenarios, how many top-20 wards stay, the Spearman rank correlation over all
+wards, the largest rank shift inside the top 20 and which wards enter or
+leave. The Reports page shows it.
+
+A re-scored ward is its Priority score × (factor mix at new weights ÷ mix at
+default weights). This keeps the ward-level aggregation (mean/max/median/
+coverage) and only changes the factor balance; it is not a full re-run of the
+pixel model.
+
+## Cooling estimate
+
+`backend/recommendation_engine/cooling_model.py` fits ward mean land surface
+temperature (°C) against ward canopy share by least squares. Planting adds
+canopy share = trees × 20 m² crown ÷ ward area (no more than the ward's
+non-canopy share), and cooling = −slope × added share, capped at 2 °C. The fit
+is used only with at least 10 wards, varying canopy and a negative slope;
+otherwise the fixed 0.10 °C per 1,000 trees is used and the run reports a
+warning. `outputs/cooling_model.json` holds slope, intercept, r² and n.
+
+This is a cross-sectional association between wards, not a causal effect,
+and LST is surface temperature, not air temperature.
+
+## Plantable space
+
+At 10 m, roads are often classed as bare ground. When `CANOPY_OSM_ROADS=1`
+(the default) the ward engine downloads OpenStreetMap drivable roads for the
+map area, buffers each by a typical width for its class (7–20 m) and removes
+them from the plantable land. Plantable area = bare land + 50% of cropland
+(`CROPLAND_PLANTABLE_SHARE`). The recommended tree count is capped at
+plantable area ÷ 25 m² per tree (`Tree_Capacity`). Buildings are not
+downloaded: at 10 m they are already the built-up class. If OpenStreetMap
+cannot be reached the run continues without the road mask and says so.
+
+## Multi-year phased plan
+
+`backend/recommendation_engine/phasing.py` spreads planting over years with
+one budget per year. Each year first pays care (₹60 per surviving tree per
+year, for the 3 years after planting), then plants wards in Priority-score
+order at each ward's own cost per tree. 80% of saplings survive; losses are
+not replanted. All four values are inputs on the Planner page.
 
 ## Scores are relative to each run
 
@@ -36,3 +105,37 @@ own units where possible (for example the LST range in °C that became 0 and
 Making scores comparable across runs would need fixed reference ranges per
 input (for example LST 20–50 °C) instead of per-run percentiles. That changes
 every ranking and is a methodology decision that has not been taken.
+
+## Census fields and the vulnerability index
+
+`total_households`, `literate_population` and `households_piped_water_premises`
+in `data/mcd_wards_master.geojson` come from the 2011 Census
+(`data_scripts/24_census_2011_wards.py`; raw files in `data/census_2011/raw/`):
+
+- **PCA TV** ward tables (NADA catalog 6281–6289): households, population,
+  literates for the 272 DMC wards of 2011 (217 have urban population; the rest
+  lay in census towns and villages).
+- **HL-14** ward tables (NADA catalog 9388–9396): share of households with tap
+  water and with a source within the premises. They are not crossed, so piped
+  water at premises is taken as the smaller of the two shares (an upper bound;
+  mean 76% of households). The lower bound, max(0, tap + premises − 1), is in
+  the CSV as `piped_premises_share_low` (mean 64%).
+- **2011 ward boundaries**: DataMeet `Municipal_Spatial_Data/Delhi`
+  (CC BY-SA 2.5 India).
+
+Counts are split onto the 2022 wards by area share, rates (persons per
+household, literacy, piped share) are rebuilt from those counts, and the rates
+are applied to each 2022 ward's population. 41 outer wards with under 1,000
+DMC residents in 2011 use the Delhi-wide rates of all census towns and rural
+areas (`census_rate_source` in `data/census_2011/ward_census_2022.csv`).
+The DMC (11,034,555) and outside-DMC (5,385,232) populations add up exactly
+to the 2022 wards' total. Census slum tables are published only at town
+level, so `slum_households` is set to `jj_households`, the DUSIB count of
+households in jhuggi-jhopri clusters (a lower bound on slum housing;
+`slum_households_source` in the CSV).
+
+`data_scripts/25_vulnerability_add_census.py` adds illiteracy and no piped
+water to `data/mcd_vulnerability_score.tif`. Band 1 (the index) is now the
+equal-weight mean of six percentile-ranked ward indicators: population
+density, JJ household density, JJ area share, groundwater depth, illiteracy,
+no piped water. It correlates 0.785 with the previous four-indicator index.

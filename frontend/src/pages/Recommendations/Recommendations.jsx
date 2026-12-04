@@ -43,7 +43,7 @@ function RecCard({ item, index }) {
             </div>
 
             <p className="rec-text">
-                Impact score <strong>{Number(item.Final_Score ?? item.Composite_Score ?? 0).toFixed(2)}</strong>
+                Priority score <strong>{Number(item.Composite_Score ?? 0).toFixed(1)}</strong>
                 {item.Recommended_Species && <> · Species <strong>{item.Recommended_Species}</strong></>}
             </p>
             {item.Why_This_Ward && <p className="rec-text">{item.Why_This_Ward}</p>}

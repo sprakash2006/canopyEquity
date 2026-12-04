@@ -59,7 +59,27 @@ def run():
 
     ward_stats = zonal.compute()
 
-    warnings = coverage_warnings(ward_stats, loader.source)
+    from backend.settings import OUTPUT_DIR
+    from backend.ward_engine.zonal_stats import add_factor_means, add_ward_climate
+    ward_stats = add_factor_means(ward_stats, OUTPUT_DIR)
+    ward_stats = add_ward_climate(ward_stats, OUTPUT_DIR)
+
+    # Plantable space minus OpenStreetMap roads (#10).
+    from backend.settings import OSM_ROADS
+    from backend.ward_engine.zonal_stats import add_plantable_space
+    roads, road_info = None, {"source": "disabled"}
+    space_warnings = []
+    if OSM_ROADS and (OUTPUT_DIR / "plantable_land.tif").exists():
+        from backend.ward_engine.osm_roads import road_mask
+        roads, road_info = road_mask(OUTPUT_DIR / "plantable_land.tif")
+        if roads is None:
+            space_warnings.append("plantable space: OpenStreetMap roads could not be fetched "
+                            f"({road_info.get('error')}); roads were not removed.")
+    ward_stats = add_plantable_space(ward_stats, OUTPUT_DIR, roads)
+    if roads is not None:
+        print(f"Road pixels removed from plantable land: {int(roads.sum()):,} ({road_info['source']})")
+
+    warnings = coverage_warnings(ward_stats, loader.source) + space_warnings
 
     zonal.summary()
 
@@ -79,6 +99,14 @@ def run():
 
     from backend import score_scales
     score_scales.add("ward_composite", ranking.scales)
+
+    # How stable the top wards are under +-10 % weight shifts (#5).
+    from backend.ward_engine import sensitivity
+    stability = sensitivity.write(ward_stats, OUTPUT_DIR)
+    if stability:
+        print(f"Top-{stability['k']} kept under +-10% weight shifts: "
+              f"min {stability['summary']['min_top_k_kept_pct']}%, "
+              f"mean {stability['summary']['mean_top_k_kept_pct']}%")
 
     # ==========================================================
     # EXPORT RESULTS

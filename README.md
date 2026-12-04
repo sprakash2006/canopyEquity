@@ -118,15 +118,23 @@ flowchart TD
 
 ### 📏 Model Performance
 
-| Metric | Score |
-|---|---|
-| **Accuracy** | **88.71%** |
-| **Precision** | 87.33% |
-| **Recall** | 87.04% |
-| **F1 Score** | 0.8717 |
-| **Mean IoU** | 0.7772 |
+| Metric | All validation pixels | **Holdout pixels only** |
+|---|---|---|
+| Pixel accuracy | 88.71% | **93.28%** |
+| Macro F1 | 0.8717 | **0.8156** |
+| Mean IoU | 0.7772 | **0.7015** |
+| Tree IoU | 0.6259 | **0.5634** |
+| Pixels tested | 13.2 M (202 tiles) | 0.38 M |
 
-**Per-class IoU:** Bare 0.815 · Canopy 0.626 · Built-up 0.841 · Cropland 0.827
+**Use the holdout column.** The dataset was cut into 256 px tiles every 128 px
+and split at random, so 97% of validation pixels also lie inside a training
+tile, and the checkpoint was chosen on validation loss. The holdout column
+scores only validation pixels that no training tile covers
+(`scripts/evaluate_holdout.py` → `outputs/model_evaluation.json`, shown on the
+Reports page). Even those pixels sit next to training tiles in the same Delhi
+scene, so expect lower accuracy on a new city. Pixel accuracy rises on holdout,
+most likely because the holdout strips are dominated by bare land (bare IoU 0.94); the class-balanced scores (F1, IoU)
+fall, which is the honest signal.
 
 ### 🌍 Sample Land-Cover Breakdown (analysed region)
 
@@ -171,16 +179,22 @@ CanopyAI fuses multiple geospatial layers (Delhi MCD region):
 | **LST** (land-surface temperature) | Heat-island detection |
 | Rainfall | Water availability context |
 | WorldCover (4-class) | Land-cover reference |
-| Vulnerability score | Social/urban vulnerability weighting |
+| Vulnerability score | Six ward indicators: population and JJ density, JJ area, groundwater depth, illiteracy, no piped water (Census 2011, see `docs/SCORING_METHODOLOGY.md`) |
 | MCD ward boundaries (GeoJSON) | 250 wards for aggregation |
 
 ### Key Model Assumptions (`backend/config.py`)
-- Cost per tree: **₹200**
-- CO₂ absorbed per tree (10 yrs): **25 kg**
-- Temperature reduction: **0.10 °C per 1,000 trees**
-- Max trees for highest-priority ward: **20,000**
+- Cost per tree: **₹200**; CO₂ per tree at maturity: **25 kg/yr**
+- Cooling: fitted per run from ward **land surface temperature vs canopy share** (20 m² crown per tree, capped at 2 °C); falls back to **0.10 °C per 1,000 trees** when the fit is not usable
+- Tree count per ward is capped by **plantable space**: bare land + half of cropland, minus OpenStreetMap roads, at **1 tree per 25 m²**
+- Phased plan: **80%** sapling survival, care **₹60/tree/yr** for **3 years** after planting
 
-**Scoring weights (TPIS):** Low canopy 30% · High temperature 25% · Vegetation deficit 20% · Urban vulnerability 15% · Water score 10%
+**One Priority score.** Every page ranks wards by the same 0–100 Priority score
+(`Composite_Score`), built from the impact raster whose benefit weights are
+heat 35% · canopy deficit 30% · vulnerability 20% · vegetation deficit 15%.
+Priority classes are relative to the run: top 10% of wards **Very high**, next
+20% **High**, next 30% **Medium**, the rest **Low**. Each run tests ±10% on every
+weight and reports how many of the top 20 wards stay (`outputs/sensitivity.json`,
+Reports page). See [docs/SCORING_METHODOLOGY.md](docs/SCORING_METHODOLOGY.md).
 
 ---
 
@@ -208,7 +222,8 @@ A single-page React app with 9 sections (routes in `frontend/src/App.jsx`):
 | **Map Viewer** | Full interactive GIS map with ward + prediction layers |
 | **Ranking** | Ward priority ranking table & cards |
 | **Recommendations** | Per-ward tree plans (trees, cost, CO₂, priority) |
-| **Reports** | Model metrics, accuracy, charts, PDF export |
+| **Planner** | Budget optimiser with custom weights and water check, plus a multi-year phased plan with survival and care costs |
+| **Reports** | Holdout model accuracy, weight sensitivity, cooling fit, charts, PDF export |
 | **Downloads** | Download all generated outputs |
 | **Settings** | App configuration |
 
@@ -229,7 +244,29 @@ CanopyAI uses a clean **light, nature-inspired theme** with a centralised token 
 
 ### Prerequisites
 - Python 3.11 + virtualenv · Node.js 18+ · (GPU optional, CPU works)
-- The trained checkpoint at `checkpoints/best_model.pth`
+- The trained checkpoint at `checkpoints/best_model.pth` (in git)
+- The Delhi input rasters in `data/` (not in git, ~315 MB). Download them once:
+
+```powershell
+.\.venv311\Scripts\python.exe scripts\download_data.py
+```
+
+The script fetches the files from the repository's `data-v1` GitHub Release
+and checks each SHA-256; files already present are skipped. To use another
+host, pass `--base-url` or set `CANOPY_DATA_URL`.
+
+| File | Size |
+|---|---|
+| `13-band_satellite.tif` | 244 MB |
+| `mcd_ndvi_2022_2023.tif` | 63 MB |
+| `mcd_lst_2022_2023.tif` | 5.1 MB |
+| `mcd_worldcover_4cls.tif` | 1.2 MB |
+| `mcd_vulnerability_score.tif` | 0.1 MB |
+| `mcd_rainfall_2022_2023.tif` | 2 KB |
+
+The first pipeline run also downloads OpenStreetMap roads for the map area
+(about 30 Overpass requests, cached in `data/cache/`). Set `CANOPY_OSM_ROADS=0`
+to skip it.
 
 ### Original Delhi workflow
 
@@ -358,14 +395,14 @@ A ready-made slide order — one section ≈ one slide:
 4. **Live Demo / Screenshots** — dashboard, GIS map, ranking page
 5. **How It Works** — the 4-stage pipeline (use the architecture diagram)
 6. **The AI Model** — SegFormer + the 4 classes + a before/after prediction image (`comparison.png`)
-7. **Results** — the metrics table (**88.71% accuracy**, F1 0.87, mIoU 0.78)
-8. **Ward Ranking & Recommendations** — top wards, TPIS scoring, cost/CO₂/cooling estimates
+7. **Results** — the metrics table, holdout figures (**93.3% accuracy**, F1 0.82, mIoU 0.70) and why they differ from the 88.7% validation score
+8. **Ward Ranking & Recommendations** — top wards, the one Priority score and its weight sensitivity, cost/CO₂/cooling estimates, the multi-year plan
 9. **Tech Stack** — logos: PyTorch, FastAPI, React, Leaflet
 10. **Impact & Future Scope** — scalability to other cities, real-time monitoring
 11. **Thank You / Q&A**
 
 **💡 Talking-point highlights for slides:**
-- *"88.71% pixel accuracy"* — headline number.
+- *"93% pixel accuracy on pixels the model never trained on"* — headline number, with the caveat.
 - *"Only 8.77% canopy cover"* — the shocking stat that frames the problem.
 - *"250 wards ranked automatically"* — scale.
 - *"₹, CO₂ and °C estimates per ward"* — turns AI into actionable, budgeted decisions.

@@ -1,0 +1,110 @@
+{
+  "scale": "relative_to_this_run",
+  "note": "All CanopyAI scores are relative to this run: each input layer, the impact score and the ward composite are stretched to the range found in this run's area. Use them to rank places within this run. Do not compare raw score values across runs or cities without checking the ranges below.",
+  "created_at": "2026-12-04T18:48:47.918841+00:00",
+  "inputs": {
+    "ndvi": {
+      "p2": 0.04598141089081764,
+      "p98": 0.6956657767295837,
+      "units": "NDVI index (-1..1)",
+      "maps_to": "p2 -> 0, p98 -> 1 (clipped)",
+      "constant": false,
+      "coverage": 0.5095183895182448
+    },
+    "lst": {
+      "p2": 37.093955993652344,
+      "p98": 49.62441635131836,
+      "units": "land surface temperature, deg C",
+      "maps_to": "p2 -> 0, p98 -> 1 (clipped)",
+      "constant": false,
+      "coverage": 0.5088501361884062
+    },
+    "rainfall": {
+      "p2": 647.4918823242188,
+      "p98": 841.4481201171875,
+      "units": "mm/year for the Delhi baseline (CHIRPS annual total, 2022-23 mean); fetched cities use a constant 0.5 placeholder (issue #14)",
+      "maps_to": "p2 -> 0, p98 -> 1 (clipped)",
+      "constant": false,
+      "coverage": 0.5355009398774072
+    },
+    "vulnerability": {
+      "p2": 0.20749665796756744,
+      "p98": 0.7336010932922363,
+      "units": "vulnerability index (0..1)",
+      "maps_to": "p2 -> 0, p98 -> 1 (clipped)",
+      "constant": false,
+      "coverage": 0.5090880150804256
+    }
+  },
+  "impact_score": {
+    "raw_formula": "sqrt(gaussian(benefit, sigma) * plantability)",
+    "sigma_px": 50,
+    "percentiles": [
+      2,
+      98
+    ],
+    "raw_low": 0.02503490075469017,
+    "raw_high": 0.6327329277992249,
+    "stretched": true,
+    "maps_to": "raw_low -> 0, raw_high -> 100 (clipped), over plantable pixels"
+  },
+  "data_quality": {
+    "layers": {
+      "ndvi": {
+        "source": "baseline",
+        "placeholder": false,
+        "constant": false,
+        "coverage": 0.5095183895182448
+      },
+      "lst": {
+        "source": "baseline",
+        "placeholder": false,
+        "constant": false,
+        "coverage": 0.5088501361884062
+      },
+      "rainfall": {
+        "source": "baseline",
+        "placeholder": false,
+        "constant": false,
+        "coverage": 0.5355009398774072
+      },
+      "vulnerability": {
+        "source": "baseline",
+        "placeholder": false,
+        "constant": false,
+        "coverage": 0.5090880150804256
+      }
+    },
+    "warnings": [
+      "Auxiliary layers came from the bundled Delhi baseline, not from the uploaded scene. Scores are only meaningful if the image is inside Delhi."
+    ],
+    "ok": false
+  },
+  "ward_composite": {
+    "composite_weights": {
+      "Impact_Mean": 0.6,
+      "Impact_Max": 0.2,
+      "Impact_Median": 0.1,
+      "Pixel_Count": 0.1
+    },
+    "maps_to": "ward min -> 0, ward max -> 1 per feature, composite x 100",
+    "features": {
+      "Impact_Mean": {
+        "min": 0.0,
+        "max": 49.421988891465894
+      },
+      "Impact_Max": {
+        "min": 0.0,
+        "max": 100.0
+      },
+      "Impact_Median": {
+        "min": 0.0,
+        "max": 64.3182373046875
+      },
+      "Pixel_Count": {
+        "min": 4425.0,
+        "max": 841202.0
+      }
+    }
+  }
+}

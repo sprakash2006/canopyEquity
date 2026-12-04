@@ -32,3 +32,6 @@ outputs/runs/
 outputs/*.pdf
 structure.txt
 .pytest_cache/
+
+# OpenStreetMap road masks (re-fetched when missing)
+data/cache/

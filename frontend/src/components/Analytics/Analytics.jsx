@@ -5,7 +5,7 @@ import { Card } from "../ui/ui";
 export default function Analytics({ dashboard = [], summary = {} }) {
     return (
         <div className="grid-main">
-            <Card title="Top 10 wards by composite score">
+            <Card title="Top 10 wards by Priority score">
                 <PlantationChart dashboard={dashboard} summary={summary} />
             </Card>
             <Card title="Wards by priority">

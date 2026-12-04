@@ -311,4 +311,20 @@ export const getPlanDefaults = () => api.get("/plan/defaults");
 export const getPlan = (body) => api.post("/plan", body);
 
 
+// ==========================================================
+// INSIGHTS: model accuracy, weight sensitivity, cooling fit,
+// multi-year phased plan
+// ==========================================================
+
+export const getModelEvaluation = () => api.get("/model-evaluation");
+
+export const getSensitivity = () => api.get("/sensitivity");
+
+export const getCoolingModel = () => api.get("/cooling-model");
+
+export const getPhasedPlanDefaults = () => api.get("/phased-plan/defaults");
+
+export const getPhasedPlan = (body) => api.post("/phased-plan", body);
+
+
 export default api;

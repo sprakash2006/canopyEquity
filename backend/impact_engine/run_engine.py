@@ -164,6 +164,8 @@ def run(canopy_prediction_path=None):
     exporter = GeoTIFFExporter(datasets["ndvi"])
 
     exporter.export_all(normalized)
+    exporter.export_factors(normalized)
+    exporter.export_climate_inputs(aligned["lst"], normalized["landcover"])
 
     # Keep the browser overlay in sync with the raster generated in this run.
     WebTileExporter(datasets["ndvi"]).export(

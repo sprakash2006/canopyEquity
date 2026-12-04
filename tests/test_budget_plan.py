@@ -21,7 +21,7 @@ def _plan(rows, budget, tmp_path):
 
 
 def _ward(name, score, trees, budget):
-    return dict(ward_name=name, Final_Score=score, Recommended_Trees=trees, Estimated_Budget=budget, **BASE)
+    return dict(ward_name=name, Composite_Score=score, Recommended_Trees=trees, Estimated_Budget=budget, **BASE)
 
 
 def test_zero_tree_ward_does_not_end_the_plan(tmp_path):
@@ -48,7 +48,7 @@ def test_cheaper_ward_below_an_unaffordable_one_still_gets_trees(tmp_path):
 
 
 def test_missing_text_and_score_get_defaults(tmp_path):
-    rows = [dict(ward_name=None, Final_Score=np.nan, Recommended_Trees=5, Estimated_Budget=1000,
+    rows = [dict(ward_name=None, Composite_Score=np.nan, Recommended_Trees=5, Estimated_Budget=1000,
                  Priority=None, Recommended_Species=None, Why_This_Ward=None),
             _ward("Top", 9, 5, 1000)]
     out = _plan(rows, 10_000, tmp_path)

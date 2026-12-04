@@ -31,24 +31,6 @@ class FinalRecommendation:
         return (series - mn) / (mx - mn)
 
     # =====================================================
-    # PRIORITY
-    # =====================================================
-
-    @staticmethod
-    def classify(score):
-
-        if score >= 80:
-            return "VERY HIGH"
-
-        elif score >= 60:
-            return "HIGH"
-
-        elif score >= 40:
-            return "MEDIUM"
-
-        return "LOW"
-
-    # =====================================================
     # COMPUTE
     # =====================================================
 
@@ -59,67 +41,17 @@ class FinalRecommendation:
         print("FINAL RECOMMENDATION ENGINE")
         print("=" * 70)
 
-        impact = self.normalize(
-            self.wards["Composite_Score"]
-        )
-
-        water = self.normalize(
-            self.wards["Water_Feasibility"]
-        )
-
-        carbon = self.normalize(
-            self.wards["Annual_CO2_Tons"]
-        )
-
-        cooling = self.normalize(
-            self.wards["Estimated_Cooling_C"]
-        )
-
-        budget = 1 - self.normalize(
-            self.wards["Estimated_Budget"]
-        )
-
-        self.wards["Final_Score"] = (
-
-              0.35 * impact
-            + 0.20 * water
-            + 0.20 * carbon
-            + 0.15 * cooling
-            + 0.10 * budget
-
-        ) * 100
-
-        self.wards["Final_Score"] = (
-
-            self.wards["Final_Score"]
-
-            .round(2)
-
-        )
-
+        # One official score (improvement #3): the ward Priority score
+        # (Composite_Score) from the ward engine. Water, carbon, cooling and
+        # cost are reported per ward but no longer blended into a second
+        # "Final_Score" that ranked wards differently.
         self.wards = self.wards.sort_values(
-
-            "Final_Score",
-
-            ascending=False
-
+            "Composite_Score", ascending=False, kind="stable"
         ).reset_index(drop=True)
 
-        self.wards["Final_Rank"] = np.arange(
+        self.wards["Final_Rank"] = np.arange(1, len(self.wards) + 1)
 
-            1,
-
-            len(self.wards)+1
-
-        )
-
-        self.wards["Recommendation"] = (
-
-            self.wards["Final_Score"]
-
-            .apply(self.classify)
-
-        )
+        self.wards["Recommendation"] = self.wards["Priority"]
 
         def explanation(row):
             reasons = [f"impact score {row['Composite_Score']:.1f}"]
@@ -158,7 +90,7 @@ class FinalRecommendation:
 
                 "ward_name",
 
-                "Final_Score",
+                "Composite_Score",
 
                 "Recommendation"
 

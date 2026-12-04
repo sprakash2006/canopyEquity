@@ -306,7 +306,7 @@ class AIService:
         if not self.active_run_id:
             return
         run_dir = self.runs_dir / self.active_run_id
-        files = ["canopy_prediction.tif", "confidence.tif", "uncertainty.tif", "impact_score.tif", "ward_rankings.csv", "final_recommendations.csv", "summary_report.json", "recommendation_summary.json", "score_scales.json"]
+        files = ["canopy_prediction.tif", "confidence.tif", "uncertainty.tif", "impact_score.tif", "ward_rankings.csv", "final_recommendations.csv", "summary_report.json", "recommendation_summary.json", "score_scales.json", "sensitivity.json", "cooling_model.json"]
         archived = []
         for name in files:
             source = self.outputs / name
@@ -364,8 +364,9 @@ class AIService:
             raise HTTPException(status_code=404, detail="Run the pipeline before optimizing a budget.")
         wards = pd.read_csv(self.final_recommendation_file)
         # Unscored wards go last rather than breaking the sort.
-        wards["Final_Score"] = pd.to_numeric(wards.get("Final_Score"), errors="coerce")
-        wards = wards.sort_values("Final_Score", ascending=False, na_position="last")
+        # Same order as every other page: the ward Priority score (#3).
+        wards["Composite_Score"] = pd.to_numeric(wards.get("Composite_Score"), errors="coerce")
+        wards = wards.sort_values("Composite_Score", ascending=False, na_position="last", kind="stable")
         trees_wanted = pd.to_numeric(wards.get("Recommended_Trees"), errors="coerce")
 
         remaining = float(total_budget)

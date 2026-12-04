@@ -98,7 +98,7 @@ export default function WardLayer({
             <div style="min-width:200px">
                 <div class="map-popup-title">${esc(name)}</div>
                 <div class="map-popup-row"><span>Priority</span><strong>${esc(priority)}</strong></div>
-                <div class="map-popup-row"><span>Impact score</span><strong>${scoreText}</strong></div>
+                <div class="map-popup-row"><span>Priority score</span><strong>${scoreText}</strong></div>
             </div>
         `);
 

@@ -58,7 +58,7 @@
 html, body, #root { min-height: 100%; }
 
 body {
-    background: var(--canvas);
+    background: #FFFFFF;
     color: var(--text);
     font-family: var(--font-body);
     font-size: 14px;
@@ -723,6 +723,7 @@ ul { list-style: none; }
 
 .planner-layout { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: var(--gap); align-items: start; }
 .planner-layout > .card { position: sticky; top: calc(var(--topbar-h) + 16px); }
+.phase-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 12px; align-items: end; margin-bottom: 4px; }
 .planner-main { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
 .map-frame.planner-map { height: 420px; }
 .check-row { display: flex; align-items: center; gap: 8px; cursor: pointer; }

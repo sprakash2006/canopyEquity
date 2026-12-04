@@ -1,0 +1,147 @@
+{
+  "method": "each weight x (1 +- 10%), others rescaled to sum 1; wards re-scored from this run's per-ward factor means",
+  "base_weights": {
+    "heat": 0.35,
+    "canopy": 0.3,
+    "vulnerability": 0.2,
+    "vegetation": 0.15
+  },
+  "k": 20,
+  "wards": 250,
+  "summary": {
+    "min_top_k_kept_pct": 100.0,
+    "mean_top_k_kept_pct": 100.0,
+    "min_rank_correlation": 0.9976,
+    "most_sensitive": "vulnerability +10%"
+  },
+  "scenarios": [
+    {
+      "factor": "heat",
+      "change_pct": 10,
+      "weights": {
+        "heat": 0.385,
+        "canopy": 0.2838,
+        "vulnerability": 0.1892,
+        "vegetation": 0.1419
+      },
+      "top_k_kept": 20,
+      "top_k_kept_pct": 100.0,
+      "rank_correlation": 0.9993,
+      "max_rank_shift_in_top_k": 1,
+      "entered_top_k": [],
+      "left_top_k": []
+    },
+    {
+      "factor": "heat",
+      "change_pct": -10,
+      "weights": {
+        "heat": 0.315,
+        "canopy": 0.3162,
+        "vulnerability": 0.2108,
+        "vegetation": 0.1581
+      },
+      "top_k_kept": 20,
+      "top_k_kept_pct": 100.0,
+      "rank_correlation": 0.9993,
+      "max_rank_shift_in_top_k": 3,
+      "entered_top_k": [],
+      "left_top_k": []
+    },
+    {
+      "factor": "canopy",
+      "change_pct": 10,
+      "weights": {
+        "canopy": 0.33,
+        "heat": 0.335,
+        "vulnerability": 0.1914,
+        "vegetation": 0.1436
+      },
+      "top_k_kept": 20,
+      "top_k_kept_pct": 100.0,
+      "rank_correlation": 0.9989,
+      "max_rank_shift_in_top_k": 2,
+      "entered_top_k": [],
+      "left_top_k": []
+    },
+    {
+      "factor": "canopy",
+      "change_pct": -10,
+      "weights": {
+        "canopy": 0.27,
+        "heat": 0.365,
+        "vulnerability": 0.2086,
+        "vegetation": 0.1564
+      },
+      "top_k_kept": 20,
+      "top_k_kept_pct": 100.0,
+      "rank_correlation": 0.9988,
+      "max_rank_shift_in_top_k": 1,
+      "entered_top_k": [],
+      "left_top_k": []
+    },
+    {
+      "factor": "vulnerability",
+      "change_pct": 10,
+      "weights": {
+        "vulnerability": 0.22,
+        "heat": 0.3412,
+        "canopy": 0.2925,
+        "vegetation": 0.1462
+      },
+      "top_k_kept": 20,
+      "top_k_kept_pct": 100.0,
+      "rank_correlation": 0.9976,
+      "max_rank_shift_in_top_k": 1,
+      "entered_top_k": [],
+      "left_top_k": []
+    },
+    {
+      "factor": "vulnerability",
+      "change_pct": -10,
+      "weights": {
+        "vulnerability": 0.18,
+        "heat": 0.3587,
+        "canopy": 0.3075,
+        "vegetation": 0.1537
+      },
+      "top_k_kept": 20,
+      "top_k_kept_pct": 100.0,
+      "rank_correlation": 0.9978,
+      "max_rank_shift_in_top_k": 1,
+      "entered_top_k": [],
+      "left_top_k": []
+    },
+    {
+      "factor": "vegetation",
+      "change_pct": 10,
+      "weights": {
+        "vegetation": 0.165,
+        "heat": 0.3438,
+        "canopy": 0.2947,
+        "vulnerability": 0.1965
+      },
+      "top_k_kept": 20,
+      "top_k_kept_pct": 100.0,
+      "rank_correlation": 0.9997,
+      "max_rank_shift_in_top_k": 2,
+      "entered_top_k": [],
+      "left_top_k": []
+    },
+    {
+      "factor": "vegetation",
+      "change_pct": -10,
+      "weights": {
+        "vegetation": 0.135,
+        "heat": 0.3562,
+        "canopy": 0.3053,
+        "vulnerability": 0.2035
+      },
+      "top_k_kept": 20,
+      "top_k_kept_pct": 100.0,
+      "rank_correlation": 0.9998,
+      "max_rank_shift_in_top_k": 0,
+      "entered_top_k": [],
+      "left_top_k": []
+    }
+  ]
+}

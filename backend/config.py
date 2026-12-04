@@ -66,8 +66,32 @@ PRIORITY_BUDGET_UPLIFT = 0.20
 CO2_KG_PER_TREE_PER_YEAR = 25
 CO2_HORIZON_YEARS = 10
 
-# Approximate temperature reduction per 1000 trees (°C)
+# Plantable space (improvement #10): one tree per this many m² of plantable
+# land (400 trees per hectare, a common block-plantation density), and the
+# share of cropland counted as plantable (it is only conditionally available).
+TREE_SPACING_M2 = 25
+CROPLAND_PLANTABLE_SHARE = 0.5
+
+# Phased plan (improvement #9). Assumptions, shown with every plan.
+# Share of saplings alive after establishment; Indian urban drives commonly
+# report 60-90 %.
+SAPLING_SURVIVAL_RATE = 0.80
+# Watering, guards and care per surviving tree per year (₹), for the first
+# MAINTENANCE_YEARS years after planting.
+MAINTENANCE_COST_PER_TREE_PER_YEAR = 60
+MAINTENANCE_YEARS = 3
+
+# Fallback only: temperature reduction per 1000 trees (°C), used when a run
+# has too little data to fit cooling from its own wards (improvement #7).
 TEMP_REDUCTION_PER_1000_TREES = 0.10
+
+# Crown area of one tree at maturity (m²), to turn trees into canopy share.
+# 20 m² ≈ a 5 m crown; an assumption, stated in the cooling result.
+CROWN_AREA_M2_PER_TREE = 20
+# A fitted cooling slope needs at least this many wards with data.
+COOLING_MIN_WARDS = 10
+# Cooling cap per ward (°C), as before.
+MAX_COOLING_C = 2.0
 
 # Maximum trees recommended for highest TPIS ward
 MAX_TREES = 20000

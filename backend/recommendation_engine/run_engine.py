@@ -108,6 +108,12 @@ def run():
 
     wards = cooling.compute()
 
+    warnings += cooling.warnings()
+
+    import json
+    from backend.settings import OUTPUT_DIR
+    (OUTPUT_DIR / "cooling_model.json").write_text(json.dumps(cooling.fit, indent=2), encoding="utf-8")
+
 
     print("\nCOOLING MODEL COMPLETED")
 

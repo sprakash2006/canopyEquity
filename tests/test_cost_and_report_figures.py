@@ -39,7 +39,7 @@ def test_planting_scenario_uses_config_cost():
 
 def test_budget_plan_uses_each_wards_own_cost_per_tree(tmp_path):
     csv = tmp_path / "final.csv"
-    pd.DataFrame({"ward_name": ["A", "B"], "Final_Score": [2, 1], "Recommended_Trees": [100, 50],
+    pd.DataFrame({"ward_name": ["A", "B"], "Composite_Score": [2, 1], "Recommended_Trees": [100, 50],
                   "Estimated_Budget": [24_000, None]}).to_csv(csv, index=False)
     service = AIService.__new__(AIService)
     service.final_recommendation_file = csv

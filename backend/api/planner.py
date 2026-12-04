@@ -95,16 +95,35 @@ def vulnerability_index(df: pd.DataFrame) -> tuple[pd.Series, list[str], list[st
 
 
 def factors(df: pd.DataFrame):
-    canopy = pd.to_numeric(df.get("wc_canopy_frac"), errors="coerce")
-    ndvi = pd.to_numeric(df.get("mean_ndvi"), errors="coerce")
+    # Fetched cities have none of Delhi's baseline columns: missing = NaN.
+    empty = pd.Series(np.nan, index=df.index)
+    canopy = pd.to_numeric(df.get("wc_canopy_frac", empty), errors="coerce")
+    ndvi = pd.to_numeric(df.get("mean_ndvi", empty), errors="coerce")
     uvi, used, missing = vulnerability_index(df)
     table = pd.DataFrame({
-        "heat": _scale(df.get("mean_lst_c", pd.Series(np.nan, index=df.index))),
+        "heat": _scale(df.get("mean_lst_c", empty)),
         "canopy": _scale(1 - canopy),
         "vegetation": _scale(1 - ndvi),
         "vulnerability": _scale(uvi),
     }, index=df.index)
     return table, used, missing
+
+
+def priority_scores(df: pd.DataFrame, weights: dict):
+    """Planner scores tied to the official ward Priority score (#3).
+
+    At the default weights every ward keeps its Priority score
+    (Composite_Score); other weights scale it by how the ward's own factor
+    mix responds (`backend.ward_engine.sensitivity.reweighted_scores`).
+    None when the run has no Priority score or factor columns.
+    """
+    from backend.ward_engine.sensitivity import factor_table, reweighted_scores
+
+    table = factor_table(df)
+    if table is None or "Composite_Score" not in df:
+        return None
+    scores = reweighted_scores(df["Composite_Score"], table, weights, DEFAULT_WEIGHTS)
+    return scores.round(2), table, "run"
 
 
 # ---------------------------------------------------------------- solvers
@@ -189,8 +208,15 @@ def plan(request: PlanRequest):
 
     table, used, missing = factors(df)
     available = [k for k in weights if table[k].notna().any()]
-    tpis = sum(weights[k] * table[k] for k in available) / max(sum(weights[k] for k in available), 1e-12)
-    tpis = (tpis * 100).round(2)
+    tied = priority_scores(df, weights)
+    if tied is not None:
+        tpis, table, score_source = tied
+        available = [k for k in weights if table[k].notna().any()]
+    else:
+        # Older results: re-weight the ward baseline statistics instead.
+        tpis = sum(weights[k] * table[k] for k in available) / max(sum(weights[k] for k in available), 1e-12)
+        tpis = (tpis * 100).round(2)
+        score_source = "ward_baseline"
 
     costs = pd.to_numeric(df.get("Estimated_Budget"), errors="coerce").to_numpy(dtype=float)
     trees = pd.to_numeric(df.get("Recommended_Trees"), errors="coerce").fillna(0).to_numpy(dtype=float)
@@ -244,6 +270,7 @@ def plan(request: PlanRequest):
         "solver": request.solver,
         "weights": weights,
         "factors_used": available,
+        "score_source": score_source,
         "vulnerability_indicators": used,
         "missing_indicators": missing,
         "max_water_distance_m": request.max_water_distance_m,
