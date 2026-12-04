@@ -1,72 +1,72 @@
 [
     {
         "Rank": 1,
-        "ward_name": "ISAPUR",
-        "Composite_Score": 98.8612378208292,
-        "Priority": "VERY HIGH",
-        "Impact_Mean": 61.99119200228445
+        "ward_name": "CHHAWALA",
+        "Composite_Score": 10.0,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
     },
     {
         "Rank": 2,
-        "ward_name": "NANGAL THAKRAN",
-        "Composite_Score": 86.37984850879596,
-        "Priority": "VERY HIGH",
-        "Impact_Mean": 53.27003206630788
+        "ward_name": "ISAPUR",
+        "Composite_Score": 8.148937850430388,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
     },
     {
         "Rank": 3,
-        "ward_name": "KANJHAWALA",
-        "Composite_Score": 80.33759362739346,
-        "Priority": "VERY HIGH",
-        "Impact_Mean": 50.38245416364221
+        "ward_name": "NANGAL THAKRAN",
+        "Composite_Score": 6.638237384506042,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
     },
     {
         "Rank": 4,
-        "ward_name": "CHHAWALA",
-        "Composite_Score": 77.69238605481888,
-        "Priority": "HIGH",
-        "Impact_Mean": 42.63567133696782
+        "ward_name": "BHATI",
+        "Composite_Score": 6.079523019821528,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
     },
     {
         "Rank": 5,
-        "ward_name": "BANKNER",
-        "Composite_Score": 67.60549626916706,
-        "Priority": "HIGH",
-        "Impact_Mean": 41.2471140717448
+        "ward_name": "BAKHTAWARPUR",
+        "Composite_Score": 6.07557450841033,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
     },
     {
         "Rank": 6,
-        "ward_name": "BAKHTAWARPUR",
-        "Composite_Score": 57.6647568946119,
-        "Priority": "MEDIUM",
-        "Impact_Mean": 34.15973311495106
+        "ward_name": "KANJHAWALA",
+        "Composite_Score": 3.805970149253732,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
     },
     {
         "Rank": 7,
-        "ward_name": "RANI KHERA",
-        "Composite_Score": 48.93480953729162,
-        "Priority": "MEDIUM",
-        "Impact_Mean": 27.549813238940967
+        "ward_name": "ALIPUR",
+        "Composite_Score": 3.7601674168838355,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
     },
     {
         "Rank": 8,
-        "ward_name": "DICHAON KALAN",
-        "Composite_Score": 45.401979294736435,
-        "Priority": "MEDIUM",
-        "Impact_Mean": 24.761230476587958
+        "ward_name": "POOTH KHURD",
+        "Composite_Score": 3.3428097607202085,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
     },
     {
         "Rank": 9,
-        "ward_name": "NAJAFGARH",
-        "Composite_Score": 44.79789511448446,
+        "ward_name": "SAID-UL-AJAIB",
+        "Composite_Score": 2.7773829266366583,
         "Priority": "LOW",
-        "Impact_Mean": 24.255002390368986
+        "Impact_Mean": 0.0
     },
     {
         "Rank": 10,
-        "ward_name": "ALIPUR",
-        "Composite_Score": 43.409767859032414,
+        "ward_name": "HOLAMBI KALAN",
+        "Composite_Score": 2.703150912106136,
         "Priority": "LOW",
-        "Impact_Mean": 19.970947362333927
+        "Impact_Mean": 0.0
     }
 ]

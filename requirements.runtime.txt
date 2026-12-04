@@ -18,3 +18,6 @@ pyproj>=3.6,<4.0
 pillow>=10.0,<13.0
 python-dotenv>=1.0,<2.0
 google-genai>=1.0,<2.0
+pystac-client>=0.8,<1.0
+planetary-computer>=1.0,<2.0
+rioxarray>=0.15,<1.0

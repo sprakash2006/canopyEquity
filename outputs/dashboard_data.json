@@ -1,1749 +1,1749 @@
 [
     {
-        "ward_name": "ISAPUR",
-        "Rank": 1,
-        "Composite_Score": 98.8612378208292,
-        "Priority": "VERY HIGH",
-        "Impact_Mean": 61.99119200228445
-    },
-    {
-        "ward_name": "NANGAL THAKRAN",
-        "Rank": 2,
-        "Composite_Score": 86.37984850879596,
-        "Priority": "VERY HIGH",
-        "Impact_Mean": 53.27003206630788
-    },
-    {
-        "ward_name": "KANJHAWALA",
-        "Rank": 3,
-        "Composite_Score": 80.33759362739346,
-        "Priority": "VERY HIGH",
-        "Impact_Mean": 50.38245416364221
-    },
-    {
         "ward_name": "CHHAWALA",
-        "Rank": 4,
-        "Composite_Score": 77.69238605481888,
-        "Priority": "HIGH",
-        "Impact_Mean": 42.63567133696782
-    },
-    {
-        "ward_name": "BANKNER",
-        "Rank": 5,
-        "Composite_Score": 67.60549626916706,
-        "Priority": "HIGH",
-        "Impact_Mean": 41.2471140717448
-    },
-    {
-        "ward_name": "BAKHTAWARPUR",
-        "Rank": 6,
-        "Composite_Score": 57.6647568946119,
-        "Priority": "MEDIUM",
-        "Impact_Mean": 34.15973311495106
-    },
-    {
-        "ward_name": "RANI KHERA",
-        "Rank": 7,
-        "Composite_Score": 48.93480953729162,
-        "Priority": "MEDIUM",
-        "Impact_Mean": 27.549813238940967
-    },
-    {
-        "ward_name": "DICHAON KALAN",
-        "Rank": 8,
-        "Composite_Score": 45.401979294736435,
-        "Priority": "MEDIUM",
-        "Impact_Mean": 24.761230476587958
-    },
-    {
-        "ward_name": "NAJAFGARH",
-        "Rank": 9,
-        "Composite_Score": 44.79789511448446,
-        "Priority": "LOW",
-        "Impact_Mean": 24.255002390368986
-    },
-    {
-        "ward_name": "ALIPUR",
-        "Rank": 10,
-        "Composite_Score": 43.409767859032414,
-        "Priority": "LOW",
-        "Impact_Mean": 19.970947362333927
-    },
-    {
-        "ward_name": "POOTH KHURD",
-        "Rank": 11,
-        "Composite_Score": 41.38336573780894,
-        "Priority": "LOW",
-        "Impact_Mean": 18.333970064979003
-    },
-    {
-        "ward_name": "NANGLOI",
-        "Rank": 12,
-        "Composite_Score": 41.08800361347293,
-        "Priority": "LOW",
-        "Impact_Mean": 20.397952424097372
-    },
-    {
-        "ward_name": "BURARI",
-        "Rank": 13,
-        "Composite_Score": 40.31502090033362,
-        "Priority": "LOW",
-        "Impact_Mean": 20.03290188822121
-    },
-    {
-        "ward_name": "NARELA",
-        "Rank": 14,
-        "Composite_Score": 39.62938685299401,
-        "Priority": "LOW",
-        "Impact_Mean": 19.746022999323063
-    },
-    {
-        "ward_name": "BAWANA",
-        "Rank": 15,
-        "Composite_Score": 38.80087678604163,
-        "Priority": "LOW",
-        "Impact_Mean": 17.729595181629534
-    },
-    {
-        "ward_name": "HOLAMBI KALAN",
-        "Rank": 16,
-        "Composite_Score": 36.66947876142162,
-        "Priority": "LOW",
-        "Impact_Mean": 14.562362427461753
-    },
-    {
-        "ward_name": "INDER PURI",
-        "Rank": 17,
-        "Composite_Score": 36.283478988574714,
-        "Priority": "LOW",
-        "Impact_Mean": 16.108362458716773
-    },
-    {
-        "ward_name": "MUNDKA",
-        "Rank": 18,
-        "Composite_Score": 34.86605339404377,
-        "Priority": "LOW",
-        "Impact_Mean": 13.060317739261809
-    },
-    {
-        "ward_name": "SABAPUR",
-        "Rank": 19,
-        "Composite_Score": 34.58750578440894,
-        "Priority": "LOW",
-        "Impact_Mean": 14.417498169168802
-    },
-    {
-        "ward_name": "KADIPUR",
-        "Rank": 20,
-        "Composite_Score": 34.115342857703254,
-        "Priority": "LOW",
-        "Impact_Mean": 13.02168662506969
-    },
-    {
-        "ward_name": "NANGLI SAKRAWATI",
-        "Rank": 21,
-        "Composite_Score": 33.7853703963902,
-        "Priority": "LOW",
-        "Impact_Mean": 12.813829455235432
-    },
-    {
-        "ward_name": "KUNWAR SINGH NAGAR",
-        "Rank": 22,
-        "Composite_Score": 33.23420788358239,
-        "Priority": "LOW",
-        "Impact_Mean": 11.968390824761077
-    },
-    {
-        "ward_name": "NITHARI",
-        "Rank": 23,
-        "Composite_Score": 33.09191081241355,
-        "Priority": "LOW",
-        "Impact_Mean": 13.768321468241947
-    },
-    {
-        "ward_name": "MUBARIKPUR",
-        "Rank": 24,
-        "Composite_Score": 30.271979612420797,
-        "Priority": "LOW",
-        "Impact_Mean": 10.880530711716828
-    },
-    {
-        "ward_name": "PATPAR GANJ",
-        "Rank": 25,
-        "Composite_Score": 29.937093319465863,
-        "Priority": "LOW",
-        "Impact_Mean": 9.240596624455392
-    },
-    {
-        "ward_name": "DWARKA-C",
-        "Rank": 26,
-        "Composite_Score": 29.419956015504983,
-        "Priority": "LOW",
-        "Impact_Mean": 7.983296527444391
-    },
-    {
-        "ward_name": "GAUTAM PURI",
-        "Rank": 27,
-        "Composite_Score": 29.2810706446308,
-        "Priority": "LOW",
-        "Impact_Mean": 9.165147933383214
-    },
-    {
-        "ward_name": "JAHANGIR PURI",
-        "Rank": 28,
-        "Composite_Score": 29.27249538535497,
-        "Priority": "LOW",
-        "Impact_Mean": 9.297676047312143
-    },
-    {
-        "ward_name": "ADARSH NAGAR",
-        "Rank": 29,
-        "Composite_Score": 28.315629107742364,
-        "Priority": "LOW",
-        "Impact_Mean": 8.367555798626496
-    },
-    {
-        "ward_name": "BHAJANPURA",
-        "Rank": 30,
-        "Composite_Score": 27.471549220815184,
-        "Priority": "LOW",
-        "Impact_Mean": 7.132887864638491
-    },
-    {
-        "ward_name": "ABUL FAZAL ENCLAVE",
-        "Rank": 31,
-        "Composite_Score": 26.460327177204213,
-        "Priority": "LOW",
-        "Impact_Mean": 7.234018271203068
-    },
-    {
-        "ward_name": "SHAHBAAD DAIRY",
-        "Rank": 32,
-        "Composite_Score": 26.343872022582175,
-        "Priority": "LOW",
-        "Impact_Mean": 6.239771416390812
-    },
-    {
-        "ward_name": "SEELAMPUR",
-        "Rank": 33,
-        "Composite_Score": 25.987471157558712,
-        "Priority": "LOW",
-        "Impact_Mean": 6.149058841340331
-    },
-    {
-        "ward_name": "MADANPUR KHADAR EAST",
-        "Rank": 34,
-        "Composite_Score": 25.838237188979242,
-        "Priority": "LOW",
-        "Impact_Mean": 5.552348137320608
-    },
-    {
-        "ward_name": "LALITA PARK",
-        "Rank": 35,
-        "Composite_Score": 25.66385269763271,
-        "Priority": "LOW",
-        "Impact_Mean": 5.250288230416635
-    },
-    {
-        "ward_name": "BHATI",
-        "Rank": 36,
-        "Composite_Score": 25.662768047947065,
-        "Priority": "LOW",
-        "Impact_Mean": 2.107330757053729
-    },
-    {
-        "ward_name": "SANT NAGAR",
-        "Rank": 37,
-        "Composite_Score": 25.60883655396575,
-        "Priority": "LOW",
-        "Impact_Mean": 5.446054453249296
-    },
-    {
-        "ward_name": "MAHIPALPUR",
-        "Rank": 38,
-        "Composite_Score": 25.063762910408983,
-        "Priority": "LOW",
-        "Impact_Mean": 3.137468772063216
-    },
-    {
-        "ward_name": "BEGUMPUR",
-        "Rank": 39,
-        "Composite_Score": 25.020507177894626,
-        "Priority": "LOW",
-        "Impact_Mean": 4.3717597323341995
-    },
-    {
-        "ward_name": "DHIRPUR",
-        "Rank": 40,
-        "Composite_Score": 24.797191421649174,
-        "Priority": "LOW",
-        "Impact_Mean": 4.190508189875703
-    },
-    {
-        "ward_name": "SONIA VIHAR",
-        "Rank": 41,
-        "Composite_Score": 24.78689919700964,
-        "Priority": "LOW",
-        "Impact_Mean": 4.568206653715396
-    },
-    {
-        "ward_name": "JHARODA",
-        "Rank": 42,
-        "Composite_Score": 24.728006661367587,
-        "Priority": "LOW",
-        "Impact_Mean": 4.004667524037192
-    },
-    {
-        "ward_name": "DWARKA-B",
-        "Rank": 43,
-        "Composite_Score": 24.499290907637565,
-        "Priority": "LOW",
-        "Impact_Mean": 4.338084835061976
-    },
-    {
-        "ward_name": "MADANPUR KHADAR WEST",
-        "Rank": 44,
-        "Composite_Score": 24.428281317830418,
-        "Priority": "LOW",
-        "Impact_Mean": 4.252867193128971
-    },
-    {
-        "ward_name": "PANDAV NAGAR",
-        "Rank": 45,
-        "Composite_Score": 24.413526930157666,
-        "Priority": "LOW",
-        "Impact_Mean": 5.233719536997736
-    },
-    {
-        "ward_name": "SAID-UL-AJAIB",
-        "Rank": 46,
-        "Composite_Score": 24.14271374060701,
-        "Priority": "LOW",
-        "Impact_Mean": 1.4132705114286268
-    },
-    {
-        "ward_name": "SHASTRI PARK",
-        "Rank": 47,
-        "Composite_Score": 24.133810996277177,
-        "Priority": "LOW",
-        "Impact_Mean": 3.9519087815514733
-    },
-    {
-        "ward_name": "BRAHAM PURI",
-        "Rank": 48,
-        "Composite_Score": 24.016034537236507,
-        "Priority": "LOW",
-        "Impact_Mean": 3.8883297228307643
-    },
-    {
-        "ward_name": "ZAKIR NAGAR",
-        "Rank": 49,
-        "Composite_Score": 23.931501255495334,
-        "Priority": "LOW",
-        "Impact_Mean": 3.783358638357779
-    },
-    {
-        "ward_name": "ROSHAN PURA",
-        "Rank": 50,
-        "Composite_Score": 23.82601834044222,
-        "Priority": "LOW",
-        "Impact_Mean": 3.7657298904722647
-    },
-    {
-        "ward_name": "SARUP NAGAR",
-        "Rank": 51,
-        "Composite_Score": 23.80356011503178,
-        "Priority": "LOW",
-        "Impact_Mean": 3.3778172006350626
-    },
-    {
-        "ward_name": "DARYAGANJ",
-        "Rank": 52,
-        "Composite_Score": 23.353543731748474,
-        "Priority": "LOW",
-        "Impact_Mean": 2.8225842806742456
-    },
-    {
-        "ward_name": "MUKUNDPUR",
-        "Rank": 53,
-        "Composite_Score": 23.338786931571665,
-        "Priority": "LOW",
-        "Impact_Mean": 3.0298584766001198
-    },
-    {
-        "ward_name": "MAYUR VIHAR PHASE-II",
-        "Rank": 54,
-        "Composite_Score": 23.171178478461677,
-        "Priority": "LOW",
-        "Impact_Mean": 3.0197326510073768
-    },
-    {
-        "ward_name": "SANGAM VIHAR-A",
-        "Rank": 55,
-        "Composite_Score": 23.034074414995995,
-        "Priority": "LOW",
-        "Impact_Mean": 3.014107844086779
-    },
-    {
-        "ward_name": "CHANDNI CHOWK",
-        "Rank": 56,
-        "Composite_Score": 22.778288326953337,
-        "Priority": "LOW",
-        "Impact_Mean": 2.5133546157450795
-    },
-    {
-        "ward_name": "VASANT KUNJ",
-        "Rank": 57,
-        "Composite_Score": 22.73313074285949,
-        "Priority": "LOW",
-        "Impact_Mean": 2.036175122979465
-    },
-    {
-        "ward_name": "BADARPUR",
-        "Rank": 58,
-        "Composite_Score": 22.604504449009912,
-        "Priority": "LOW",
-        "Impact_Mean": 2.440784351579907
-    },
-    {
-        "ward_name": "ROHINI-D",
-        "Rank": 59,
-        "Composite_Score": 22.429699056283415,
-        "Priority": "LOW",
-        "Impact_Mean": 1.96993179625249
-    },
-    {
-        "ward_name": "GANDHI NAGAR",
-        "Rank": 60,
-        "Composite_Score": 22.385103795263365,
-        "Priority": "LOW",
-        "Impact_Mean": 3.637530085164157
-    },
-    {
-        "ward_name": "RITHALA",
-        "Rank": 61,
-        "Composite_Score": 22.30213335256561,
-        "Priority": "LOW",
-        "Impact_Mean": 2.949207550113698
-    },
-    {
-        "ward_name": "VISHWAS NAGAR",
-        "Rank": 62,
-        "Composite_Score": 22.271396794727767,
-        "Priority": "LOW",
-        "Impact_Mean": 2.145393507354714
-    },
-    {
-        "ward_name": "SHALIMAR BAGH-A",
-        "Rank": 63,
-        "Composite_Score": 22.116605512374203,
-        "Priority": "LOW",
-        "Impact_Mean": 1.9632896412165461
-    },
-    {
-        "ward_name": "KARDAM PURI",
-        "Rank": 64,
-        "Composite_Score": 22.091938523879506,
-        "Priority": "LOW",
-        "Impact_Mean": 2.0380757720333103
-    },
-    {
-        "ward_name": "KHYALA",
-        "Rank": 65,
-        "Composite_Score": 22.035296740111743,
-        "Priority": "LOW",
-        "Impact_Mean": 1.8534768338004142
-    },
-    {
-        "ward_name": "TIMARPUR",
-        "Rank": 66,
-        "Composite_Score": 22.0088479743068,
-        "Priority": "LOW",
-        "Impact_Mean": 1.7445289665705934
-    },
-    {
-        "ward_name": "KRISHNA NAGAR",
-        "Rank": 67,
-        "Composite_Score": 21.721076526890805,
-        "Priority": "LOW",
-        "Impact_Mean": 2.231944594887348
-    },
-    {
-        "ward_name": "PUNJABI BAGH",
-        "Rank": 68,
-        "Composite_Score": 21.527289718120645,
-        "Priority": "LOW",
-        "Impact_Mean": 1.1784316465718792
-    },
-    {
-        "ward_name": "PASCHIM VIHAR",
-        "Rank": 69,
-        "Composite_Score": 21.51206513000406,
-        "Priority": "LOW",
-        "Impact_Mean": 1.2275123374821626
-    },
-    {
-        "ward_name": "SAMAYPUR BADLI",
-        "Rank": 70,
-        "Composite_Score": 21.46863574402348,
-        "Priority": "LOW",
-        "Impact_Mean": 0.9873704791446674
-    },
-    {
-        "ward_name": "VISHNU GARDEN",
-        "Rank": 71,
-        "Composite_Score": 21.375283200861467,
-        "Priority": "LOW",
-        "Impact_Mean": 1.305292416379623
-    },
-    {
-        "ward_name": "RANI BAGH",
-        "Rank": 72,
-        "Composite_Score": 21.0284465554056,
-        "Priority": "LOW",
-        "Impact_Mean": 0.530047359414176
-    },
-    {
-        "ward_name": "SIDHARTHA NAGAR",
-        "Rank": 73,
-        "Composite_Score": 21.0223430588839,
-        "Priority": "LOW",
-        "Impact_Mean": 2.6378669251914393
-    },
-    {
-        "ward_name": "CHAUKHANDI NAGAR",
-        "Rank": 74,
-        "Composite_Score": 20.959045285938913,
-        "Priority": "LOW",
-        "Impact_Mean": 0.8703638581688403
-    },
-    {
-        "ward_name": "SAINIK ENCLAVE",
-        "Rank": 75,
-        "Composite_Score": 20.94639109676248,
-        "Priority": "LOW",
-        "Impact_Mean": 0.6719333321916635
-    },
-    {
-        "ward_name": "CIVIL LINES",
-        "Rank": 76,
-        "Composite_Score": 20.86463466677617,
-        "Priority": "LOW",
-        "Impact_Mean": 2.7952023603360914
-    },
-    {
-        "ward_name": "BHALSWA",
-        "Rank": 77,
-        "Composite_Score": 20.85715830897193,
-        "Priority": "LOW",
-        "Impact_Mean": 0.8303753301303664
-    },
-    {
-        "ward_name": "BAPROLA",
-        "Rank": 78,
-        "Composite_Score": 20.741001847100414,
-        "Priority": "LOW",
-        "Impact_Mean": 1.5505298621231878
-    },
-    {
-        "ward_name": "BIJWASAN",
-        "Rank": 79,
-        "Composite_Score": 20.727543366265188,
-        "Priority": "LOW",
-        "Impact_Mean": 0.6344424975559584
-    },
-    {
-        "ward_name": "HARSH VIHAR",
-        "Rank": 80,
-        "Composite_Score": 20.61154623459859,
-        "Priority": "LOW",
-        "Impact_Mean": 0.37530325284203636
-    },
-    {
-        "ward_name": "MATIALA",
-        "Rank": 81,
-        "Composite_Score": 20.572984181410177,
-        "Priority": "LOW",
-        "Impact_Mean": 0.4659780541381582
-    },
-    {
-        "ward_name": "KESHAV PURAM",
-        "Rank": 82,
-        "Composite_Score": 20.535882974267437,
-        "Priority": "LOW",
-        "Impact_Mean": 0.2620011651758655
-    },
-    {
-        "ward_name": "ANDREWS GANJ",
-        "Rank": 83,
-        "Composite_Score": 20.528686495225262,
-        "Priority": "LOW",
-        "Impact_Mean": 0.15486761522962586
-    },
-    {
-        "ward_name": "ANAND VIHAR",
-        "Rank": 84,
-        "Composite_Score": 20.528215094449656,
-        "Priority": "LOW",
-        "Impact_Mean": 0.08298953749050689
-    },
-    {
-        "ward_name": "JOHARIPUR",
-        "Rank": 85,
-        "Composite_Score": 20.517653846475213,
-        "Priority": "LOW",
-        "Impact_Mean": 0.42825182523024047
-    },
-    {
-        "ward_name": "GOKAL PURI",
-        "Rank": 86,
-        "Composite_Score": 20.44773910782613,
-        "Priority": "LOW",
-        "Impact_Mean": 0.3243956417475029
-    },
-    {
-        "ward_name": "WEST PATEL NAGAR",
-        "Rank": 87,
-        "Composite_Score": 20.436164642863382,
-        "Priority": "LOW",
-        "Impact_Mean": 0.3518617171780684
-    },
-    {
-        "ward_name": "DWARKA-A",
-        "Rank": 88,
-        "Composite_Score": 20.40804573181648,
-        "Priority": "LOW",
-        "Impact_Mean": 0.9266756325737582
-    },
-    {
-        "ward_name": "NAND NAGRI",
-        "Rank": 89,
-        "Composite_Score": 20.36271411014335,
-        "Priority": "LOW",
-        "Impact_Mean": 0.540334163155879
-    },
-    {
-        "ward_name": "MANGOLPURI-A",
-        "Rank": 90,
-        "Composite_Score": 20.293705460417037,
-        "Priority": "LOW",
-        "Impact_Mean": 0.9232294637298943
-    },
-    {
-        "ward_name": "EAST PATEL NAGAR",
-        "Rank": 91,
-        "Composite_Score": 20.24477760981736,
-        "Priority": "LOW",
-        "Impact_Mean": 0.0857072949316591
-    },
-    {
-        "ward_name": "VIKAS PURI",
-        "Rank": 92,
-        "Composite_Score": 20.14916928586565,
-        "Priority": "LOW",
-        "Impact_Mean": 0.5435335081705658
-    },
-    {
-        "ward_name": "KABIR NAGAR",
-        "Rank": 93,
-        "Composite_Score": 20.096651391291516,
-        "Priority": "LOW",
-        "Impact_Mean": 0.07247279355383486
-    },
-    {
-        "ward_name": "ROHINI-B",
-        "Rank": 94,
-        "Composite_Score": 20.069333798957103,
-        "Priority": "LOW",
-        "Impact_Mean": 1.0649288797437444
-    },
-    {
-        "ward_name": "FATEH NAGAR",
-        "Rank": 95,
-        "Composite_Score": 19.982416479116864,
-        "Priority": "LOW",
-        "Impact_Mean": 0.268544315055969
-    },
-    {
-        "ward_name": "POOTH KALAN",
-        "Rank": 96,
-        "Composite_Score": 19.912130000536248,
-        "Priority": "LOW",
-        "Impact_Mean": 1.0176742087344186
-    },
-    {
-        "ward_name": "SARITA VIHAR",
-        "Rank": 97,
-        "Composite_Score": 19.61843518906916,
-        "Priority": "LOW",
-        "Impact_Mean": 0.45304747354979935
-    },
-    {
-        "ward_name": "AYA NAGAR",
-        "Rank": 98,
-        "Composite_Score": 19.587452004929762,
-        "Priority": "LOW",
-        "Impact_Mean": 1.1038663527872783
-    },
-    {
-        "ward_name": "GURU HARKISHAN NAGAR",
-        "Rank": 99,
-        "Composite_Score": 19.345240110211357,
-        "Priority": "LOW",
-        "Impact_Mean": 0.628386525174714
-    },
-    {
-        "ward_name": "DEOLI",
-        "Rank": 100,
-        "Composite_Score": 19.15318804156906,
-        "Priority": "LOW",
-        "Impact_Mean": 0.4101981109384251
-    },
-    {
-        "ward_name": "MODEL TOWN",
-        "Rank": 101,
-        "Composite_Score": 19.040476134901166,
-        "Priority": "LOW",
-        "Impact_Mean": 0.5793966808640151
-    },
-    {
-        "ward_name": "KALKAJI",
-        "Rank": 102,
-        "Composite_Score": 18.972847385961167,
-        "Priority": "LOW",
-        "Impact_Mean": 0.20934751961949824
-    },
-    {
-        "ward_name": "ROHINI-A",
-        "Rank": 103,
-        "Composite_Score": 18.750306480018235,
-        "Priority": "LOW",
-        "Impact_Mean": 1.5597698985546544
-    },
-    {
-        "ward_name": "CHHATARPUR",
-        "Rank": 104,
-        "Composite_Score": 18.56244773292208,
-        "Priority": "LOW",
-        "Impact_Mean": 0.2535436473762118
-    },
-    {
-        "ward_name": "RAJ NAGAR",
-        "Rank": 105,
-        "Composite_Score": 18.367083353162997,
-        "Priority": "LOW",
-        "Impact_Mean": 0.04725861592748354
-    },
-    {
-        "ward_name": "ROHINI-C",
-        "Rank": 106,
-        "Composite_Score": 17.944492324618004,
-        "Priority": "LOW",
-        "Impact_Mean": 0.3428282731058357
-    },
-    {
-        "ward_name": "KAKROLA",
-        "Rank": 107,
-        "Composite_Score": 17.942990613040546,
-        "Priority": "LOW",
-        "Impact_Mean": 0.8050320033999588
-    },
-    {
-        "ward_name": "ASHOK VIHAR",
-        "Rank": 108,
-        "Composite_Score": 17.928073573766927,
-        "Priority": "LOW",
-        "Impact_Mean": 0.04066300260618071
-    },
-    {
-        "ward_name": "HASTSAL",
-        "Rank": 109,
-        "Composite_Score": 17.873432843986688,
-        "Priority": "LOW",
-        "Impact_Mean": 1.2514448324400411
-    },
-    {
-        "ward_name": "RAMESH NAGAR",
-        "Rank": 110,
-        "Composite_Score": 17.790338997654448,
-        "Priority": "LOW",
-        "Impact_Mean": 0.013038942660656319
-    },
-    {
-        "ward_name": "HARI NAGAR",
-        "Rank": 111,
-        "Composite_Score": 17.7487176041721,
-        "Priority": "LOW",
-        "Impact_Mean": 0.19349579986204096
-    },
-    {
-        "ward_name": "RAJOURI GARDEN",
-        "Rank": 112,
-        "Composite_Score": 17.74816544343008,
-        "Priority": "LOW",
-        "Impact_Mean": 0.033784736742668665
-    },
-    {
-        "ward_name": "KAPASHERA",
-        "Rank": 113,
-        "Composite_Score": 17.37934682069822,
-        "Priority": "LOW",
-        "Impact_Mean": 0.8494546409843646
-    },
-    {
-        "ward_name": "SANGAM VIHAR-B",
-        "Rank": 114,
-        "Composite_Score": 17.152335756999847,
-        "Priority": "LOW",
-        "Impact_Mean": 0.6545586748934299
-    },
-    {
-        "ward_name": "NILOTHI",
-        "Rank": 115,
-        "Composite_Score": 16.918684301207783,
-        "Priority": "LOW",
-        "Impact_Mean": 0.13780726114032063
-    },
-    {
-        "ward_name": "TUGHLAKABAD",
-        "Rank": 116,
-        "Composite_Score": 16.733445136934506,
-        "Priority": "LOW",
-        "Impact_Mean": 1.8942082823108162
-    },
-    {
-        "ward_name": "SUBHASH NAGAR",
-        "Rank": 117,
-        "Composite_Score": 16.354347126955883,
-        "Priority": "LOW",
-        "Impact_Mean": 0.040422069952923634
-    },
-    {
-        "ward_name": "MEHRAULI",
-        "Rank": 118,
-        "Composite_Score": 16.289238439636204,
-        "Priority": "LOW",
-        "Impact_Mean": 0.08730859423231263
-    },
-    {
-        "ward_name": "TUGHLAKABAD EXTENSION",
-        "Rank": 119,
-        "Composite_Score": 16.204291334134567,
-        "Priority": "LOW",
-        "Impact_Mean": 0.4241109409466245
-    },
-    {
-        "ward_name": "PUSHP VIHAR",
-        "Rank": 120,
-        "Composite_Score": 16.12079106730575,
-        "Priority": "LOW",
-        "Impact_Mean": 0.1295745152584254
-    },
-    {
-        "ward_name": "KHANPUR",
-        "Rank": 121,
-        "Composite_Score": 16.06266035956442,
-        "Priority": "LOW",
-        "Impact_Mean": 0.3648897334358743
-    },
-    {
-        "ward_name": "PUL PEHLADPUR",
-        "Rank": 122,
-        "Composite_Score": 15.788880709548407,
-        "Priority": "LOW",
-        "Impact_Mean": 0.5545033782402021
-    },
-    {
-        "ward_name": "SHAKUR PUR",
-        "Rank": 123,
-        "Composite_Score": 15.689149078801131,
-        "Priority": "LOW",
-        "Impact_Mean": 0.3442105937016388
-    },
-    {
-        "ward_name": "SARASWATI VIHAR",
-        "Rank": 124,
-        "Composite_Score": 15.447847884373312,
-        "Priority": "LOW",
-        "Impact_Mean": 0.1560138098403452
-    },
-    {
-        "ward_name": "PALAM",
-        "Rank": 125,
-        "Composite_Score": 15.407603507600076,
-        "Priority": "LOW",
-        "Impact_Mean": 0.3530450235455484
-    },
-    {
-        "ward_name": "KAMLA NAGAR",
-        "Rank": 126,
-        "Composite_Score": 15.351820784230133,
-        "Priority": "LOW",
-        "Impact_Mean": 0.1290473342193436
-    },
-    {
-        "ward_name": "I.P. EXTENSION",
-        "Rank": 127,
-        "Composite_Score": 15.198433924422272,
-        "Priority": "LOW",
-        "Impact_Mean": 0.36521693139005224
-    },
-    {
-        "ward_name": "SHALIMAR BAGH-B",
-        "Rank": 128,
-        "Composite_Score": 15.194059103935334,
-        "Priority": "LOW",
-        "Impact_Mean": 0.03543138488314976
-    },
-    {
-        "ward_name": "VIJAY VIHAR",
-        "Rank": 129,
-        "Composite_Score": 15.159873273529021,
-        "Priority": "LOW",
-        "Impact_Mean": 0.2924451893515395
-    },
-    {
-        "ward_name": "MANGOLPURI-B",
-        "Rank": 130,
-        "Composite_Score": 15.024264358370731,
-        "Priority": "LOW",
-        "Impact_Mean": 0.0053699903556692985
-    },
-    {
-        "ward_name": "JAWALAPURI",
-        "Rank": 131,
-        "Composite_Score": 14.888498385165974,
-        "Priority": "LOW",
-        "Impact_Mean": 1.7827399607732126
-    },
-    {
-        "ward_name": "BALLIMARAN",
-        "Rank": 132,
-        "Composite_Score": 14.788563868797318,
-        "Priority": "LOW",
-        "Impact_Mean": 0.03332941034947866
-    },
-    {
-        "ward_name": "MANGOL PURI",
-        "Rank": 133,
-        "Composite_Score": 14.475235631737583,
-        "Priority": "LOW",
-        "Impact_Mean": 1.2485721602493727
-    },
-    {
-        "ward_name": "MADIPUR",
-        "Rank": 134,
-        "Composite_Score": 14.432805354484021,
-        "Priority": "LOW",
-        "Impact_Mean": 0.5722071584082824
-    },
-    {
-        "ward_name": "KARAM PURA",
-        "Rank": 135,
-        "Composite_Score": 14.190865982817547,
-        "Priority": "LOW",
-        "Impact_Mean": 0.6013148139905887
-    },
-    {
-        "ward_name": "CHANDANI MAHAL",
-        "Rank": 136,
-        "Composite_Score": 14.170368490805618,
-        "Priority": "LOW",
-        "Impact_Mean": 0.2949970470119502
-    },
-    {
-        "ward_name": "PREET VIHAR",
-        "Rank": 137,
-        "Composite_Score": 13.895515907613584,
-        "Priority": "LOW",
-        "Impact_Mean": 0.03265971927725442
-    },
-    {
-        "ward_name": "SABOLI",
-        "Rank": 138,
-        "Composite_Score": 13.532131794539959,
-        "Priority": "LOW",
-        "Impact_Mean": 0.3518102956393471
-    },
-    {
-        "ward_name": "AZAD NAGAR",
-        "Rank": 139,
-        "Composite_Score": 13.47212517726778,
-        "Priority": "LOW",
-        "Impact_Mean": 0.7048939098011363
-    },
-    {
-        "ward_name": "WELCOME COLONY",
-        "Rank": 140,
-        "Composite_Score": 13.471971286473561,
-        "Priority": "LOW",
-        "Impact_Mean": 0.9098632602320826
-    },
-    {
-        "ward_name": "MANDAWALI",
-        "Rank": 141,
-        "Composite_Score": 13.330537754930512,
-        "Priority": "LOW",
-        "Impact_Mean": 1.092126528371905
-    },
-    {
-        "ward_name": "YAMUNA VIHAR",
-        "Rank": 142,
-        "Composite_Score": 13.314657692852355,
-        "Priority": "LOW",
-        "Impact_Mean": 0.80618902014376
-    },
-    {
-        "ward_name": "MADHU VIHAR",
-        "Rank": 143,
-        "Composite_Score": 13.237582377444559,
-        "Priority": "LOW",
-        "Impact_Mean": 0.08482589793548563
-    },
-    {
-        "ward_name": "GORAKH PARK",
-        "Rank": 144,
-        "Composite_Score": 13.209841071547382,
-        "Priority": "LOW",
-        "Impact_Mean": 0.16226409300492398
-    },
-    {
-        "ward_name": "JHILMIL",
-        "Rank": 145,
-        "Composite_Score": 13.170934755257235,
-        "Priority": "LOW",
-        "Impact_Mean": 0.08679719642656607
-    },
-    {
-        "ward_name": "VASANT VIHAR",
-        "Rank": 146,
-        "Composite_Score": 13.019563323312186,
-        "Priority": "LOW",
-        "Impact_Mean": 0.08443450845689053
-    },
-    {
-        "ward_name": "DILSHAD GARDEN",
-        "Rank": 147,
-        "Composite_Score": 12.984212947643947,
-        "Priority": "LOW",
-        "Impact_Mean": 0.2840107919319705
-    },
-    {
-        "ward_name": "JAMA MASJID",
-        "Rank": 148,
-        "Composite_Score": 12.978416735077209,
-        "Priority": "LOW",
-        "Impact_Mean": 0.6994989809782609
-    },
-    {
-        "ward_name": "DAYALPUR",
-        "Rank": 149,
-        "Composite_Score": 12.93024068419048,
-        "Priority": "LOW",
-        "Impact_Mean": 0.3472690249449455
-    },
-    {
-        "ward_name": "DELHI GATE",
-        "Rank": 150,
-        "Composite_Score": 12.863936608538197,
-        "Priority": "LOW",
-        "Impact_Mean": 0.6482906728932176
-    },
-    {
-        "ward_name": "GREATER KAILASH",
-        "Rank": 151,
-        "Composite_Score": 12.85710834680598,
-        "Priority": "LOW",
-        "Impact_Mean": 0.01904440124929001
-    },
-    {
-        "ward_name": "TRI NAGAR",
-        "Rank": 152,
-        "Composite_Score": 12.820696785467636,
-        "Priority": "LOW",
-        "Impact_Mean": 0.036597724760329964
-    },
-    {
-        "ward_name": "RAM NAGAR",
-        "Rank": 153,
-        "Composite_Score": 12.528913643706122,
-        "Priority": "LOW",
-        "Impact_Mean": 0.28034213287850496
-    },
-    {
-        "ward_name": "ASHOK NAGAR",
-        "Rank": 154,
-        "Composite_Score": 12.373584152574074,
-        "Priority": "LOW",
-        "Impact_Mean": 0.11014287937913642
-    },
-    {
-        "ward_name": "RAJINDER NAGAR",
-        "Rank": 155,
-        "Composite_Score": 12.297995605363834,
-        "Priority": "LOW",
-        "Impact_Mean": 0.08766227186052575
-    },
-    {
-        "ward_name": "MAYUR VIHAR PHASE-I",
-        "Rank": 156,
-        "Composite_Score": 12.204854985732402,
-        "Priority": "LOW",
-        "Impact_Mean": 1.2578609008961332
-    },
-    {
-        "ward_name": "SRI RAM COLONY",
-        "Rank": 157,
-        "Composite_Score": 12.094673200279301,
-        "Priority": "LOW",
-        "Impact_Mean": 0.8253516898579413
-    },
-    {
-        "ward_name": "KONDLI",
-        "Rank": 158,
-        "Composite_Score": 11.941761591931982,
-        "Priority": "LOW",
-        "Impact_Mean": 0.416045743313406
-    },
-    {
-        "ward_name": "KAROL BAGH",
-        "Rank": 159,
-        "Composite_Score": 11.862273625233984,
-        "Priority": "LOW",
-        "Impact_Mean": 0.1821473743658656
-    },
-    {
-        "ward_name": "AZADPUR",
-        "Rank": 160,
-        "Composite_Score": 11.841338482825654,
-        "Priority": "LOW",
-        "Impact_Mean": 0.1712798659296465
-    },
-    {
-        "ward_name": "NEW ASHOK NAGAR",
-        "Rank": 161,
-        "Composite_Score": 11.589090338287539,
-        "Priority": "LOW",
-        "Impact_Mean": 0.6434186655641276
-    },
-    {
-        "ward_name": "KESHOPUR",
-        "Rank": 162,
-        "Composite_Score": 11.56950417620404,
-        "Priority": "LOW",
-        "Impact_Mean": 0.02906288394800492
-    },
-    {
-        "ward_name": "WAZIR PUR",
-        "Rank": 163,
-        "Composite_Score": 11.567001030851827,
-        "Priority": "LOW",
-        "Impact_Mean": 0.21778337568969988
-    },
-    {
-        "ward_name": "KISHAN GANJ",
-        "Rank": 164,
-        "Composite_Score": 11.541797247256223,
-        "Priority": "LOW",
-        "Impact_Mean": 0.15120209617432212
-    },
-    {
-        "ward_name": "TRILOKPURI",
-        "Rank": 165,
-        "Composite_Score": 11.346186868696796,
-        "Priority": "LOW",
-        "Impact_Mean": 0.24311544866458715
-    },
-    {
-        "ward_name": "MUKHERJEE NAGAR",
-        "Rank": 166,
-        "Composite_Score": 11.329254935217639,
-        "Priority": "LOW",
-        "Impact_Mean": 0.4150035739975563
-    },
-    {
-        "ward_name": "KARAWAL NAGAR-EAST",
-        "Rank": 167,
-        "Composite_Score": 11.095785964800596,
-        "Priority": "LOW",
-        "Impact_Mean": 0.06679255384719458
-    },
-    {
-        "ward_name": "KARAWAL NAGAR-WEST",
-        "Rank": 168,
-        "Composite_Score": 11.057037179371907,
-        "Priority": "LOW",
-        "Impact_Mean": 0.08836118435121675
-    },
-    {
-        "ward_name": "PAHAR GANJ",
-        "Rank": 169,
-        "Composite_Score": 11.03106115713171,
-        "Priority": "LOW",
-        "Impact_Mean": 0.0065181566665646245
-    },
-    {
-        "ward_name": "KOHAT ENCLAVE",
-        "Rank": 170,
-        "Composite_Score": 10.715307749280298,
-        "Priority": "LOW",
-        "Impact_Mean": 0.015609903823766383
-    },
-    {
-        "ward_name": "VIKAS NAGAR",
-        "Rank": 171,
-        "Composite_Score": 10.695312188168371,
-        "Priority": "LOW",
-        "Impact_Mean": 1.2298634192332818
-    },
-    {
-        "ward_name": "MUNIRKA",
-        "Rank": 172,
-        "Composite_Score": 10.632944856999288,
-        "Priority": "LOW",
-        "Impact_Mean": 0.017571441343901317
-    },
-    {
-        "ward_name": "HARKESH NAGAR",
-        "Rank": 173,
-        "Composite_Score": 10.563153772270187,
-        "Priority": "LOW",
-        "Impact_Mean": 0.12344725482259537
-    },
-    {
-        "ward_name": "SHASTRI NAGAR",
-        "Rank": 174,
-        "Composite_Score": 10.307298752737939,
-        "Priority": "LOW",
-        "Impact_Mean": 0.11822964445229789
-    },
-    {
-        "ward_name": "MOLARBAND",
-        "Rank": 175,
-        "Composite_Score": 10.052769384121655,
-        "Priority": "LOW",
-        "Impact_Mean": 0.010338312773671749
-    },
-    {
-        "ward_name": "MALKA GANJ",
-        "Rank": 176,
-        "Composite_Score": 10.04790389439805,
-        "Priority": "LOW",
-        "Impact_Mean": 0.037125450166306306
-    },
-    {
-        "ward_name": "KOTLA MUBARAKPUR",
-        "Rank": 177,
-        "Composite_Score": 9.888465581432301,
-        "Priority": "LOW",
-        "Impact_Mean": 0.09402092270372649
-    },
-    {
-        "ward_name": "HARI NAGAR EXTENSION",
-        "Rank": 178,
-        "Composite_Score": 9.831520643241802,
-        "Priority": "LOW",
-        "Impact_Mean": 0.04740787807096437
-    },
-    {
-        "ward_name": "NARAINA",
-        "Rank": 179,
-        "Composite_Score": 9.691598345006469,
-        "Priority": "LOW",
-        "Impact_Mean": 0.06605932741866843
-    },
-    {
-        "ward_name": "PITAM PURA",
-        "Rank": 180,
-        "Composite_Score": 9.679594237179295,
-        "Priority": "LOW",
-        "Impact_Mean": 0.20152280587886814
-    },
-    {
-        "ward_name": "HAUZ KHAS",
-        "Rank": 181,
-        "Composite_Score": 9.645747363609903,
-        "Priority": "LOW",
-        "Impact_Mean": 0.015617448971512661
-    },
-    {
-        "ward_name": "SRI NIWAS PURI",
-        "Rank": 182,
-        "Composite_Score": 9.504526800150728,
-        "Priority": "LOW",
-        "Impact_Mean": 0.16872963031204236
-    },
-    {
-        "ward_name": "SULTANPURI-A",
-        "Rank": 183,
-        "Composite_Score": 9.454607250402129,
-        "Priority": "LOW",
-        "Impact_Mean": 0.9511927668205177
-    },
-    {
-        "ward_name": "TIGRI",
-        "Rank": 184,
-        "Composite_Score": 9.272292523336368,
-        "Priority": "LOW",
-        "Impact_Mean": 0.04844232083208256
-    },
-    {
-        "ward_name": "SANGAM VIHAR-C",
-        "Rank": 185,
-        "Composite_Score": 9.251181011126496,
-        "Priority": "LOW",
-        "Impact_Mean": 0.21629637051793968
-    },
-    {
-        "ward_name": "RAGHUBIR NAGAR",
-        "Rank": 186,
-        "Composite_Score": 9.174903671626623,
-        "Priority": "LOW",
-        "Impact_Mean": 1.0505935568015259
-    },
-    {
-        "ward_name": "MOTI NAGAR",
-        "Rank": 187,
-        "Composite_Score": 8.927156782974963,
-        "Priority": "LOW",
-        "Impact_Mean": 0.3439832751277564
-    },
-    {
-        "ward_name": "GREEN PARK",
-        "Rank": 188,
-        "Composite_Score": 8.853031119743841,
-        "Priority": "LOW",
-        "Impact_Mean": 0.0090807395886552
-    },
-    {
-        "ward_name": "SAGARPUR",
-        "Rank": 189,
-        "Composite_Score": 8.822063683782815,
-        "Priority": "LOW",
-        "Impact_Mean": 0.008233079253832789
-    },
-    {
-        "ward_name": "AMAR COLONY",
-        "Rank": 190,
-        "Composite_Score": 8.770859059759758,
-        "Priority": "LOW",
-        "Impact_Mean": 0.02358226883453015
-    },
-    {
-        "ward_name": "SULTANPURI-B",
-        "Rank": 191,
-        "Composite_Score": 8.610512001638801,
-        "Priority": "LOW",
-        "Impact_Mean": 0.12768437418325468
-    },
-    {
-        "ward_name": "LADO SARAI",
-        "Rank": 192,
-        "Composite_Score": 8.554863610946862,
-        "Priority": "LOW",
-        "Impact_Mean": 0.01880956861904525
-    },
-    {
-        "ward_name": "GEETA COLONY",
-        "Rank": 193,
-        "Composite_Score": 8.53835662490706,
-        "Priority": "LOW",
-        "Impact_Mean": 0.03843885646573491
-    },
-    {
-        "ward_name": "NANGLOI JAT",
-        "Rank": 194,
-        "Composite_Score": 8.503437844470206,
-        "Priority": "LOW",
-        "Impact_Mean": 0.17664215563679073
-    },
-    {
-        "ward_name": "KIRARI",
-        "Rank": 195,
-        "Composite_Score": 8.420953030162197,
-        "Priority": "LOW",
-        "Impact_Mean": 0.06834418143058643
-    },
-    {
-        "ward_name": "SANGAM PARK",
-        "Rank": 196,
-        "Composite_Score": 8.30619626046377,
-        "Priority": "LOW",
-        "Impact_Mean": 0.004248262767117085
-    },
-    {
-        "ward_name": "ROHINI-F",
-        "Rank": 197,
-        "Composite_Score": 8.283689573610358,
-        "Priority": "LOW",
-        "Impact_Mean": 0.09996301927784851
-    },
-    {
-        "ward_name": "BUDH VIHAR",
-        "Rank": 198,
-        "Composite_Score": 8.193724724822156,
-        "Priority": "LOW",
-        "Impact_Mean": 0.15747446188828812
-    },
-    {
-        "ward_name": "CHIRAG DELHI",
-        "Rank": 199,
-        "Composite_Score": 7.980325431318761,
-        "Priority": "LOW",
-        "Impact_Mean": 0.03350139097609847
-    },
-    {
-        "ward_name": "CHITARANJAN PARK",
-        "Rank": 200,
-        "Composite_Score": 7.870373167256474,
-        "Priority": "LOW",
-        "Impact_Mean": 0.004303894705581793
-    },
-    {
-        "ward_name": "DABRI",
-        "Rank": 201,
-        "Composite_Score": 7.862937129500526,
-        "Priority": "LOW",
-        "Impact_Mean": 0.06644229033403147
-    },
-    {
-        "ward_name": "AMAN VIHAR",
-        "Rank": 202,
-        "Composite_Score": 7.850493080086427,
-        "Priority": "LOW",
-        "Impact_Mean": 0.17619086198856002
-    },
-    {
-        "ward_name": "NIHAL VIHAR",
-        "Rank": 203,
-        "Composite_Score": 7.8107732428282866,
-        "Priority": "LOW",
-        "Impact_Mean": 0.08488403776847041
-    },
-    {
-        "ward_name": "DEV NAGAR",
-        "Rank": 204,
-        "Composite_Score": 7.730327441153263,
-        "Priority": "LOW",
-        "Impact_Mean": 0.08761391998319665
-    },
-    {
-        "ward_name": "ROHINI-E",
-        "Rank": 205,
-        "Composite_Score": 7.608151974901121,
-        "Priority": "LOW",
-        "Impact_Mean": 0.012301634950022828
-    },
-    {
-        "ward_name": "NAWADA",
-        "Rank": 206,
-        "Composite_Score": 7.590949966937008,
-        "Priority": "LOW",
-        "Impact_Mean": 0.2685582652913055
-    },
-    {
-        "ward_name": "MANGLAPURI",
-        "Rank": 207,
-        "Composite_Score": 7.504333923072047,
-        "Priority": "LOW",
-        "Impact_Mean": 0.0670720548385839
-    },
-    {
-        "ward_name": "MAHAVIR ENCLAVE",
-        "Rank": 208,
-        "Composite_Score": 7.2555150042836445,
-        "Priority": "LOW",
-        "Impact_Mean": 0.1582941405465665
-    },
-    {
-        "ward_name": "JANAK PURI SOUTH",
-        "Rank": 209,
-        "Composite_Score": 7.150437096979798,
-        "Priority": "LOW",
-        "Impact_Mean": 0.006206702168439455
-    },
-    {
-        "ward_name": "R.K. PURAM",
-        "Rank": 210,
-        "Composite_Score": 6.7229137333265365,
-        "Priority": "LOW",
-        "Impact_Mean": 0.04079214487514771
-    },
-    {
-        "ward_name": "JANAK PURI WEST",
-        "Rank": 211,
-        "Composite_Score": 6.617760301384889,
-        "Priority": "LOW",
-        "Impact_Mean": 0.015370622210767657
-    },
-    {
-        "ward_name": "SHAKARPUR",
-        "Rank": 212,
-        "Composite_Score": 6.593713730632554,
-        "Priority": "LOW",
-        "Impact_Mean": 0.0036236323090113372
-    },
-    {
-        "ward_name": "MOHAN GARDEN",
-        "Rank": 213,
-        "Composite_Score": 6.279318314780164,
-        "Priority": "LOW",
-        "Impact_Mean": 0.35066664621872506
-    },
-    {
-        "ward_name": "BRIJ PURI",
-        "Rank": 214,
-        "Composite_Score": 5.422416345362029,
-        "Priority": "LOW",
-        "Impact_Mean": 0.004570303047195672
-    },
-    {
-        "ward_name": "MALVIYA NAGAR",
-        "Rank": 215,
-        "Composite_Score": 3.3933811151690008,
-        "Priority": "LOW",
-        "Impact_Mean": 0.0010052069222391108
-    },
-    {
-        "ward_name": "LAJPAT NAGAR",
-        "Rank": 216,
-        "Composite_Score": 3.2780067695478143,
-        "Priority": "LOW",
-        "Impact_Mean": 0.0006780032410154736
-    },
-    {
-        "ward_name": "GHAROLI",
-        "Rank": 217,
-        "Composite_Score": 0.24180874952346923,
+        "Rank": 1,
+        "Composite_Score": 10.0,
         "Priority": "LOW",
         "Impact_Mean": 0.0
     },
     {
-        "ward_name": "KALYANPURI",
-        "Rank": 218,
-        "Composite_Score": 0.21094031026187388,
+        "ward_name": "ISAPUR",
+        "Rank": 2,
+        "Composite_Score": 8.148937850430388,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "NANGAL THAKRAN",
+        "Rank": 3,
+        "Composite_Score": 6.638237384506042,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "BHATI",
+        "Rank": 4,
+        "Composite_Score": 6.079523019821528,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "BAKHTAWARPUR",
+        "Rank": 5,
+        "Composite_Score": 6.07557450841033,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "KANJHAWALA",
+        "Rank": 6,
+        "Composite_Score": 3.805970149253732,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "ALIPUR",
+        "Rank": 7,
+        "Composite_Score": 3.7601674168838355,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "POOTH KHURD",
+        "Rank": 8,
+        "Composite_Score": 3.3428097607202085,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "SAID-UL-AJAIB",
+        "Rank": 9,
+        "Composite_Score": 2.7773829266366583,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "HOLAMBI KALAN",
+        "Rank": 10,
+        "Composite_Score": 2.703150912106136,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "VASANT KUNJ",
+        "Rank": 11,
+        "Composite_Score": 2.4251757087577985,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "MUNDKA",
+        "Rank": 12,
+        "Composite_Score": 2.3347547974413647,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "RANI KHERA",
+        "Rank": 13,
+        "Composite_Score": 2.087972834241491,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "BANKNER",
+        "Rank": 14,
+        "Composite_Score": 2.069019979467741,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "MAHIPALPUR",
+        "Rank": 15,
+        "Composite_Score": 1.9758351101634684,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "BAWANA",
+        "Rank": 16,
+        "Composite_Score": 1.8806759851535972,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "DWARKA-C",
+        "Rank": 17,
+        "Composite_Score": 1.8293453368080235,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "NAJAFGARH",
+        "Rank": 18,
+        "Composite_Score": 1.8052594171997158,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "DICHAON KALAN",
+        "Rank": 19,
+        "Composite_Score": 1.7136539524599228,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "AYA NAGAR",
+        "Rank": 20,
+        "Composite_Score": 1.6520571744452341,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "KUNWAR SINGH NAGAR",
+        "Rank": 21,
+        "Composite_Score": 1.5110953170654662,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "SABAPUR",
+        "Rank": 22,
+        "Composite_Score": 1.4506830924741374,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "KADIPUR",
+        "Rank": 23,
+        "Composite_Score": 1.3839532496248914,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "NANGLOI",
+        "Rank": 24,
+        "Composite_Score": 1.3800047382136935,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "DARYAGANJ",
+        "Rank": 25,
+        "Composite_Score": 1.351575456053068,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "BIJWASAN",
+        "Rank": 26,
+        "Composite_Score": 1.2777382926636658,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "NANGLI SAKRAWATI",
+        "Rank": 27,
+        "Composite_Score": 1.2690515675590304,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "BURARI",
+        "Rank": 28,
+        "Composite_Score": 1.2654979072889523,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "JHARODA",
+        "Rank": 29,
+        "Composite_Score": 1.2196951749190557,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "CHHATARPUR",
+        "Rank": 30,
+        "Composite_Score": 1.1541498854931693,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "DWARKA-B",
+        "Rank": 31,
+        "Composite_Score": 1.1103214088288718,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "PATPAR GANJ",
+        "Rank": 32,
+        "Composite_Score": 1.027402669193714,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "LADO SARAI",
+        "Rank": 33,
+        "Composite_Score": 0.9444839295585564,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "DWARKA-A",
+        "Rank": 34,
+        "Composite_Score": 0.9282950327726447,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "RAJINDER NAGAR",
+        "Rank": 35,
+        "Composite_Score": 0.8098396904367055,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "VASANT VIHAR",
+        "Rank": 36,
+        "Composite_Score": 0.7656163626312881,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "BEGUMPUR",
+        "Rank": 37,
+        "Composite_Score": 0.7221827371081102,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "NARELA",
+        "Rank": 38,
+        "Composite_Score": 0.7217878859669905,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "DHIRPUR",
+        "Rank": 39,
+        "Composite_Score": 0.6799336650082919,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "MADANPUR KHADAR EAST",
+        "Rank": 40,
+        "Composite_Score": 0.6704572376214167,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "TUGHLAKABAD",
+        "Rank": 41,
+        "Composite_Score": 0.6574271499644634,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "NILOTHI",
+        "Rank": 42,
+        "Composite_Score": 0.6554528942588644,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "CIVIL LINES",
+        "Rank": 43,
+        "Composite_Score": 0.6357103372028746,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "INDER PURI",
+        "Rank": 44,
+        "Composite_Score": 0.6341309326383955,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "MEHRAULI",
+        "Rank": 45,
+        "Composite_Score": 0.5709547500592277,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "PUL PEHLADPUR",
+        "Rank": 46,
+        "Composite_Score": 0.5575298112611545,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "SARITA VIHAR",
+        "Rank": 47,
+        "Composite_Score": 0.552791597567717,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "HAUZ KHAS",
+        "Rank": 48,
+        "Composite_Score": 0.5520018952854774,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "LALITA PARK",
+        "Rank": 49,
+        "Composite_Score": 0.5421306167574824,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "CHANDNI CHOWK",
+        "Rank": 50,
+        "Composite_Score": 0.5362078496406855,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "BHAJANPURA",
+        "Rank": 51,
+        "Composite_Score": 0.5196241017136539,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "ANAND VIHAR",
+        "Rank": 52,
+        "Composite_Score": 0.5152807391613362,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "ANDREWS GANJ",
+        "Rank": 53,
+        "Composite_Score": 0.5085682697622996,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "DEOLI",
+        "Rank": 54,
+        "Composite_Score": 0.5061991629155809,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "RANI BAGH",
+        "Rank": 55,
+        "Composite_Score": 0.5022506515043829,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "TIMARPUR",
+        "Rank": 56,
+        "Composite_Score": 0.49040511727078895,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "SARUP NAGAR",
+        "Rank": 57,
+        "Composite_Score": 0.48803601042407013,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "ROHINI-D",
+        "Rank": 58,
+        "Composite_Score": 0.4793492853194346,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "SAMAYPUR BADLI",
+        "Rank": 59,
+        "Composite_Score": 0.4761904761904762,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "GREATER KAILASH",
+        "Rank": 60,
+        "Composite_Score": 0.4757956250493564,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "ZAKIR NAGAR",
+        "Rank": 61,
+        "Composite_Score": 0.45289425886440815,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "SRI NIWAS PURI",
+        "Rank": 62,
+        "Composite_Score": 0.45131485429992896,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "SANGAM VIHAR-B",
+        "Rank": 63,
+        "Composite_Score": 0.4505251520176894,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "POOTH KALAN",
+        "Rank": 64,
+        "Composite_Score": 0.4406538734896944,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "KAKROLA",
+        "Rank": 65,
+        "Composite_Score": 0.4327568506672984,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "ROSHAN PURA",
+        "Rank": 66,
+        "Composite_Score": 0.4177525073047461,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "PANDAV NAGAR",
+        "Rank": 67,
+        "Composite_Score": 0.4149885493169076,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "CHIRAG DELHI",
+        "Rank": 68,
+        "Composite_Score": 0.4106451867645898,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "SARASWATI VIHAR",
+        "Rank": 69,
+        "Composite_Score": 0.406301824212272,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "SIDHARTHA NAGAR",
+        "Rank": 70,
+        "Composite_Score": 0.39643054568427705,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "RITHALA",
+        "Rank": 71,
+        "Composite_Score": 0.3956408434020375,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "NITHARI",
+        "Rank": 72,
+        "Composite_Score": 0.38576956487404257,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "GREEN PARK",
+        "Rank": 73,
+        "Composite_Score": 0.3853747137329227,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "BAPROLA",
+        "Rank": 74,
+        "Composite_Score": 0.38458501145068313,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "GURU HARKISHAN NAGAR",
+        "Rank": 75,
+        "Composite_Score": 0.3834004580273237,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "PITAM PURA",
+        "Rank": 76,
+        "Composite_Score": 0.38261075574508413,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "HARKESH NAGAR",
+        "Rank": 77,
+        "Composite_Score": 0.3782673931927663,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "GAUTAM PURI",
+        "Rank": 78,
+        "Composite_Score": 0.37629313748716736,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "MUKUNDPUR",
+        "Rank": 79,
+        "Composite_Score": 0.37234462607596935,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "MUKHERJEE NAGAR",
+        "Rank": 80,
+        "Composite_Score": 0.3648424543946932,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "PUNJABI BAGH",
+        "Rank": 81,
+        "Composite_Score": 0.3522072178788597,
         "Priority": "LOW",
         "Impact_Mean": 0.0
     },
     {
         "ward_name": "JAITPUR",
-        "Rank": 219,
-        "Composite_Score": 0.1953925597859406,
+        "Rank": 82,
+        "Composite_Score": 0.3510226644555003,
         "Priority": "LOW",
         "Impact_Mean": 0.0
     },
     {
-        "ward_name": "DAKSHIN PURI",
-        "Rank": 220,
-        "Composite_Score": 0.16224155300635654,
+        "ward_name": "KARAM PURA",
+        "Rank": 83,
+        "Composite_Score": 0.34549474847982314,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "CHITARANJAN PARK",
+        "Rank": 84,
+        "Composite_Score": 0.34470504619758346,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "MODEL TOWN",
+        "Rank": 85,
+        "Composite_Score": 0.34352049277422414,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "SONIA VIHAR",
+        "Rank": 86,
+        "Composite_Score": 0.3348337676695886,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "ROHINI-B",
+        "Rank": 87,
+        "Composite_Score": 0.3312801073995104,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "TUGHLAKABAD EXTENSION",
+        "Rank": 88,
+        "Composite_Score": 0.3273315959883124,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "ABUL FAZAL ENCLAVE",
+        "Rank": 89,
+        "Composite_Score": 0.31746031746031744,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "PREET VIHAR",
+        "Rank": 90,
+        "Composite_Score": 0.31311695490799973,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "JANAK PURI SOUTH",
+        "Rank": 91,
+        "Composite_Score": 0.30956329463792154,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "SANT NAGAR",
+        "Rank": 92,
+        "Composite_Score": 0.3091684434968017,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "KALKAJI",
+        "Rank": 93,
+        "Composite_Score": 0.2996920161099266,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "MALKA GANJ",
+        "Rank": 94,
+        "Composite_Score": 0.29890231382768695,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "MUBARIKPUR",
+        "Rank": 95,
+        "Composite_Score": 0.2977177604043276,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "PASCHIM VIHAR",
+        "Rank": 96,
+        "Composite_Score": 0.2965332069809682,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "FATEH NAGAR",
+        "Rank": 97,
+        "Composite_Score": 0.2961383558398484,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "KONDLI",
+        "Rank": 98,
+        "Composite_Score": 0.294953802416489,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "KAMLA NAGAR",
+        "Rank": 99,
+        "Composite_Score": 0.28745163073521285,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "MADANPUR KHADAR WEST",
+        "Rank": 100,
+        "Composite_Score": 0.28587222617073366,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "SHASTRI PARK",
+        "Rank": 101,
+        "Composite_Score": 0.2831082681828951,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "SHALIMAR BAGH-B",
+        "Rank": 102,
+        "Composite_Score": 0.2831082681828951,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "SHAHBAAD DAIRY",
+        "Rank": 103,
+        "Composite_Score": 0.27876490563057726,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "HARI NAGAR",
+        "Rank": 104,
+        "Composite_Score": 0.2752112453604991,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "KISHAN GANJ",
+        "Rank": 105,
+        "Composite_Score": 0.2740266919371397,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "I.P. EXTENSION",
+        "Rank": 106,
+        "Composite_Score": 0.27363184079601993,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "KAPASHERA",
+        "Rank": 107,
+        "Composite_Score": 0.27007818052594174,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "SAINIK ENCLAVE",
+        "Rank": 108,
+        "Composite_Score": 0.26889362710258236,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "AMAR COLONY",
+        "Rank": 109,
+        "Composite_Score": 0.26178630656242596,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "KESHAV PURAM",
+        "Rank": 110,
+        "Composite_Score": 0.2582326462923478,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "GHAROLI",
+        "Rank": 111,
+        "Composite_Score": 0.2574429440101082,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "WAZIR PUR",
+        "Rank": 112,
+        "Composite_Score": 0.2574429440101082,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "MUNIRKA",
+        "Rank": 113,
+        "Composite_Score": 0.25665324172786863,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "JANAK PURI WEST",
+        "Rank": 114,
+        "Composite_Score": 0.25665324172786863,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "MALVIYA NAGAR",
+        "Rank": 115,
+        "Composite_Score": 0.2527047303166706,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "VIKAS PURI",
+        "Rank": 116,
+        "Composite_Score": 0.2507304746110717,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "JAHANGIR PURI",
+        "Rank": 117,
+        "Composite_Score": 0.25033562346995186,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "KHANPUR",
+        "Rank": 118,
+        "Composite_Score": 0.24994077232883202,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "ROHINI-E",
+        "Rank": 119,
+        "Composite_Score": 0.24757166548211323,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "HARSH VIHAR",
+        "Rank": 120,
+        "Composite_Score": 0.2448077074942747,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "KOHAT ENCLAVE",
+        "Rank": 121,
+        "Composite_Score": 0.2432283029297955,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "KAROL BAGH",
+        "Rank": 122,
+        "Composite_Score": 0.23927979151859752,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "NARAINA",
+        "Rank": 123,
+        "Composite_Score": 0.2380952380952381,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "BRAHAM PURI",
+        "Rank": 124,
+        "Composite_Score": 0.23059306641396193,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "KALYANPURI",
+        "Rank": 125,
+        "Composite_Score": 0.23019821527284212,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "MAYUR VIHAR PHASE-II",
+        "Rank": 126,
+        "Composite_Score": 0.22980336413172234,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "SHAKUR PUR",
+        "Rank": 127,
+        "Composite_Score": 0.22703940614388377,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "RAJOURI GARDEN",
+        "Rank": 128,
+        "Composite_Score": 0.22624970386164417,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "SUBHASH NAGAR",
+        "Rank": 129,
+        "Composite_Score": 0.22585485272052433,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "BADARPUR",
+        "Rank": 130,
+        "Composite_Score": 0.22190634130932638,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "KHYALA",
+        "Rank": 131,
+        "Composite_Score": 0.21953723446260762,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "JHILMIL",
+        "Rank": 132,
+        "Composite_Score": 0.2183526810392482,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "PUSHP VIHAR",
+        "Rank": 133,
+        "Composite_Score": 0.2136144673458106,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "RAMESH NAGAR",
+        "Rank": 134,
+        "Composite_Score": 0.21085050935797206,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "DELHI GATE",
+        "Rank": 135,
+        "Composite_Score": 0.21085050935797206,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "ROHINI-C",
+        "Rank": 136,
+        "Composite_Score": 0.20848140251125327,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "KESHOPUR",
+        "Rank": 137,
+        "Composite_Score": 0.20690199794677408,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "KRISHNA NAGAR",
+        "Rank": 138,
+        "Composite_Score": 0.20374318881781567,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "SHALIMAR BAGH-A",
+        "Rank": 139,
+        "Composite_Score": 0.20018952854773753,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "R.K. PURAM",
+        "Rank": 140,
+        "Composite_Score": 0.1990049751243781,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "ADARSH NAGAR",
+        "Rank": 141,
+        "Composite_Score": 0.1986101239832583,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "LAJPAT NAGAR",
+        "Rank": 142,
+        "Composite_Score": 0.19782042170101874,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "MOTI NAGAR",
+        "Rank": 143,
+        "Composite_Score": 0.19624101713653952,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "NAWADA",
+        "Rank": 144,
+        "Composite_Score": 0.19466161257206033,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "MATIALA",
+        "Rank": 145,
+        "Composite_Score": 0.19110795230198213,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "SANGAM VIHAR-C",
+        "Rank": 146,
+        "Composite_Score": 0.18873884545526337,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "ROHINI-A",
+        "Rank": 147,
+        "Composite_Score": 0.1840006317618258,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "ROHINI-F",
+        "Rank": 148,
+        "Composite_Score": 0.1808418226328674,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "VIKAS NAGAR",
+        "Rank": 149,
+        "Composite_Score": 0.18044697149174763,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "SHASTRI NAGAR",
+        "Rank": 150,
+        "Composite_Score": 0.18005212035062781,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "PALAM",
+        "Rank": 151,
+        "Composite_Score": 0.17965726920950803,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "VISHWAS NAGAR",
+        "Rank": 152,
+        "Composite_Score": 0.17768301350390905,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "GANDHI NAGAR",
+        "Rank": 153,
+        "Composite_Score": 0.1705756929637527,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "NANGLOI JAT",
+        "Rank": 154,
+        "Composite_Score": 0.1705756929637527,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "PAHAR GANJ",
+        "Rank": 155,
+        "Composite_Score": 0.16228381900023692,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "ASHOK VIHAR",
+        "Rank": 156,
+        "Composite_Score": 0.1618889678591171,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "MOHAN GARDEN",
+        "Rank": 157,
+        "Composite_Score": 0.15833530758903894,
         "Priority": "LOW",
         "Impact_Mean": 0.0
     },
     {
         "ward_name": "MEETHAPUR",
-        "Rank": 221,
-        "Composite_Score": 0.16154841732026576,
+        "Rank": 158,
+        "Composite_Score": 0.15794045644791915,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "HASTSAL",
+        "Rank": 159,
+        "Composite_Score": 0.15438679617784096,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "DILSHAD GARDEN",
+        "Rank": 160,
+        "Composite_Score": 0.15399194503672117,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "KOTLA MUBARAKPUR",
+        "Rank": 161,
+        "Composite_Score": 0.15280739161336176,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "NAND NAGRI",
+        "Rank": 162,
+        "Composite_Score": 0.1500434336255232,
         "Priority": "LOW",
         "Impact_Mean": 0.0
     },
     {
         "ward_name": "DILSHAD COLONY",
-        "Rank": 222,
-        "Composite_Score": 0.15890733134395427,
+        "Rank": 163,
+        "Composite_Score": 0.14964858248440338,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "AZADPUR",
+        "Rank": 164,
+        "Composite_Score": 0.1492537313432836,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "DAKSHIN PURI",
+        "Rank": 165,
+        "Composite_Score": 0.148464029061044,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "EAST PATEL NAGAR",
+        "Rank": 166,
+        "Composite_Score": 0.14727947563768462,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "MAYUR VIHAR PHASE-I",
+        "Rank": 167,
+        "Composite_Score": 0.14491036879096583,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "KIRARI",
+        "Rank": 168,
+        "Composite_Score": 0.1441206665087262,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "SABOLI",
+        "Rank": 169,
+        "Composite_Score": 0.13661849482745006,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "HARI NAGAR EXTENSION",
+        "Rank": 170,
+        "Composite_Score": 0.1314854299928927,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "VIJAY VIHAR",
+        "Rank": 171,
+        "Composite_Score": 0.12832662086393432,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "MANGLAPURI",
+        "Rank": 172,
+        "Composite_Score": 0.1259575140172155,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "GOKAL PURI",
+        "Rank": 173,
+        "Composite_Score": 0.12200900260601753,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "KARAWAL NAGAR-WEST",
+        "Rank": 174,
+        "Composite_Score": 0.12161415146489775,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "DABRI",
+        "Rank": 175,
+        "Composite_Score": 0.12042959804153835,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "JAWALAPURI",
+        "Rank": 176,
+        "Composite_Score": 0.12042959804153835,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "MADIPUR",
+        "Rank": 177,
+        "Composite_Score": 0.11490168206586117,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "MAHAVIR ENCLAVE",
+        "Rank": 178,
+        "Composite_Score": 0.11450683092474138,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "MANGOLPURI-A",
+        "Rank": 179,
+        "Composite_Score": 0.11213772407802261,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "MADHU VIHAR",
+        "Rank": 180,
+        "Composite_Score": 0.11174287293690278,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "KARDAM PURI",
+        "Rank": 181,
+        "Composite_Score": 0.1101634683724236,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "MANGOLPURI-B",
+        "Rank": 182,
+        "Composite_Score": 0.1101634683724236,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "NEW ASHOK NAGAR",
+        "Rank": 183,
+        "Composite_Score": 0.1089789149490642,
         "Priority": "LOW",
         "Impact_Mean": 0.0
     },
     {
         "ward_name": "UTTAM NAGAR",
-        "Rank": 223,
-        "Composite_Score": 0.12499148518661483,
+        "Rank": 184,
+        "Composite_Score": 0.10858406380794441,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "TRI NAGAR",
+        "Rank": 185,
+        "Composite_Score": 0.1077943615257048,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "SANGAM VIHAR-A",
+        "Rank": 186,
+        "Composite_Score": 0.10700465924346522,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "CHAUKHANDI NAGAR",
+        "Rank": 187,
+        "Composite_Score": 0.10582010582010583,
         "Priority": "LOW",
         "Impact_Mean": 0.0
     },
     {
         "ward_name": "TILAK NAGAR",
-        "Rank": 224,
-        "Composite_Score": 0.11384156113277494,
+        "Rank": 188,
+        "Composite_Score": 0.10582010582010583,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "VISHNU GARDEN",
+        "Rank": 189,
+        "Composite_Score": 0.10582010582010583,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "AMAN VIHAR",
+        "Rank": 190,
+        "Composite_Score": 0.10463555239674643,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "WELCOME COLONY",
+        "Rank": 191,
+        "Composite_Score": 0.10424070125562664,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "NIHAL VIHAR",
+        "Rank": 192,
+        "Composite_Score": 0.10384585011450682,
         "Priority": "LOW",
         "Impact_Mean": 0.0
     },
     {
         "ward_name": "MAHAVEER ENCLAVE",
-        "Rank": 225,
-        "Composite_Score": 0.10532077243996907,
+        "Rank": 193,
+        "Composite_Score": 0.10187159440890783,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "RAJ NAGAR",
+        "Rank": 194,
+        "Composite_Score": 0.10187159440890783,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "YAMUNA VIHAR",
+        "Rank": 195,
+        "Composite_Score": 0.10147674326778805,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "MOLARBAND",
+        "Rank": 196,
+        "Composite_Score": 0.10029218984442866,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "RAGHUBIR NAGAR",
+        "Rank": 197,
+        "Composite_Score": 0.09752823185659007,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "JOHARIPUR",
+        "Rank": 198,
+        "Composite_Score": 0.09318486930427229,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "SULTANPURI-A",
+        "Rank": 199,
+        "Composite_Score": 0.0927900181631525,
         "Priority": "LOW",
         "Impact_Mean": 0.0
     },
     {
         "ward_name": "SADAR BAZAR",
-        "Rank": 226,
-        "Composite_Score": 0.10042102017622377,
+        "Rank": 200,
+        "Composite_Score": 0.0920003158809129,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "WEST PATEL NAGAR",
+        "Rank": 201,
+        "Composite_Score": 0.08607754876411594,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "KARAWAL NAGAR-EAST",
+        "Rank": 202,
+        "Composite_Score": 0.08291873963515756,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "DAYALPUR",
+        "Rank": 203,
+        "Composite_Score": 0.08212903735291795,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "SHAKARPUR",
+        "Rank": 204,
+        "Composite_Score": 0.08133933507067835,
         "Priority": "LOW",
         "Impact_Mean": 0.0
     },
     {
         "ward_name": "SHAHDARA",
-        "Rank": 227,
-        "Composite_Score": 0.08354675140449605,
-        "Priority": "LOW",
-        "Impact_Mean": 0.0
-    },
-    {
-        "ward_name": "BINDA PUR",
-        "Rank": 228,
-        "Composite_Score": 0.08229193680036617,
+        "Rank": 205,
+        "Composite_Score": 0.0754165679538814,
         "Priority": "LOW",
         "Impact_Mean": 0.0
     },
     {
         "ward_name": "ROHTASH NAGAR",
-        "Rank": 229,
-        "Composite_Score": 0.0811327271184557,
+        "Rank": 206,
+        "Composite_Score": 0.0750217168127616,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "BINDA PUR",
+        "Rank": 207,
+        "Composite_Score": 0.074232014530522,
         "Priority": "LOW",
         "Impact_Mean": 0.0
     },
     {
         "ward_name": "SADATPUR",
-        "Rank": 230,
-        "Composite_Score": 0.07957914713239012,
+        "Rank": 208,
+        "Composite_Score": 0.0738371633894022,
         "Priority": "LOW",
         "Impact_Mean": 0.0
     },
     {
         "ward_name": "SADH NAGAR",
-        "Rank": 231,
-        "Composite_Score": 0.07841993745047965,
+        "Rank": 209,
+        "Composite_Score": 0.07146805654268341,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "SAGARPUR",
+        "Rank": 210,
+        "Composite_Score": 0.07107320540156362,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "BUDH VIHAR",
+        "Rank": 211,
+        "Composite_Score": 0.07107320540156362,
         "Priority": "LOW",
         "Impact_Mean": 0.0
     },
     {
         "ward_name": "PREM NAGAR",
-        "Rank": 232,
-        "Composite_Score": 0.07791801160882769,
+        "Rank": 212,
+        "Composite_Score": 0.06988865197820422,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "AZAD NAGAR",
+        "Rank": 213,
+        "Composite_Score": 0.06988865197820422,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "ASHOK NAGAR",
+        "Rank": 214,
+        "Composite_Score": 0.06870409855484483,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "SRI RAM COLONY",
+        "Rank": 215,
+        "Composite_Score": 0.06791439627260523,
         "Priority": "LOW",
         "Impact_Mean": 0.0
     },
     {
         "ward_name": "NEHRU VIHAR",
-        "Rank": 233,
-        "Composite_Score": 0.07158418551179108,
+        "Rank": 216,
+        "Composite_Score": 0.06594014056700624,
         "Priority": "LOW",
         "Impact_Mean": 0.0
     },
     {
-        "ward_name": "JAGAT PURI",
-        "Rank": 234,
-        "Composite_Score": 0.07040107459932575,
+        "ward_name": "GEETA COLONY",
+        "Rank": 217,
+        "Composite_Score": 0.06554528942588644,
         "Priority": "LOW",
         "Impact_Mean": 0.0
     },
     {
-        "ward_name": "VINOD NAGAR",
-        "Rank": 235,
-        "Composite_Score": 0.0693374698396347,
-        "Priority": "LOW",
-        "Impact_Mean": 0.0
-    },
-    {
-        "ward_name": "LAXMI NAGAR",
-        "Rank": 236,
-        "Composite_Score": 0.06741342077996887,
-        "Priority": "LOW",
-        "Impact_Mean": 0.0
-    },
-    {
-        "ward_name": "RANJEET NAGAR",
-        "Rank": 237,
-        "Composite_Score": 0.06315900174120466,
+        "ward_name": "TIGRI",
+        "Rank": 218,
+        "Composite_Score": 0.06554528942588644,
         "Priority": "LOW",
         "Impact_Mean": 0.0
     },
     {
         "ward_name": "SUNDAR NAGRI",
-        "Rank": 238,
-        "Composite_Score": 0.06281243389815926,
+        "Rank": 219,
+        "Composite_Score": 0.06436073600252705,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "JAGAT PURI",
+        "Rank": 220,
+        "Composite_Score": 0.06436073600252705,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "BALLIMARAN",
+        "Rank": 221,
+        "Composite_Score": 0.06357103372028745,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "VINOD NAGAR",
+        "Rank": 222,
+        "Composite_Score": 0.06278133143804786,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "LAXMI NAGAR",
+        "Rank": 223,
+        "Composite_Score": 0.060807075732448874,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "TRILOKPURI",
+        "Rank": 224,
+        "Composite_Score": 0.05883282002684988,
         "Priority": "LOW",
         "Impact_Mean": 0.0
     },
     {
         "ward_name": "RAM NAGAR EAST",
-        "Rank": 239,
-        "Composite_Score": 0.06143811314125508,
+        "Rank": 225,
+        "Composite_Score": 0.05764826660349048,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "SANGAM PARK",
+        "Rank": 226,
+        "Composite_Score": 0.05764826660349048,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "RANJEET NAGAR",
+        "Rank": 227,
+        "Composite_Score": 0.05725341546237069,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "DEV NAGAR",
+        "Rank": 228,
+        "Composite_Score": 0.055279159756771695,
         "Priority": "LOW",
         "Impact_Mean": 0.0
     },
     {
         "ward_name": "MAUJPUR",
-        "Rank": 240,
-        "Composite_Score": 0.05840265686078848,
+        "Rank": 229,
+        "Composite_Score": 0.052910052910052914,
         "Priority": "LOW",
         "Impact_Mean": 0.0
     },
     {
         "ward_name": "ANARKALI",
-        "Rank": 241,
-        "Composite_Score": 0.05535524996504445,
+        "Rank": 230,
+        "Composite_Score": 0.05054094606333413,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "SULTANPURI-B",
+        "Rank": 231,
+        "Composite_Score": 0.04935639263997473,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "BHALSWA",
+        "Rank": 232,
+        "Composite_Score": 0.04935639263997473,
         "Priority": "LOW",
         "Impact_Mean": 0.0
     },
     {
         "ward_name": "GOVIND PURI",
-        "Rank": 242,
-        "Composite_Score": 0.04863900417913016,
+        "Rank": 233,
+        "Composite_Score": 0.04422332780541736,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "MANGOL PURI",
+        "Rank": 234,
+        "Composite_Score": 0.041854220958698576,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "RAM NAGAR",
+        "Rank": 235,
+        "Composite_Score": 0.03948511411197979,
         "Priority": "LOW",
         "Impact_Mean": 0.0
     },
     {
         "ward_name": "BALJEET NAGAR",
-        "Rank": 243,
-        "Composite_Score": 0.042149820083487,
+        "Rank": 236,
+        "Composite_Score": 0.0367211561241412,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "SEELAMPUR",
+        "Rank": 237,
+        "Composite_Score": 0.03316749585406302,
         "Priority": "LOW",
         "Impact_Mean": 0.0
     },
     {
         "ward_name": "QURAISH NAGAR",
-        "Rank": 244,
-        "Composite_Score": 0.03574429029478583,
+        "Rank": 238,
+        "Composite_Score": 0.032377793571823424,
         "Priority": "LOW",
         "Impact_Mean": 0.0
     },
     {
-        "ward_name": "SUBHASH MOHALLA",
-        "Rank": 245,
-        "Composite_Score": 0.027068143603373424,
+        "ward_name": "GORAKH PARK",
+        "Rank": 239,
+        "Composite_Score": 0.02882413330174524,
         "Priority": "LOW",
         "Impact_Mean": 0.0
     },
     {
         "ward_name": "GHONDA",
-        "Rank": 246,
-        "Composite_Score": 0.02599258822840494,
+        "Rank": 240,
+        "Composite_Score": 0.02487562189054726,
         "Priority": "LOW",
         "Impact_Mean": 0.0
     },
     {
-        "ward_name": "CHAUHAN BANGER",
-        "Rank": 247,
-        "Composite_Score": 0.011723553587156436,
+        "ward_name": "SUBHASH MOHALLA",
+        "Rank": 241,
+        "Composite_Score": 0.023691068467187867,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "KABIR NAGAR",
+        "Rank": 242,
+        "Composite_Score": 0.020927110479349288,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "CHANDANI MAHAL",
+        "Rank": 243,
+        "Composite_Score": 0.019742557055989894,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "MANDAWALI",
+        "Rank": 244,
+        "Composite_Score": 0.019742557055989894,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "JAMA MASJID",
+        "Rank": 245,
+        "Composite_Score": 0.015399194503672116,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "BRIJ PURI",
+        "Rank": 246,
+        "Composite_Score": 0.014609492221432522,
         "Priority": "LOW",
         "Impact_Mean": 0.0
     },
     {
         "ward_name": "MADANGIR",
-        "Rank": 248,
-        "Composite_Score": 0.00969194898999375,
+        "Rank": 247,
+        "Composite_Score": 0.010266129669114743,
         "Priority": "LOW",
         "Impact_Mean": 0.0
     },
     {
-        "ward_name": "MUSTAFABAD",
-        "Rank": 249,
-        "Composite_Score": 0.00046607399581967483,
+        "ward_name": "CHAUHAN BANGER",
+        "Rank": 248,
+        "Composite_Score": 0.009476427386875149,
         "Priority": "LOW",
         "Impact_Mean": 0.0
     },
     {
         "ward_name": "BAZAR SITA RAM",
+        "Rank": 249,
+        "Composite_Score": 0.0007897022822395958,
+        "Priority": "LOW",
+        "Impact_Mean": 0.0
+    },
+    {
+        "ward_name": "MUSTAFABAD",
         "Rank": 250,
         "Composite_Score": 0.0,
         "Priority": "LOW",

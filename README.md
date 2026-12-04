@@ -231,21 +231,46 @@ CanopyAI uses a clean **light, nature-inspired theme** with a centralised token 
 - Python 3.11 + virtualenv · Node.js 18+ · (GPU optional, CPU works)
 - The trained checkpoint at `checkpoints/best_model.pth`
 
-### Backend (FastAPI)
-```bash
-# from project root
-pip install -r requirements.runtime.txt
-uvicorn backend.api.main:app --reload
-# API runs at http://localhost:8000  (docs at /docs)
+### Original Delhi workflow
+
+Backend terminal:
+```powershell
+cd "C:\Users\shrav\Documents\ASEP GRP4 PRO\CanopyAI"
+.\.venv311\Scripts\Activate.ps1
+python -m uvicorn backend.api.main:app --reload --port 8000
 ```
 
-### Frontend (React + Vite)
-```bash
-cd frontend
+Frontend terminal:
+```powershell
+cd "C:\Users\shrav\Documents\ASEP GRP4 PRO\CanopyAI\frontend"
 npm install
-npm run dev
-# app runs at http://localhost:5173
+npm run dev -- --port 5174
 ```
+
+Open `http://localhost:5174`. This workflow uploads one satellite raster and uses the saved Delhi support layers.
+
+### Separate multi-input workflow
+
+The separate project accepts satellite, NDVI, LST, rainfall, vulnerability, and ward-boundary files for one city at a time.
+
+Backend terminal:
+```powershell
+cd "C:\Users\shrav\Documents\ASEP GRP4 PRO\CanopyAI_upload_workflow"
+py -3.11 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -r requirements.runtime.txt
+python -m uvicorn backend.api.main:app --reload --port 8001
+```
+
+Frontend terminal:
+```powershell
+cd "C:\Users\shrav\Documents\ASEP GRP4 PRO\CanopyAI_upload_workflow\frontend"
+npm install
+$env:VITE_API_BASE_URL="http://127.0.0.1:8001"
+npm run dev -- --port 5175
+```
+
+Open `http://localhost:5175/upload`.
 
 ### Key API Endpoints
 `POST /upload` · `POST /predict` · `GET /dashboard` · `GET /statistics` · `GET /recommendations` · `GET /ward-rankings` · `GET /pipeline-status` · `GET /health`

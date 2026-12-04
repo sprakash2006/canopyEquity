@@ -44,6 +44,95 @@ FULL_BAND_ORDER = [
 # L2A doesn't have B10 (cirrus) — we'll pad with zeros
 L2A_MISSING = {"B10"}
 
+# Native 10 m bands. B02 defines the output grid so the stack is always 10 m,
+# regardless of the order bands are loaded in (B01 is 60 m, B05 is 20 m, ...).
+REFERENCE_BAND = "B02"
+NATIVE_10M_BANDS = {"B02", "B03", "B04", "B08"}
+
+
+# From processing baseline 04.00 (Jan 2022) ESA stores L2A as
+# DN = reflectance * 10000 + 1000. The model was trained on offset-free
+# reflectance * 10000 (the tiler divides by 10000), so the offset must go.
+BOA_ADD_OFFSET_DN = 1000
+OFFSET_BASELINE = (4, 0)
+
+
+def _parse_baseline(value):
+    """'05.11' -> (5, 11); None for missing or malformed values."""
+    try:
+        major, minor = str(value).strip().split(".")
+        return int(major), int(minor)
+    except (AttributeError, ValueError):
+        return None
+
+
+def _boa_offset_dn(item_properties):
+    """DN offset to subtract for this scene (1000 or 0).
+
+    Planetary Computer exposes only 's2:processing_baseline' (no per-asset
+    offset metadata). If the baseline is unknown we assume the modern
+    format: every scene in the 90-day search window postdates 2022.
+    """
+    baseline = _parse_baseline(item_properties.get("s2:processing_baseline"))
+    if baseline is None:
+        print("[fetcher] WARN processing baseline unknown — assuming +1000 BOA offset")
+        return BOA_ADD_OFFSET_DN
+    return BOA_ADD_OFFSET_DN if baseline >= OFFSET_BASELINE else 0
+
+
+def _remove_boa_offset(stack, offset_dn):
+    """Subtract the L2A offset from the real bands; keep NaN nodata.
+
+    Zero-filled placeholder bands (B10) stay zero, and dark pixels are
+    clipped at 0 so no band goes negative.
+    """
+    if not offset_dn:
+        return stack
+    out = stack.copy()
+    for i, band in enumerate(FULL_BAND_ORDER):
+        if band in L2A_MISSING:
+            continue
+        out[i] = np.maximum(out[i] - offset_dn, 0)  # NaN stays NaN
+    return out
+
+
+def _stack_to_reference(band_arrays):
+    """Resample every band onto the B02 10 m grid and stack in model order.
+
+    band_arrays maps band name -> rioxarray DataArray (or None when the band
+    is missing). Coarser 20/60 m bands are resampled bilinearly, matching
+    data_scripts/fetch_aoi_13band.py; 10 m bands use nearest neighbour.
+    Missing bands (B10 in L2A) are filled with zeros.
+
+    Returns (stack float32 [13, H, W], reference DataArray).
+    """
+    from rasterio.enums import Resampling
+
+    ref_da = band_arrays.get(REFERENCE_BAND)
+    if ref_da is None:
+        raise RuntimeError(
+            f"Reference band {REFERENCE_BAND} (10 m) could not be loaded — "
+            "polygon may be outside the scene footprint."
+        )
+
+    ref_values = ref_da.squeeze().values
+    stacked = []
+    for band in FULL_BAND_ORDER:
+        da = band_arrays.get(band)
+        if da is None:
+            stacked.append(np.zeros(ref_values.shape, dtype=np.float32))
+            continue
+        if band != REFERENCE_BAND:
+            resampling = (
+                Resampling.nearest if band in NATIVE_10M_BANDS
+                else Resampling.bilinear
+            )
+            da = da.rio.reproject_match(ref_da, resampling=resampling)
+        stacked.append(da.squeeze().values.astype(np.float32))
+
+    assert len(stacked) == 13, f"Expected 13 bands, got {len(stacked)}"
+    return np.stack(stacked, axis=0).astype(np.float32), ref_da
+
 
 def _extract_geometry(geojson):
 
@@ -78,14 +167,16 @@ def _extract_geometry(geojson):
 
 
 def fetch(geojson, save_path="uploads/latest.tif", max_cloud=30,
-          cleanup=True, run_aux=True):
+          cleanup=True, run_aux=True, wards_geojson=None):
 
     """Fetch a 13-band Sentinel-2 raster covering the GeoJSON.
 
     cleanup: if True, delete every *.tif in save_path's parent first
              (matches the /upload behaviour so old uploads don't linger).
              Set False if you want to keep siblings (e.g. latest.tif).
-    run_aux: if True, also build NDVI / WorldCover / LST / rainfall.
+    run_aux: if True, also build NDVI / WorldCover / 30 m LST / rainfall.
+    wards_geojson: Census-enriched ward FeatureCollection used to create the
+        runtime Urban Vulnerability Index.
     """
 
     # Lazy imports — if the user doesn't have these installed
@@ -156,20 +247,18 @@ def fetch(geojson, save_path="uploads/latest.tif", max_cloud=30,
     # 2. Download + resample each band to 10m grid
     # -------------------------------------------------
 
-    ref_da = None
-    stacked = []
+    band_arrays = {}
 
     for band in FULL_BAND_ORDER:
 
         if band in L2A_MISSING:
-            # Placeholder — real band data appended after ref is known
-            stacked.append(None)
+            band_arrays[band] = None
             continue
 
         asset = best.assets.get(band)
         if asset is None:
             print(f"[fetcher] WARN band {band} not in assets — padding zeros")
-            stacked.append(None)
+            band_arrays[band] = None
             continue
 
         print(f"[fetcher] loading {band} from {asset.href[:80]}...")
@@ -191,33 +280,19 @@ def fetch(geojson, save_path="uploads/latest.tif", max_cloud=30,
             )
         except Exception as e:
             print(f"[fetcher] clip failed for {band}: {e} — skipping band")
-            stacked.append(None)
+            band_arrays[band] = None
             continue
 
-        # First real band becomes the reference grid (10m)
-        if ref_da is None:
-            ref_da = da
-        else:
-            da = da.rio.reproject_match(ref_da)
+        band_arrays[band] = da
 
-        stacked.append(da.squeeze().values)
+    # Resample everything onto the B02 10 m grid (not whichever band loaded
+    # first — that was B01 at 60 m, which downsampled the whole stack).
+    stack, ref_da = _stack_to_reference(band_arrays)
 
-    if ref_da is None:
-        raise RuntimeError(
-            "Could not load any Sentinel-2 bands — "
-            "polygon may be outside the scene footprint."
-        )
-
-    # Fill None placeholders (B10, missing bands) with zeros
-    zeros = np.zeros_like(stacked[0], dtype=np.float32)
-    stacked = [
-        (b if b is not None else zeros.copy())
-        for b in stacked
-    ]
-
-    assert len(stacked) == 13, f"Expected 13 bands, got {len(stacked)}"
-
-    stack = np.stack(stacked, axis=0).astype(np.float32)
+    baseline = best.properties.get("s2:processing_baseline")
+    offset_dn = _boa_offset_dn(best.properties)
+    stack = _remove_boa_offset(stack, offset_dn)
+    print(f"[fetcher] processing baseline {baseline} — removed BOA offset of {offset_dn} DN")
 
     # -------------------------------------------------
     # 3. Save as multi-band GeoTIFF
@@ -228,6 +303,9 @@ def fetch(geojson, save_path="uploads/latest.tif", max_cloud=30,
 
     # remove old TIFs in uploads to match existing upload behaviour
     if cleanup:
+        from backend.runtime_layers import clear_runtime_layers
+
+        clear_runtime_layers(save_path.parent)
         for old in save_path.parent.glob("*.tif"):
             try:
                 old.unlink()
@@ -274,13 +352,36 @@ def fetch(geojson, save_path="uploads/latest.tif", max_cloud=30,
             uploads_dir=str(save_path.parent)
         )
 
+    vulnerability = None
+    if wards_geojson is not None:
+        from backend.imagery_fetcher.vulnerability import build_vulnerability_raster
+
+        vulnerability = build_vulnerability_raster(
+            wards_geojson,
+            reference_path=save_path,
+            output_path=save_path.parent / "vulnerability.tif",
+        )
+
+    # Record that these layers belong to this exact latest.tif, so a later
+    # manual upload can never be scored with them (issue #4).
+    from backend.runtime_layers import write_manifest
+
+    manifest = write_manifest(
+        save_path.parent,
+        scene={"scene_id": best.id, "scene_date": scene_date},
+    )
+
     return {
         "status": "success",
         "saved_path": str(save_path),
+        "runtime_layers": manifest["layers"],
         "scene_id": best.id,
         "scene_date": scene_date,
         "cloud_cover_pct": cloud,
+        "processing_baseline": baseline,
+        "boa_offset_removed_dn": offset_dn,
         "shape": list(stack.shape),
         "bbox": bbox,
-        "aux": aux_results
+        "aux": aux_results,
+        "vulnerability": vulnerability,
     }

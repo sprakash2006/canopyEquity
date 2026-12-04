@@ -6,7 +6,7 @@ API Routes
 """
 
 
-from fastapi import APIRouter, BackgroundTasks, UploadFile, File, status
+from fastapi import APIRouter, UploadFile, File, HTTPException, status
 from pydantic import BaseModel, Field
 
 from fastapi.encoders import jsonable_encoder
@@ -211,6 +211,13 @@ class PlantingScenarioRequest(BaseModel):
     trees: int = Field(gt=0, le=10_000_000)
 
 
+class CityImageryRequest(BaseModel):
+    """Boundary and Census-enriched wards for a new city analysis."""
+    boundary: dict
+    wards: dict
+    max_cloud: float = Field(default=30, gt=0, le=100)
+
+
 service = AIService()
 
 
@@ -293,6 +300,26 @@ async def upload(
     )
 
 
+@router.post("/fetch-city-imagery")
+def fetch_city_imagery(request: CityImageryRequest):
+    """Fetch the 10 m Sentinel stack, 30 m Landsat LST, and ward UVI.
+
+    Each ward must include Census properties for total population, slum
+    households, literate population, total households, and piped-water
+    households. The resulting files are written to uploads/ and can be sent
+    directly to POST /predict.
+    """
+    try:
+        result = service.fetch_city_imagery(
+            request.boundary,
+            request.wards,
+            max_cloud=request.max_cloud,
+        )
+        return jsonable_encoder(clean_json(result))
+    except (ImportError, RuntimeError, ValueError) as error:
+        raise HTTPException(status_code=422, detail=str(error)) from error
+
+
 
 
 
@@ -307,9 +334,10 @@ async def upload(
 
 
 @router.post("/predict", status_code=status.HTTP_202_ACCEPTED)
-def predict(background_tasks: BackgroundTasks):
+def predict():
+    # start_prediction() launches the pipeline worker itself, so a client
+    # disconnect can no longer leave the run lock held.
     result = service.start_prediction()
-    background_tasks.add_task(service.execute_prediction)
     return jsonable_encoder(clean_json(result))
 
 

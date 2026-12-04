@@ -6,6 +6,7 @@ import json
 import os
 import hashlib
 import shutil
+import threading
 from datetime import datetime, timezone
 from pathlib import Path
 from threading import Lock
@@ -21,9 +22,17 @@ from backend.ai_engine.model_registry import load_model_metadata
 from backend.api.pipeline_state import fail_pipeline, get_pipeline, reset_pipeline, update_pipeline
 from backend.impact_engine.run_engine import run as run_impact
 from backend.recommendation_engine.run_engine import run as run_recommendation
+from backend.runtime_layers import clear_runtime_layers
 from backend.settings import MAX_UPLOAD_BYTES, OUTPUT_DIR, UPLOAD_DIR, ensure_runtime_directories
 from backend.ward_engine.run_engine import run as run_ward
 from backend.zone_engine.run_engine import run as run_zone
+
+
+RUN_IN_PROGRESS = "A pipeline run or city imagery fetch is in progress. Try again when it finishes."
+
+
+def _start_daemon_thread(target) -> None:
+    threading.Thread(target=target, name="canopy-pipeline", daemon=True).start()
 
 
 class AIService:
@@ -47,6 +56,29 @@ class AIService:
         self.runs_dir = self.outputs / "runs"
         self.runs_dir.mkdir(exist_ok=True)
         self.active_run_id = None
+        # How the pipeline worker is started; tests replace this.
+        self._launch_worker = _start_daemon_thread
+
+    def fetch_city_imagery(self, boundary: dict, wards: dict, max_cloud: float) -> dict:
+        """Download imagery + layers for a new city into uploads/.
+
+        Holds the run lock for the whole fetch: the fetcher deletes and
+        rewrites latest.tif and every runtime layer, so neither a pipeline
+        run nor an upload nor a second fetch may overlap it.
+        """
+        if not self._run_lock.acquire(blocking=False):
+            raise HTTPException(status_code=409, detail=RUN_IN_PROGRESS)
+        try:
+            from backend.imagery_fetcher.sentinel_fetcher import fetch
+
+            return fetch(
+                boundary,
+                save_path=self.uploads / "latest.tif",
+                max_cloud=max_cloud,
+                wards_geojson=wards,
+            )
+        finally:
+            self._run_lock.release()
 
     @staticmethod
     def _checksum(path: Path) -> str:
@@ -102,9 +134,19 @@ class AIService:
                         raise HTTPException(status_code=413, detail=f"File exceeds the {MAX_UPLOAD_BYTES // (1024 * 1024)} MB upload limit.")
                     target.write(chunk)
             metadata = self._validate_raster(temporary)
-            os.replace(temporary, self.uploads / "latest.tif")
+            # Swapping latest.tif while a run or a city fetch is using it would
+            # mix two images in one result, so the swap takes the run lock.
+            if not self._run_lock.acquire(blocking=False):
+                raise HTTPException(status_code=409, detail=RUN_IN_PROGRESS)
+            try:
+                os.replace(temporary, self.uploads / "latest.tif")
+                # Layers fetched for a previous city do not describe this image.
+                cleared = clear_runtime_layers(self.uploads)
+            finally:
+                self._run_lock.release()
             update_pipeline("upload", "completed")
-            return {"status": "success", "filename": "latest.tif", "size_bytes": total, "raster": metadata}
+            return {"status": "success", "filename": "latest.tif", "size_bytes": total, "raster": metadata,
+                    "cleared_runtime_layers": cleared}
         except HTTPException:
             raise
         except ValueError as error:
@@ -118,18 +160,31 @@ class AIService:
         if not (self.uploads / "latest.tif").exists():
             raise HTTPException(status_code=409, detail="Upload a validated 13-band GeoTIFF before starting prediction.")
         if not self._run_lock.acquire(blocking=False):
-            raise HTTPException(status_code=409, detail="A pipeline run is already in progress.")
-        reset_pipeline()
-        update_pipeline("upload", "completed")
-        self.active_run_id = datetime.now(timezone.utc).strftime("run_%Y%m%dT%H%M%SZ_") + uuid4().hex[:8]
-        run_dir = self.runs_dir / self.active_run_id
-        run_dir.mkdir()
-        upload = self.uploads / "latest.tif"
-        model = load_model_metadata()
-        metadata = {"run_id": self.active_run_id, "status": "running", "created_at": datetime.now(timezone.utc).isoformat(),
-                    "input": {"filename": upload.name, "sha256": self._checksum(upload)},
-                    "model": model, "pipeline_version": "1.1"}
-        (run_dir / "metadata.json").write_text(json.dumps(metadata, indent=2), encoding="utf-8")
+            raise HTTPException(status_code=409, detail=RUN_IN_PROGRESS)
+        # From here on the lock is held. execute_prediction() releases it once
+        # the run finishes; if setup or the worker launch fails, release it
+        # here or every later /predict returns 409 until the server restarts.
+        # The worker is started here rather than through FastAPI's
+        # BackgroundTasks, which are skipped if the client disconnects
+        # before the response is sent (that left the lock held forever).
+        try:
+            reset_pipeline()
+            update_pipeline("upload", "completed")
+            self.active_run_id = datetime.now(timezone.utc).strftime("run_%Y%m%dT%H%M%SZ_") + uuid4().hex[:8]
+            run_dir = self.runs_dir / self.active_run_id
+            run_dir.mkdir()
+            upload = self.uploads / "latest.tif"
+            model = load_model_metadata()
+            metadata = {"run_id": self.active_run_id, "status": "running", "created_at": datetime.now(timezone.utc).isoformat(),
+                        "input": {"filename": upload.name, "sha256": self._checksum(upload)},
+                        "model": model, "pipeline_version": "1.1"}
+            (run_dir / "metadata.json").write_text(json.dumps(metadata, indent=2), encoding="utf-8")
+            self._launch_worker(self.execute_prediction)
+        except Exception as error:
+            fail_pipeline("upload", f"Run setup failed: {error}")
+            self.active_run_id = None
+            self._run_lock.release()
+            raise HTTPException(status_code=500, detail="Could not start the pipeline run. Check the server logs.") from error
         return {"status": "accepted", "run_id": self.active_run_id, "message": "Pipeline started. Poll /pipeline-status for progress."}
 
     def execute_prediction(self) -> None:

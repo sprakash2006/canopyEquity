@@ -160,7 +160,7 @@ def fetch_worldcover(geom, ref_path, save_path):
 
 
 # =====================================================
-# LST  (MODIS 8-day day-time LST, ~1 km resampled)
+# LST  (Landsat Collection 2 Level-2, native 30 m)
 # =====================================================
 
 
@@ -170,7 +170,7 @@ def fetch_lst(geom, ref_path, save_path):
     import rioxarray as rxr
     from shapely.geometry import shape
 
-    print("[aux] fetching MODIS 8-day LST ...")
+    print("[aux] fetching Landsat Collection 2 L2 surface temperature (30 m) ...")
 
     geom_shape = shape(geom)
     bbox = list(geom_shape.bounds)
@@ -187,43 +187,38 @@ def fetch_lst(geom, ref_path, save_path):
     end = now.strftime("%Y-%m-%d")
 
     search = catalog.search(
-        collections=["modis-11A2-061"],
+        collections=["landsat-c2-l2"],
         bbox=bbox,
-        datetime=f"{start}/{end}"
+        datetime=f"{start}/{end}",
+        query={"eo:cloud_cover": {"lt": 40}}
     )
 
     items = list(search.items())
 
     if not items:
         raise RuntimeError(
-            "No MODIS LST composites in the last 120 days for this area"
+            "No Landsat Collection 2 Level-2 scenes in the last 120 days for this area"
         )
 
-    # Take latest
+    # Prefer the least-cloudy recent scene.
     items.sort(
-        key=lambda i: i.properties.get("datetime", ""),
-        reverse=True
+        key=lambda i: (i.properties.get("eo:cloud_cover", 100),
+                       i.properties.get("datetime", ""))
     )
     item = items[0]
 
-    # MODIS 11A2 day-time LST asset key
+    # Planetary Computer normally uses the lower-case lwir11 asset key.
     asset = (
-        item.assets.get("LST_Day_1km")
-        or item.assets.get("lst-day-1km")
-        or item.assets.get("LST_Day")
+        item.assets.get("lwir11")
+        or item.assets.get("ST_B10")
+        or item.assets.get("st_b10")
     )
 
     if asset is None:
         raise RuntimeError(
-            f"MODIS item {item.id} missing day LST asset. "
+            f"Landsat item {item.id} missing its surface-temperature asset. "
             f"Available: {list(item.assets.keys())[:8]}"
         )
-
-    with rasterio.open(ref_path) as ref:
-        ref_crs = ref.crs
-        ref_transform = ref.transform
-        ref_shape = (ref.height, ref.width)
-        ref_profile = ref.profile.copy()
 
     da = rxr.open_rasterio(asset.href, masked=True)
 
@@ -235,21 +230,15 @@ def fetch_lst(geom, ref_path, save_path):
     )
 
     # Reproject to Sentinel grid (bilinear — continuous)
-    da = da.rio.reproject(
-        dst_crs=ref_crs,
-        transform=ref_transform,
-        shape=ref_shape,
-        resampling=Resampling.bilinear
-    )
+    # Keep Landsat's native 30 m grid. The impact aligner resamples it only
+    # when combining LST with the 10 m vegetation and canopy layers.
+    da = da.astype("float32") * 0.00341802 + 149.0 - 273.15
 
     # MODIS LST comes in Kelvin scaled by 0.02.
     # We don't need real Kelvin — the normalizer stretches to 0..1.
-    values = da.squeeze().values.astype(np.float32)
-
-    ref_profile.update(count=1, dtype="float32", compress="lzw", nodata=None)
-
-    with rasterio.open(save_path, "w", **ref_profile) as dst:
-        dst.write(values, 1)
+    da.rio.write_nodata(np.nan, inplace=True)
+    da.rio.to_raster(save_path, compress="lzw")
+    values = da.squeeze().values
 
     print(f"[aux] wrote {save_path}  "
           f"range=[{np.nanmin(values):.1f}, {np.nanmax(values):.1f}]")
