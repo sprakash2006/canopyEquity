@@ -11,6 +11,7 @@ import numpy as np
 class WardRanking:
 
     def __init__(self, wards):
+        self.scales = {}
 
         self.wards = wards
 
@@ -113,6 +114,16 @@ class WardRanking:
         # =================================================
         # NORMALIZED FEATURES
         # =================================================
+
+        # What 0 and 1 meant for each feature in this run (#13). Same
+        # cleaning as normalize(): inf/NaN count as 0.
+        self.scales = {"composite_weights": {"Impact_Mean": 0.60, "Impact_Max": 0.20,
+                                             "Impact_Median": 0.10, "Pixel_Count": 0.10},
+                       "maps_to": "ward min -> 0, ward max -> 1 per feature, composite x 100",
+                       "features": {}}
+        for col in ("Impact_Mean", "Impact_Max", "Impact_Median", "Pixel_Count"):
+            clean = self.wards[col].replace([np.inf, -np.inf], np.nan).fillna(0)
+            self.scales["features"][col] = {"min": float(clean.min()), "max": float(clean.max())}
 
         mean = self.normalize(
 

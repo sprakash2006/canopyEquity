@@ -6,6 +6,7 @@ Carbon Model
 ==========================================================
 """
 
+from backend.config import CO2_HORIZON_YEARS, CO2_KG_PER_TREE_PER_YEAR
 import numpy as np
 
 
@@ -26,11 +27,11 @@ class CarbonModel:
         print("CARBON MODEL")
         print("=" * 70)
 
-        # Average mature tree absorbs ~25 kg CO₂/year
+        # Mature-tree rate from backend.config (an upper bound for saplings).
 
         self.wards["Annual_CO2_kg"] = (
 
-            self.wards["Recommended_Trees"] * 25
+            self.wards["Recommended_Trees"] * CO2_KG_PER_TREE_PER_YEAR
 
         ).round(2)
 
@@ -42,7 +43,7 @@ class CarbonModel:
 
         self.wards["CO2_10Y_Tons"] = (
 
-            self.wards["Annual_CO2_Tons"] * 10
+            self.wards["Annual_CO2_Tons"] * CO2_HORIZON_YEARS
 
         ).round(2)
 

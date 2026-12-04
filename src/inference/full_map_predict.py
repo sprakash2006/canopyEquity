@@ -36,7 +36,8 @@ model = CanopySegFormer().to(DEVICE)
 
 checkpoint = torch.load(
     BEST_MODEL,
-    map_location=DEVICE
+    map_location=DEVICE,
+    weights_only=True  # tensors only; never unpickle arbitrary objects
 )
 
 model.load_state_dict(checkpoint)

@@ -25,6 +25,7 @@ Report:
 from pathlib import Path
 import json
 import csv
+import os
 import re
 
 # Fix large CSV fields
@@ -66,6 +67,12 @@ PDF_PATH = (
     REPORT_DIR /
     "CanopyAI_Final_Report.pdf"
 )
+
+# The API sets CANOPY_REPORT_PDF_PATH to a temporary file and moves it into
+# place only after a successful run, so a failed run never leaves a partial
+# PDF where /report/download serves it.
+if os.getenv("CANOPY_REPORT_PDF_PATH"):
+    PDF_PATH = Path(os.environ["CANOPY_REPORT_PDF_PATH"])
 
 NARRATIVE_PATH = (
     REPORT_DIR /
@@ -471,99 +478,57 @@ def format_number(
 # METRICS
 # ============================================================
 
+def inr(value):
+    """₹ with Indian digit grouping: 154707999 -> ₹15,47,07,999."""
+    digits = str(int(round(float(value))))
+    head, tail = digits[:-3], digits[-3:]
+    groups = []
+    while len(head) > 2:
+        groups.insert(0, head[-2:])
+        head = head[:-2]
+    if head:
+        groups.insert(0, head)
+    return "₹" + ",".join(groups + [tail]) if groups else "₹" + tail
+
+
+def _formatted(value, formatter):
+    if value in (None, "—"):
+        return MISSING
+    try:
+        return formatter(value)
+    except (TypeError, ValueError):
+        return MISSING
+
+
+# Shown when a run's outputs lack a figure. Earlier versions printed
+# made-up figures here ("140,180" trees, "₹23,64,420", "14°C" cooling,
+# "BAZAR SITA RAM") as if they were results (issue #29).
+MISSING = "not available"
+
+
 def get_metrics(data):
 
-    summary = data.get(
-        "summary",
-        {}
-    )
+    # Ward scores come from summary_report.json; trees, budget and cooling
+    # from recommendation_summary.json. No invented fallbacks (#29).
+    sources = {
+        "summary": data.get("summary") or {},
+        "recommendations": data.get("recommendations") or {},
+    }
+
+    def pick(keys):
+        return value_from(sources, keys, MISSING)
 
     return {
-
-        "wards":
-            value_from(
-                summary,
-                [
-                    "total_wards",
-                    "wards_analyzed",
-                    "ward_count"
-                ],
-                "250"
-            ),
-
-        "highest":
-            value_from(
-                summary,
-                [
-                    "highest_score",
-                    "max_score",
-                    "maximum_score"
-                ],
-                "88.52"
-            ),
-
-        "average":
-            value_from(
-                summary,
-                [
-                    "average_score",
-                    "mean_score"
-                ],
-                "58.27"
-            ),
-
-        "lowest":
-            value_from(
-                summary,
-                [
-                    "lowest_score",
-                    "min_score",
-                    "minimum_score"
-                ],
-                "0.00"
-            ),
-
-        "top_ward":
-            value_from(
-                summary,
-                [
-                    "top_ward",
-                    "highest_priority_ward"
-                ],
-                "BAZAR SITA RAM"
-            ),
-
-        "trees":
-            value_from(
-                summary,
-                [
-                    "trees_recommended",
-                    "total_trees",
-                    "recommended_trees"
-                ],
-                "140,180"
-            ),
-
-        "budget":
-            value_from(
-                summary,
-                [
-                    "total_budget",
-                    "budget_required",
-                    "total_budget_required"
-                ],
-                "₹23,64,420"
-            ),
-
-        "cooling":
-            value_from(
-                summary,
-                [
-                    "cooling_impact",
-                    "temperature_reduction"
-                ],
-                "14°C"
-            ),
+        "wards": _formatted(pick(["total_wards", "wards_analyzed", "ward_count"]), lambda v: f"{int(float(v)):,}"),
+        "highest": pick(["highest_score", "max_score", "maximum_score"]),
+        "average": pick(["average_score", "mean_score"]),
+        "lowest": pick(["lowest_score", "min_score", "minimum_score"]),
+        "top_ward": pick(["top_ward", "highest_priority_ward"]),
+        "trees": _formatted(pick(["total_trees", "trees_recommended", "recommended_trees"]),
+                            lambda v: f"{int(round(float(v))):,}"),
+        "budget": _formatted(pick(["total_budget", "budget_required", "total_budget_required"]), inr),
+        "cooling": _formatted(pick(["average_cooling", "cooling_impact", "temperature_reduction"]),
+                              lambda v: f"{float(v):.2f} °C (average per ward, scenario estimate)"),
     }
 
 

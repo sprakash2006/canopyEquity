@@ -1,322 +1,86 @@
-import "./ProgressTracker.css";
+import { useEffect, useState } from "react";
 
-import {
-    CheckCircle2,
-    Circle,
-    Loader2,
-    AlertCircle
-} from "lucide-react";
+import Icon from "../Icon/Icon";
+import { Note, Badge } from "../ui/ui";
+import { getPipelineStatus } from "../../services/api";
 
-import {
-    useEffect,
-    useState
-} from "react";
+const STEPS = [
+    { key: "upload", name: "Satellite upload" },
+    { key: "ai_engine", name: "Segmentation" },
+    { key: "impact_engine", name: "Impact analysis" },
+    { key: "ward_engine", name: "Ward ranking" },
+    { key: "recommendation_engine", name: "Recommendations" },
+    { key: "export", name: "Export" },
+];
 
-import {
-    getPipelineStatus
-} from "../../services/api";
+const STATUS = {
+    completed: { label: "Done", tone: "navy", cls: "is-done" },
+    running: { label: "Running", tone: "gold", cls: "is-running" },
+    failed: { label: "Failed", tone: "crimson", cls: "is-failed" },
+};
 
+export default function ProgressTracker() {
+    const [pipeline, setPipeline] = useState({});
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState(false);
 
-export default function ProgressTracker(){
-
-
-    const [pipeline,setPipeline] = useState({});
-
-    const [loading,setLoading] = useState(true);
-
-    const [error,setError] = useState(false);
-
-
-
-    const steps=[
-
-        {
-            key:"upload",
-            name:"Satellite Upload"
-        },
-
-        {
-            key:"ai_engine",
-            name:"AI Segmentation Engine"
-        },
-
-        {
-            key:"impact_engine",
-            name:"Impact Analysis Engine"
-        },
-
-        {
-            key:"ward_engine",
-            name:"Ward Ranking Engine"
-        },
-
-        {
-            key:"recommendation_engine",
-            name:"Recommendation Engine"
-        },
-
-        {
-            key:"export",
-            name:"Export Results"
-        }
-
-    ];
-
-
-
-    useEffect(()=>{
-
-
-        const loadStatus = async()=>{
-
-
-            try{
-
-
-                const response =
-                    await getPipelineStatus();
-
-
-                setPipeline(
-                    response.data.pipeline || {}
-                );
-
-
+    useEffect(() => {
+        const loadStatus = async () => {
+            try {
+                const response = await getPipelineStatus();
+                setPipeline(response.data.pipeline || {});
                 setError(false);
-
-
-            }
-
-
-            catch(err){
-
-
-                console.error(
-                    "Pipeline Error:",
-                    err
-                );
-
-
+            } catch (err) {
+                console.error("Pipeline Error:", err);
                 setError(true);
-
-            }
-
-
-            finally{
-
-
+            } finally {
                 setLoading(false);
-
             }
-
         };
-
-
-
         loadStatus();
+        const interval = setInterval(loadStatus, 5000);
+        return () => clearInterval(interval);
+    }, []);
 
-
-
-        const interval=setInterval(
-
-            loadStatus,
-
-            5000
-
-        );
-
-
-
-        return ()=>clearInterval(interval);
-
-
-
-    },[]);
-
-
-
-
-
-    const getStepStatus=(key)=>{
-
-
-        return pipeline[key]?.status || "pending";
-
-    };
-
-
-
-
-    const formatStatus=(status)=>{
-
-
-        if(status==="completed")
-            return "Completed";
-
-
-        if(status==="running")
-            return "Running";
-
-
-        return "Waiting";
-
-
-    };
-
-
-
-
+    const warnings = Array.isArray(pipeline.warnings) ? pipeline.warnings : [];
 
     return (
+        <div className="steps-wrap">
+            {error && <Note tone="crimson" icon="alert">Backend unavailable.</Note>}
 
-        <div className="progress-card">
-
-
-            <h2>
-                AI Pipeline
-            </h2>
-
-
-            <p>
-                Urban canopy intelligence workflow
-            </p>
-
-
-
-            {
-                error &&
-
-                <div className="pipeline-error">
-
-                    <AlertCircle size={18}/>
-
-                    Backend unavailable
-
+            {/* Data-quality warnings for this run (issue #14). */}
+            {warnings.length > 0 && (
+                <div style={{ marginBottom: 12 }}>
+                    <Note tone="gold" icon="alert">
+                        <strong>Data quality warnings</strong>
+                        <ul>
+                            {warnings.map((warning) => <li key={warning}>{warning}</li>)}
+                        </ul>
+                    </Note>
                 </div>
+            )}
 
-            }
-
-
-
-            <div className="progress-list">
-
-
-            {
-
-                steps.map(step=>{
-
-
-                    const status =
-                        getStepStatus(step.key);
-
-
-
-                    const completed =
-                        status==="completed";
-
-
-                    const active =
-                        status==="running";
-
-
-
+            <div className="steps">
+                {STEPS.map((step, i) => {
+                    const status = pipeline[step.key]?.status || "pending";
+                    const info = STATUS[status];
                     return (
-
-                        <div
-
-                            key={step.key}
-
-                            className={
-
-                                `progress-item
-
-                                ${completed?"completed":""}
-
-                                ${active?"active":""}`
-
-                            }
-
-                        >
-
-
-
-                            {
-                                completed &&
-
-                                <CheckCircle2 size={22}/>
-
-                            }
-
-
-
-                            {
-                                active &&
-
-                                <Loader2
-
-                                    size={22}
-
-                                    className="spin"
-
-                                />
-
-                            }
-
-
-
-                            {
-                                !completed &&
-                                !active &&
-
-                                <Circle size={22}/>
-
-                            }
-
-
-
-
-                            <span>
-
-                                {step.name}
-
+                        <div key={step.key} className={`step ${info?.cls || ""}`}>
+                            <span className="step-num">
+                                {status === "completed" ? <Icon name="check" size={14} /> : String(i + 1).padStart(2, "0")}
                             </span>
-
-
-
-                            <strong>
-
-                                {
-
-                                loading
-
-                                ?
-
-                                "Checking..."
-
-                                :
-
-                                formatStatus(status)
-
-                                }
-
-                            </strong>
-
-
+                            <span className="step-name">{step.name}</span>
+                            {loading ? (
+                                <Icon name="spinner" size={14} />
+                            ) : info ? (
+                                <Badge tone={info.tone}>{info.label}</Badge>
+                            ) : (
+                                <Badge tone="mist">Waiting</Badge>
+                            )}
                         </div>
-
                     );
-
-
-                })
-
-            }
-
-
+                })}
             </div>
-
-
         </div>
-
     );
-
 }

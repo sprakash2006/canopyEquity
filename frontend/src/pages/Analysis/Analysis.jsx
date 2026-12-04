@@ -1,250 +1,82 @@
-import "./Analysis.css";
+import { Link } from "react-router-dom";
 
-import {
-    BrainCircuit,
-    Satellite,
-    TreePine,
-    Layers,
-    Target,
-    Activity
-} from "lucide-react";
+import Icon from "../../components/Icon/Icon";
+import ProgressTracker from "../../components/Progress/ProgressTracker";
+import { PageHead, Card } from "../../components/ui/ui";
+import { LAND_COVER } from "../../components/GISMap/Legend";
 
+const FLOW = [
+    { icon: "satellite", title: "Imagery", sub: "Sentinel-2, 13 bands" },
+    { icon: "analysis", title: "Segmentation", sub: "Per-pixel land cover" },
+    { icon: "raster", title: "Impact raster", sub: "Score 0–100 per pixel" },
+    { icon: "ranking", title: "Ward ranking", sub: "TPIS per ward" },
+    { icon: "tree", title: "Plantation plan", sub: "Budget-constrained" },
+];
 
-export default function Analysis(){
+const OUTPUTS = [
+    ["raster", "Canopy prediction", "GeoTIFF"],
+    ["raster", "Impact score", "GeoTIFF"],
+    ["raster", "Plantability", "GeoTIFF"],
+    ["map", "Ward ranking", "GeoJSON"],
+    ["table", "Recommendations", "CSV"],
+    ["table", "Optimised plan", "CSV"],
+];
 
-
-    const cards = [
-
-        {
-            title:"AI Model",
-            value:"SegFormer-B0",
-            icon:<BrainCircuit/>
-        },
-
-        {
-            title:"Input Dataset",
-            value:"Satellite 13 Bands",
-            icon:<Satellite/>
-        },
-
-        {
-            title:"Segmentation",
-            value:"Completed",
-            icon:<Layers/>
-        },
-
-        {
-            title:"Canopy Detection",
-            value:"Active",
-            icon:<TreePine/>
-        },
-
-        {
-            title:"Impact Engine",
-            value:"Running",
-            icon:<Target/>
-        },
-
-        {
-            title:"AI Status",
-            value:"Ready",
-            icon:<Activity/>
-        }
-
-    ];
-
-
-
-    const outputs=[
-
-        "Canopy Prediction GeoTIFF",
-
-        "Canopy Deficit Map",
-
-        "Plantability Map",
-
-        "Impact Score Raster",
-
-        "Ward Priority Analysis",
-
-        "Recommendation Engine"
-
-    ];
-
-
-
+export default function Analysis() {
     return (
+        <div className="page">
+            <PageHead title="AI analysis" />
 
-        <div className="analysis-page">
-
-
-            <div className="analysis-header">
-
-
-                <h1>
-                    AI Analysis
-                </h1>
-
-
-                <p>
-                    Satellite based urban canopy intelligence pipeline
-                </p>
-
-
-            </div>
-
-
-
-            <div className="analysis-grid">
-
-
-            {
-                cards.map((item,index)=>(
-
-                    <div
-                        className="analysis-card"
-                        key={index}
-                    >
-
-                        <div className="analysis-icon">
-
-                            {item.icon}
-
+            <Card title="Pipeline">
+                <div className="flow">
+                    {FLOW.map((node, i) => (
+                        <div className="flow-node" key={node.title}>
+                            <span className="icon-tile"><Icon name={node.icon} size={18} /></span>
+                            <div>
+                                <span className="sb-num">{String(i + 1).padStart(2, "0")}</span>
+                                <strong>{node.title}</strong>
+                                <span className="row-item-sub" style={{ display: "block" }}>{node.sub}</span>
+                            </div>
                         </div>
-
-
-                        <div>
-
-                            <span>
-                                {item.title}
-                            </span>
-
-
-                            <h2>
-                                {item.value}
-                            </h2>
-
-                        </div>
-
-
-                    </div>
-
-
-                ))
-
-            }
-
-
-            </div>
-
-
-
-
-            <div className="pipeline">
-
-
-                <h2>
-                    AI Pipeline
-                </h2>
-
-
-
-                <div className="pipeline-flow">
-
-
-                    <div>
-                        Satellite Image
-                    </div>
-
-
-                    <div>
-                        ↓
-                    </div>
-
-
-                    <div>
-                        AI Segmentation
-                    </div>
-
-
-                    <div>
-                        ↓
-                    </div>
-
-
-                    <div>
-                        Canopy Mask
-                    </div>
-
-
-                    <div>
-                        ↓
-                    </div>
-
-
-                    <div>
-                        Impact Analysis
-                    </div>
-
-
-                    <div>
-                        ↓
-                    </div>
-
-
-                    <div>
-                        Plantation Recommendation
-                    </div>
-
-
+                    ))}
                 </div>
+            </Card>
 
+            <div className="grid-3">
+                <Card title="Model">
+                    <dl className="dl">
+                        <div><dt>Architecture</dt><dd>SegFormer-B0</dd></div>
+                        <div><dt>Input</dt><dd>13 bands, 10 m</dd></div>
+                        <div><dt>Tile size</dt><dd>256 × 256 px</dd></div>
+                        <div><dt>Classes</dt><dd>4</dd></div>
+                    </dl>
+                    <div className="legend-classes" style={{ marginTop: 12 }}>
+                        {LAND_COVER.map(([color, label]) => (
+                            <div key={label}><span style={{ background: color }} />{label}</div>
+                        ))}
+                    </div>
+                </Card>
 
+                <Card title="Run status">
+                    <ProgressTracker />
+                </Card>
+
+                <Card
+                    title="Outputs"
+                    action={<Link to="/downloads" className="btn btn-ghost btn-sm">Downloads<Icon name="arrow-right" size={16} /></Link>}
+                >
+                    <div className="dl">
+                        {OUTPUTS.map(([icon, name, type]) => (
+                            <div key={name}>
+                                <dt style={{ display: "flex", alignItems: "center", gap: 8, color: "#000" }}>
+                                    <Icon name={icon} size={16} style={{ color: "#22396F" }} />{name}
+                                </dt>
+                                <dd className="faint" style={{ fontWeight: 500 }}>{type}</dd>
+                            </div>
+                        ))}
+                    </div>
+                </Card>
             </div>
-
-
-
-
-            <div className="outputs">
-
-
-                <h2>
-                    Generated Outputs
-                </h2>
-
-
-
-                <div className="output-grid">
-
-
-                {
-                    outputs.map((item,index)=>(
-
-                        <div
-                            className="output-card"
-                            key={index}
-                        >
-
-                            <Layers size={22}/>
-
-                            {item}
-
-
-                        </div>
-
-                    ))
-                }
-
-
-                </div>
-
-
-            </div>
-
-
-
         </div>
-
     );
-
 }

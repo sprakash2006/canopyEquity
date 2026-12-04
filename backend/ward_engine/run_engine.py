@@ -11,6 +11,22 @@ from backend.ward_engine.ranking import WardRanking
 from backend.ward_engine.exporter import WardExporter
 
 
+# Warn when this share of wards has no pixels in the image.
+MAX_EMPTY_WARD_SHARE = 0.2
+
+
+def coverage_warnings(ward_stats, source):
+    """Wards outside the image get no score (issue #30)."""
+    counts = ward_stats["Pixel_Count"].fillna(0)
+    empty = int((counts <= 0).sum())
+    total = len(counts)
+    if total == 0 or empty / total <= MAX_EMPTY_WARD_SHARE:
+        return []
+    where = ("Delhi's baseline wards were used, so the image is probably not Delhi"
+             if source == "baseline" else "check that the ward file matches the imagery")
+    return [f"wards: {empty} of {total} wards have no pixels in the image; {where}."]
+
+
 def run():
 
     # ==========================================================
@@ -43,6 +59,8 @@ def run():
 
     ward_stats = zonal.compute()
 
+    warnings = coverage_warnings(ward_stats, loader.source)
+
     zonal.summary()
 
     # ==========================================================
@@ -58,6 +76,9 @@ def run():
     ward_stats = ranking.compute()
 
     ranking.summary()
+
+    from backend import score_scales
+    score_scales.add("ward_composite", ranking.scales)
 
     # ==========================================================
     # EXPORT RESULTS
@@ -104,6 +125,12 @@ def run():
     return {
 
         "status": "success",
+
+        "ward_source": loader.source,
+
+        "wards": int(len(ward_stats)),
+
+        "warnings": warnings,
 
         "outputs": {
 

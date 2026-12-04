@@ -19,6 +19,7 @@ rasters["plantability"] (0-1)
 """
 
 import numpy as np
+from backend.impact_engine.exclusions import ExclusionLayerManager
 
 
 
@@ -59,11 +60,12 @@ class PlantabilityEngine:
 
 
         # --------------------------------------------------
-        # 0 = Built-up
-        # No available planting space
+        # SegFormer classes: 0 = bare/other, 1 = canopy,
+        # 2 = built-up, 3 = cropland. Bare land is suitable, existing canopy
+        # and buildings are excluded, while cropland is treated as conditional.
         # --------------------------------------------------
 
-        score[landcover == 0] = 0.0
+        score[landcover == 0] = 0.8
 
 
 
@@ -80,21 +82,19 @@ class PlantabilityEngine:
 
 
         # --------------------------------------------------
-        # 2 = Grass / Open Area
-        # Best plantation location
+        # 2 = Built-up: no available planting space
         # --------------------------------------------------
 
-        score[landcover == 2] = 1.0
+        score[landcover == 2] = 0.0
 
 
 
 
         # --------------------------------------------------
-        # 3 = Bare Land
-        # High plantation potential
+        # 3 = Cropland: planting needs land-owner/agricultural approval
         # --------------------------------------------------
 
-        score[landcover == 3] = 0.8
+        score[landcover == 3] = 0.4
 
 
 
@@ -137,7 +137,10 @@ class PlantabilityEngine:
 
         )
 
-
+        # Constant rainfall (placeholder) says nothing about water: neutral
+        # 0.5, not 0 ("no water anywhere"). Issue #14.
+        if not np.isfinite(max_val - min_val) or max_val - min_val <= 1e-6:
+            return np.where(np.isfinite(rainfall), 0.5, np.nan).astype(np.float32)
 
         normalized = (
 
@@ -275,7 +278,7 @@ class PlantabilityEngine:
 
         plantability[
 
-            landcover == 0
+            landcover == 2
 
         ] = 0.0
 
@@ -306,6 +309,11 @@ class PlantabilityEngine:
             1
 
         )
+
+        # Optional verified hard exclusions (roads, water, protected land,
+        # etc.) may be supplied by a future data pipeline. They are never
+        # inferred or fabricated when unavailable.
+        plantability = ExclusionLayerManager(rasters.get("exclusion_layers")).apply(plantability)
 
 
 

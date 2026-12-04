@@ -25,7 +25,7 @@ print("=" * 60)
 
 model = CanopySegFormer().to(DEVICE)
 
-state = torch.load(CHECKPOINT, map_location=DEVICE)
+state = torch.load(CHECKPOINT, map_location=DEVICE, weights_only=True)
 
 model.load_state_dict(state)
 

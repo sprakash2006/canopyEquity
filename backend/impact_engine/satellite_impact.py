@@ -27,6 +27,7 @@ uploaded image's grid, so the map re-centres on it automatically.
 """
 
 from pathlib import Path
+from backend.settings import OUTPUT_DIR, UPLOAD_DIR
 
 import numpy as np
 import rasterio
@@ -55,7 +56,7 @@ BARE_CLASS = 3
 
 class SatelliteImpactEngine:
 
-    def __init__(self, uploads_dir="uploads", output_dir="outputs"):
+    def __init__(self, uploads_dir=UPLOAD_DIR, output_dir=OUTPUT_DIR):
 
         self.uploads = Path(uploads_dir)
         self.output_dir = Path(output_dir)

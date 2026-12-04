@@ -52,7 +52,8 @@ class ImpactScoreEngine:
 
 
     def __init__(self):
-        pass
+        # Filled by compute(): what 0 and 100 meant in this run (#13).
+        self.stretch = {}
 
 
 
@@ -118,6 +119,7 @@ class ImpactScoreEngine:
         # distribution and flatten everything.
 
         planted_mask = plantability > 0
+        lo = hi = None
 
         if planted_mask.any():
 
@@ -134,6 +136,16 @@ class ImpactScoreEngine:
 
 
         impact = np.clip(stretched, 0, 1) * 100.0
+
+        self.stretch = {
+            "raw_formula": "sqrt(gaussian(benefit, sigma) * plantability)",
+            "sigma_px": self.NEIGHBOURHOOD_SIGMA_PX,
+            "percentiles": [self.STRETCH_LOW_PCT, self.STRETCH_HIGH_PCT],
+            "raw_low": lo,
+            "raw_high": hi,
+            "stretched": lo is not None and hi is not None and hi > lo,
+            "maps_to": "raw_low -> 0, raw_high -> 100 (clipped), over plantable pixels",
+        }
 
 
         # --------------------------------------------------

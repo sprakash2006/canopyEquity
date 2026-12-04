@@ -8,6 +8,8 @@ Budget Optimizer
 
 import numpy as np
 
+from backend.config import COST_PER_TREE, PRIORITY_BUDGET_UPLIFT
+
 
 class BudgetOptimizer:
 
@@ -47,15 +49,15 @@ class BudgetOptimizer:
 
         )
 
-        # ₹200 per tree
+        # Cost per tree from backend.config (issue #20)
         base_budget = (
 
-            self.wards["Recommended_Trees"] * 200
+            self.wards["Recommended_Trees"] * COST_PER_TREE
 
         )
 
-        # High-priority wards receive up to 20% additional budget
-        multiplier = 1 + (impact * 0.20)
+        # High-priority wards receive up to PRIORITY_BUDGET_UPLIFT extra
+        multiplier = 1 + (impact * PRIORITY_BUDGET_UPLIFT)
 
         self.wards["Estimated_Budget"] = (
 

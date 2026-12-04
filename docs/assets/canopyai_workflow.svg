@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="500" viewBox="0 0 1600 500" role="img" aria-labelledby="title desc">
+  <title id="title">CanopyAI end-to-end workflow</title>
+  <desc id="desc">A horizontal workflow from Sentinel-2 satellite imagery through canopy segmentation and impact scoring to plantation recommendations.</desc>
+  <defs>
+    <linearGradient id="header" x1="0" x2="1"><stop stop-color="#063d2b"/><stop offset="1" stop-color="#126b47"/></linearGradient>
+    <filter id="shadow"><feDropShadow dx="0" dy="8" stdDeviation="8" flood-opacity=".12"/></filter>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#188a5b"/></marker>
+  </defs>
+  <rect width="1600" height="500" fill="#f7fbf8"/>
+  <rect x="0" y="0" width="1600" height="90" fill="url(#header)"/>
+  <text x="800" y="42" fill="#ffffff" font-family="Arial, sans-serif" font-size="32" font-weight="700" text-anchor="middle">CanopyAI: End-to-End Urban Plantation Planning Workflow</text>
+  <text x="800" y="70" fill="#ccebdc" font-family="Arial, sans-serif" font-size="17" text-anchor="middle">Satellite data → AI canopy mapping → explainable ward prioritisation</text>
+  <g font-family="Arial, sans-serif" text-anchor="middle" filter="url(#shadow)">
+    <rect x="45" y="180" width="205" height="170" rx="18" fill="#ffffff" stroke="#c6dfd1" stroke-width="2"/>
+    <text x="147" y="222" fill="#126b47" font-size="18" font-weight="700">1. INPUT DATA</text>
+    <text x="147" y="258" fill="#24372e" font-size="16">13-band Sentinel-2</text>
+    <text x="147" y="284" fill="#24372e" font-size="16">NDVI and LST layers</text>
+    <text x="147" y="310" fill="#24372e" font-size="16">Ward Census data</text>
+
+    <rect x="315" y="180" width="205" height="170" rx="18" fill="#ffffff" stroke="#c6dfd1" stroke-width="2"/>
+    <text x="417" y="222" fill="#126b47" font-size="18" font-weight="700">2. AI ENGINE</text>
+    <text x="417" y="258" fill="#24372e" font-size="16">13-band SegFormer</text>
+    <text x="417" y="284" fill="#24372e" font-size="16">Tiling and inference</text>
+    <text x="417" y="310" fill="#24372e" font-size="16">Overlap stitching</text>
+
+    <rect x="585" y="180" width="205" height="170" rx="18" fill="#ffffff" stroke="#c6dfd1" stroke-width="2"/>
+    <text x="687" y="222" fill="#126b47" font-size="18" font-weight="700">3. CANOPY MAP</text>
+    <text x="687" y="258" fill="#24372e" font-size="16">Canopy / built-up</text>
+    <text x="687" y="284" fill="#24372e" font-size="16">Bare / cropland</text>
+    <text x="687" y="310" fill="#24372e" font-size="16">Confidence output</text>
+
+    <rect x="855" y="180" width="205" height="170" rx="18" fill="#ffffff" stroke="#c6dfd1" stroke-width="2"/>
+    <text x="957" y="222" fill="#126b47" font-size="18" font-weight="700">4. TPIS SCORE</text>
+    <text x="957" y="258" fill="#24372e" font-size="16">Heat stress</text>
+    <text x="957" y="284" fill="#24372e" font-size="16">Canopy + vegetation deficit</text>
+    <text x="957" y="310" fill="#24372e" font-size="16">Social vulnerability</text>
+
+    <rect x="1125" y="180" width="205" height="170" rx="18" fill="#ffffff" stroke="#c6dfd1" stroke-width="2"/>
+    <text x="1227" y="222" fill="#126b47" font-size="18" font-weight="700">5. WARD RANKING</text>
+    <text x="1227" y="258" fill="#24372e" font-size="16">Zonal statistics</text>
+    <text x="1227" y="284" fill="#24372e" font-size="16">Priority categories</text>
+    <text x="1227" y="310" fill="#24372e" font-size="16">Impact explanation</text>
+
+    <rect x="1395" y="180" width="160" height="170" rx="18" fill="#e7f7ed" stroke="#40a974" stroke-width="2"/>
+    <text x="1475" y="222" fill="#126b47" font-size="18" font-weight="700">6. ACTION</text>
+    <text x="1475" y="258" fill="#24372e" font-size="16">Plantation</text>
+    <text x="1475" y="284" fill="#24372e" font-size="16">plan, map,</text>
+    <text x="1475" y="310" fill="#24372e" font-size="16">and report</text>
+  </g>
+  <g stroke="#188a5b" stroke-width="4" marker-end="url(#arrow)">
+    <path d="M250 265H305"/><path d="M520 265H575"/><path d="M790 265H845"/><path d="M1060 265H1115"/><path d="M1330 265H1385"/>
+  </g>
+  <text x="800" y="425" fill="#4b6256" font-family="Arial, sans-serif" font-size="18" text-anchor="middle">TPIS = 0.35 × Heat Stress + 0.30 × Canopy Deficit + 0.20 × Vulnerability + 0.15 × Vegetation Deficit</text>
+</svg>

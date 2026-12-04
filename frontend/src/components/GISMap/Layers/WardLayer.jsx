@@ -1,5 +1,7 @@
 import { GeoJSON } from "react-leaflet";
 import { useEffect, useState, useRef } from "react";
+import { API_BASE_URL } from "../../../services/api";
+import { priorityInfo } from "../../ui/ui";
 
 export default function WardLayer({
 
@@ -17,7 +19,7 @@ export default function WardLayer({
 
     useEffect(() => {
 
-        fetch("http://127.0.0.1:8000/outputs/ward_rankings_web.geojson")
+        fetch(`${API_BASE_URL}/outputs/ward_rankings_web.geojson`)
 
             .then((res) => {
 
@@ -32,10 +34,6 @@ export default function WardLayer({
             })
 
             .then((data) => {
-
-                console.log("Ward GeoJSON Loaded");
-
-                console.log(data);
 
                 setGeoData(data);
 
@@ -53,33 +51,7 @@ export default function WardLayer({
     // PRIORITY COLOR
     // ==========================================================
 
-    const getColor = (priority) => {
-
-        if (!priority) return "#717973";
-
-        switch ((priority || "").toUpperCase()) {
-
-            case "VERY HIGH":
-                return "#ba1a1a";
-
-            case "HIGH":
-                return "#f48c24";
-
-            case "MEDIUM":
-                return "#eab552";
-
-            case "LOW":
-                return "#7fa38f";
-
-            case "VERY LOW":
-                return "#3e6752";
-
-            default:
-                return "#717973";
-
-        }
-
-    };
+    const getColor = (priority) => priorityInfo(priority)?.color || "#383A3F";
 
     // ==========================================================
     // DEFAULT STYLE
@@ -91,9 +63,9 @@ export default function WardLayer({
 
         return {
 
-            color: "#ffffff",
+            color: "#FFFAFA",
 
-            weight: 1.5,
+            weight: 1.2,
 
             fillColor: getColor(
 
@@ -103,7 +75,7 @@ export default function WardLayer({
 
             ),
 
-            fillOpacity: 0.65
+            fillOpacity: 0.6
 
         };
 
@@ -117,62 +89,17 @@ export default function WardLayer({
 
         const p = feature.properties;
 
+        const esc = (v) => String(v ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+        const name = p.ward_name || p.Ward_Name || p.WARD_NAME || p.NAME || "Unknown ward";
+        const priority = priorityInfo(p.Priority || p.priority)?.label || "--";
+        const scoreText = Number(p.Composite_Score ?? p.score ?? 0).toFixed(2);
+
         layer.bindPopup(`
-
-            <div style="min-width:240px">
-
-                <h3>
-
-                    ${
-
-                        p.ward_name ||
-
-                        p.Ward_Name ||
-
-                        p.WARD_NAME ||
-
-                        p.NAME ||
-
-                        "Unknown Ward"
-
-                    }
-
-                </h3>
-
-                <hr/>
-
-                <b>Priority</b><br/>
-
-                ${
-
-                    p.Priority ||
-
-                    p.priority ||
-
-                    "-"
-
-                }
-
-                <br/><br/>
-
-                <b>Impact Score</b><br/>
-
-                ${
-
-                    Number(
-
-                        p.Composite_Score ??
-
-                        p.score ??
-
-                        0
-
-                    ).toFixed(2)
-
-                }
-
+            <div style="min-width:200px">
+                <div class="map-popup-title">${esc(name)}</div>
+                <div class="map-popup-row"><span>Priority</span><strong>${esc(priority)}</strong></div>
+                <div class="map-popup-row"><span>Impact score</span><strong>${scoreText}</strong></div>
             </div>
-
         `);
 
         layer.on({
@@ -183,9 +110,9 @@ export default function WardLayer({
 
                     e.target.setStyle({
 
-                        weight: 3,
+                        weight: 2.5,
 
-                        fillOpacity: 0.9
+                        fillOpacity: 0.8
 
                     });
 
@@ -199,9 +126,9 @@ export default function WardLayer({
 
                     e.target.setStyle({
 
-                        weight: 1.5,
+                        weight: 1.2,
 
-                        fillOpacity: 0.65
+                        fillOpacity: 0.6
 
                     });
 
@@ -219,11 +146,11 @@ export default function WardLayer({
 
                     selectedLayer.current.setStyle({
 
-                        weight: 1.5,
+                        weight: 1.2,
 
-                        fillOpacity: 0.65,
+                        fillOpacity: 0.6,
 
-                        color: "#ffffff"
+                        color: "#FFFAFA"
 
                     });
 
@@ -237,11 +164,11 @@ export default function WardLayer({
 
                 e.target.setStyle({
 
-                    weight: 5,
+                    weight: 3,
 
-                    color: "#00ffff",
+                    color: "#010736",
 
-                    fillOpacity: 1
+                    fillOpacity: 0.85
 
                 });
 

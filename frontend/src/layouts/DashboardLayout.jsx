@@ -5,65 +5,19 @@ import Sidebar from "../components/Sidebar/Sidebar";
 import Header from "../components/Header/Header";
 
 const DashboardLayout = () => {
-
-    const [
-        sidebarCollapsed,
-        setSidebarCollapsed
-    ] = useState(false);
-
+    const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
 
     return (
-
-        <div
-            className={`app-layout ${
-                sidebarCollapsed
-                    ? "sidebar-is-collapsed"
-                    : "sidebar-is-expanded"
-            }`}
-        >
-
-            {/* =====================================================
-                SIDEBAR
-            ===================================================== */}
-
-            <Sidebar
-                collapsed={sidebarCollapsed}
-                setCollapsed={setSidebarCollapsed}
-            />
-
-
-            {/* =====================================================
-                MAIN APPLICATION AREA
-            ===================================================== */}
-
-            <div className="main-layout">
-
-
-                {/* =================================================
-                    GLOBAL HEADER
-                ================================================= */}
-
+        <div className={`app${sidebarCollapsed ? " is-collapsed" : ""}`}>
+            <Sidebar collapsed={sidebarCollapsed} setCollapsed={setSidebarCollapsed} />
+            <div className="main">
                 <Header />
-
-
-                {/* =================================================
-                    PAGE CONTENT
-                ================================================= */}
-
-                <main className="content-area">
-
+                <main className="content">
                     <Outlet />
-
                 </main>
-
-
             </div>
-
         </div>
-
     );
-
 };
-
 
 export default DashboardLayout;

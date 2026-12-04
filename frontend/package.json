@@ -36,5 +36,9 @@
     "oxlint": "^1.75.0",
     "tailwindcss": "^4.3.3",
     "vite": "^8.2.0"
+  },
+  "overrides": {
+    "worker-loader": "3.0.8",
+    "webpack": "^5.113.0"
   }
 }

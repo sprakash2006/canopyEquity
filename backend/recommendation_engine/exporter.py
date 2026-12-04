@@ -7,7 +7,10 @@ Exporter
 """
 
 from pathlib import Path
+from backend.settings import OUTPUT_DIR
 import json
+
+import pandas as pd
 
 
 class RecommendationExporter:
@@ -17,11 +20,46 @@ class RecommendationExporter:
 
         self.wards = wards
 
-        self.output_dir = Path("outputs")
+        self.output_dir = OUTPUT_DIR
 
         self.output_dir.mkdir(exist_ok=True)
 
 
+
+    # Fields the map's ward panel shows (issue #28).
+    MAP_FIELDS = (
+        "Recommended_Trees", "Estimated_Budget", "Annual_CO2_Tons", "Estimated_Cooling_C",
+        "Water_Class", "Recommended_Species", "Why_This_Ward", "Final_Score", "Final_Rank",
+    )
+
+    def add_to_map_geojson(self):
+        """Join the recommendation fields into ward_rankings_web.geojson.
+
+        The ward engine writes that file before recommendations exist, so the
+        map panel showed "--" for trees, budget, carbon and cooling (#28).
+        """
+        path = self.output_dir / "ward_rankings_web.geojson"
+        if not path.exists() or "ward_name" not in self.wards.columns:
+            return 0
+        fields = [f for f in self.MAP_FIELDS if f in self.wards.columns]
+        by_name = {}
+        for _, row in self.wards.iterrows():
+            by_name[str(row["ward_name"])] = {
+                f: (None if pd.isna(row[f]) else (row[f].item() if hasattr(row[f], "item") else row[f]))
+                for f in fields
+            }
+        geojson = json.loads(path.read_text(encoding="utf-8"))
+        joined = 0
+        for feature in geojson.get("features", []):
+            props = feature.setdefault("properties", {}) or {}
+            extra = by_name.get(str(props.get("ward_name")))
+            if extra:
+                props.update(extra)
+                feature["properties"] = props
+                joined += 1
+        path.write_text(json.dumps(geojson), encoding="utf-8")
+        print(f"Updated : {path} ({joined} wards)")
+        return joined
 
     # =====================================================
     # EXPORT
@@ -55,6 +93,8 @@ class RecommendationExporter:
 
 
         print(f"Saved : {csv_path}")
+
+        self.add_to_map_geojson()
 
 
 

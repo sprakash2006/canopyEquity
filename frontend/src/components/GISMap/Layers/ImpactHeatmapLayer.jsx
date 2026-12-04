@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import { useMap } from "react-leaflet";
 import L from "leaflet";
+import { API_BASE_URL } from "../../../services/api";
 
 
 /* Pixel-level impact heatmap.
@@ -12,7 +13,7 @@ import L from "leaflet";
 
 
 export default function ImpactHeatmapLayer({
-    opacity = 0.75
+    opacity = 0.60
 }) {
 
     const map = useMap();
@@ -39,7 +40,7 @@ export default function ImpactHeatmapLayer({
             try {
 
                 const boundsRes = await fetch(
-                    "http://127.0.0.1:8000/outputs/impact_score_web.bounds.json?v=6"
+                    `${API_BASE_URL}/outputs/impact_score_web.bounds.json`
                 );
 
                 if (!boundsRes.ok) {
@@ -51,7 +52,7 @@ export default function ImpactHeatmapLayer({
                 if (disposed) return;
 
                 const layer = L.imageOverlay(
-                    "http://127.0.0.1:8000/outputs/impact_score_web.png?v=6",
+                    `${API_BASE_URL}/outputs/impact_score_web.png`,
                     [
                         [b.south, b.west],
                         [b.north, b.east]
@@ -90,12 +91,12 @@ export default function ImpactHeatmapLayer({
             if (layer) {
                 try {
                     map.removeLayer(layer);
-                } catch (_) { /* map torn down */ }
+                } catch { /* map torn down */ }
                 layerRef.current = null;
             }
         };
 
-    }, [map]);
+    }, [map, opacity]);
 
 
     return null;

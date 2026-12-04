@@ -24,6 +24,7 @@ Each zone has:
 """
 
 from pathlib import Path
+from backend.settings import OUTPUT_DIR
 
 import numpy as np
 import rasterio
@@ -231,7 +232,7 @@ def run():
     print("CANOPY AI - ZONE ENGINE  (auto-generated grid)")
     print("=" * 70)
 
-    impact_raster = "outputs/impact_score.tif"
+    impact_raster = str(OUTPUT_DIR / "impact_score.tif")
 
     if not Path(impact_raster).exists():
 
@@ -250,7 +251,7 @@ def run():
     gdf = classify_priority(gdf)
 
     # 4. Export
-    files = export(gdf, "outputs")
+    files = export(gdf, str(OUTPUT_DIR))
 
     print()
     print("=" * 70)

@@ -6,8 +6,12 @@ Impact Engine Runner
 """
 
 from pathlib import Path
+from backend.settings import DATA_DIR as SETTINGS_DATA_DIR
 
+from backend import score_scales
+from backend.runtime_layers import runtime_scene
 from backend.impact_engine.loader import RasterLoader
+from backend.impact_engine import data_quality
 from backend.impact_engine.align import RasterAligner
 from backend.impact_engine.normalize import Normalizer
 from backend.impact_engine.canopy import CanopyAnalyzer
@@ -15,9 +19,10 @@ from backend.impact_engine.plantability import PlantabilityEngine
 from backend.impact_engine.benefit import BenefitEngine
 from backend.impact_engine.impact_score import ImpactScoreEngine
 from backend.impact_engine.exporter import GeoTIFFExporter
+from backend.impact_engine.web_export import WebTileExporter
 
 
-def run():
+def run(canopy_prediction_path=None):
 
     # ==========================================================
     # HEADER
@@ -31,13 +36,13 @@ def run():
     # DATA DIRECTORY
     # ==========================================================
 
-    DATA_DIR = Path("data")
+    DATA_DIR = SETTINGS_DATA_DIR
 
     # ==========================================================
     # LOAD RASTERS
     # ==========================================================
 
-    loader = RasterLoader(DATA_DIR)
+    loader = RasterLoader(DATA_DIR, canopy_prediction_path=canopy_prediction_path)
 
     datasets = loader.load_all()
 
@@ -123,6 +128,31 @@ def run():
 
     impact.statistics(normalized)
 
+    # Record what every 0..1 / 0..100 meant in this run (issue #13).
+    score_scales.start()
+    score_scales.add("inputs", normalizer.ranges)
+    score_scales.add("impact_score", impact.stretch)
+    scene = runtime_scene(loader.upload_dir)
+    # Only when the fetched vulnerability layer is the one actually used.
+    if "vulnerability.tif" in (loader._valid_runtime or set()):
+        uvi_ranges = scene.get("vulnerability_normalisation")
+        if uvi_ranges:
+            score_scales.add("vulnerability_census", {
+                "scale": "relative_to_these_wards",
+                "maps_to": "least vulnerable ward -> 0, most -> 1 per indicator, equal weights",
+                "indicators": uvi_ranges,
+            })
+
+    # Flag placeholder / constant / barely-overlapping inputs (issue #14).
+    quality = data_quality.assess(
+        loader.sources, normalizer.ranges,
+        scene.get("placeholder_layers"), bool(loader._valid_runtime),
+        scene_warnings=scene.get("scene_warnings"),
+    )
+    score_scales.add("data_quality", quality)
+    for warning in quality["warnings"]:
+        print(f"DATA WARNING: {warning}")
+
     print("\n" + "=" * 70)
     print("IMPACT SCORE GENERATED SUCCESSFULLY")
     print("=" * 70)
@@ -134,6 +164,12 @@ def run():
     exporter = GeoTIFFExporter(datasets["ndvi"])
 
     exporter.export_all(normalized)
+
+    # Keep the browser overlay in sync with the raster generated in this run.
+    WebTileExporter(datasets["ndvi"]).export(
+        normalized["impact_score"],
+        normalized["landcover"],
+    )
 
     print("\n" + "=" * 70)
     print("EXPORT COMPLETED SUCCESSFULLY")
@@ -160,6 +196,8 @@ def run():
 
     return {
         "status": "success",
+        "warnings": quality["warnings"],
+        "data_quality": quality,
         "outputs": {
             "impact_score": "outputs/impact_score.tif",
             "benefit": "outputs/benefit.tif",

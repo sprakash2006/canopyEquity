@@ -7,6 +7,7 @@ Water Feasibility Engine
 """
 
 import numpy as np
+import pandas as pd
 
 
 class WaterFeasibility:
@@ -14,6 +15,23 @@ class WaterFeasibility:
     def __init__(self, wards):
 
         self.wards = wards
+
+        # Inputs the ward file did not have (issue #30: fetched cities
+        # usually lack Delhi's groundwater, rainfall and water-tier columns).
+        self.missing = []
+
+    def _score(self, column, inverse=False):
+        """Normalised column, or a neutral 0.5 if it is missing or empty."""
+        if column not in self.wards.columns or self.wards[column].isna().all():
+            self.missing.append(column)
+            return np.full(len(self.wards), 0.5)
+        return self.normalize(self.wards[column], inverse=inverse)
+
+    def warnings(self):
+        if not self.missing:
+            return []
+        return [f"water feasibility: the ward data has no {', '.join(self.missing)}; "
+                "a neutral value was used, so water does not change the ranking."]
 
     # =====================================================
     # NORMALIZATION
@@ -33,9 +51,10 @@ class WaterFeasibility:
         mn = series.min()
         mx = series.max()
 
-        if mx == mn:
+        if not mx > mn:
 
-            return np.zeros(len(series))
+            # Same value everywhere: neutral, not "worst" (as in #14).
+            return np.full(len(series), 0.5)
 
         norm = (series - mn) / (mx - mn)
 
@@ -75,29 +94,22 @@ class WaterFeasibility:
         # Groundwater (smaller depth = better)
         # -------------------------------------------------
 
-        groundwater = self.normalize(
-
-            self.wards["mean_gw_depth_m"],
-
-            inverse=True
-
-        )
+        groundwater = self._score("mean_gw_depth_m", inverse=True)
 
         # -------------------------------------------------
         # Rainfall (higher = better)
         # -------------------------------------------------
 
-        rainfall = self.normalize(
-
-            self.wards["mean_annual_rainfall_mm"]
-
-        )
+        rainfall = self._score("mean_annual_rainfall_mm")
 
         # -------------------------------------------------
         # Water Tier
         # -------------------------------------------------
 
-        tier_score = self.wards["water_tier"].map({
+        tiers = self.wards.get("water_tier", pd.Series(None, index=self.wards.index, dtype=object))
+        if tiers.isna().all():
+            self.missing.append("water_tier")
+        tier_score = tiers.map({
 
             "W1": 1.00,
             "W2": 0.75,

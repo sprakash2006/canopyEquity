@@ -28,13 +28,21 @@ TPIS_WEIGHTS = {
 # URBAN VULNERABILITY SCORE WEIGHTS
 # ==========================================================
 
-UVS_WEIGHTS = {
+# Weights of the Census indicators in the Urban Vulnerability Index built for
+# fetched cities (backend/imagery_fetcher/vulnerability.py). Equal, like the
+# Delhi baseline UVI (data_scripts/23_vulnerability_index.py). Must sum to 1.
+# Replaces the unused UVS_WEIGHTS (population 0.4 / slum 0.4 / temperature
+# 0.2): heat already enters the impact score through LST, so it is not part
+# of the social index (issue #18).
+UVI_WEIGHTS = {
 
-    "population": 0.40,
+    "population_density_per_km2": 0.25,
 
-    "slum_density": 0.40,
+    "slum_households_per_km2": 0.25,
 
-    "temperature": 0.20
+    "illiteracy_share": 0.25,
+
+    "no_piped_water_share": 0.25,
 
 }
 
@@ -42,11 +50,21 @@ UVS_WEIGHTS = {
 # TREE PLANTATION PARAMETERS
 # ==========================================================
 
-# Average plantation cost per tree (₹)
+# Average plantation cost per tree (₹). Single source for the pipeline
+# budgets, /planting-scenario and /budget-plan (issue #20).
 COST_PER_TREE = 200
 
-# Average CO₂ absorbed by one tree in 10 years (kg)
-CO2_PER_TREE_10Y = 25
+# High-priority wards get up to this share extra per tree (maintenance,
+# protection) in the pipeline budget: cost = trees * COST_PER_TREE * (1 + uplift * priority).
+PRIORITY_BUDGET_UPLIFT = 0.20
+
+# CO₂ absorbed per tree per YEAR (kg), at maturity. ~21-25 kg/yr is the
+# commonly cited figure for a mature urban tree. Saplings absorb far less in
+# their first years, so totals built from this rate are an upper bound.
+# Single source for the pipeline, the API and the legacy scripts (issue #19;
+# this used to be labelled "per 10 years" while the code used it per year).
+CO2_KG_PER_TREE_PER_YEAR = 25
+CO2_HORIZON_YEARS = 10
 
 # Approximate temperature reduction per 1000 trees (°C)
 TEMP_REDUCTION_PER_1000_TREES = 0.10

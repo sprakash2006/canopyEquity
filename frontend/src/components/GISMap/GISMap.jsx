@@ -1,249 +1,68 @@
-import "./GISMap.css";
 import "leaflet/dist/leaflet.css";
-
-import {
-    MapContainer,
-    TileLayer,
-    LayersControl,
-    ZoomControl,
-    ScaleControl,
-    useMap
-} from "react-leaflet";
-
-import { useEffect } from "react";
-
+import { MapContainer, TileLayer, ZoomControl, ScaleControl, useMap } from "react-leaflet";
+import { useEffect, useState } from "react";
 import PredictionLayer from "./Layers/PredictionLayer";
 import ImpactHeatmapLayer from "./Layers/ImpactHeatmapLayer";
+import WardLayer from "./Layers/WardLayer";
+import ConfidenceLayer from "./Layers/ConfidenceLayer";
 import Legend from "./Legend";
 
-const {
-    BaseLayer,
-    Overlay
-} = LayersControl;
-
-
-// ============================================================
-// MAP SIZE FIX
-// Forces Leaflet to recalculate its actual container size.
-// Important when the map is inside a dashboard/grid.
-// ============================================================
-
 function MapResizeHandler() {
-
     const map = useMap();
-
     useEffect(() => {
-
-        const resizeMap = () => {
-
-            setTimeout(() => {
-
-                map.invalidateSize({
-                    animate: false
-                });
-
-            }, 100);
-
-        };
-
-
-        // Initial resize
-        resizeMap();
-
-
-        // Browser resize
-        window.addEventListener(
-            "resize",
-            resizeMap
-        );
-
-
-        // Observe parent/container size changes
-        const container =
-            map.getContainer();
-
-        const resizeObserver =
-            new ResizeObserver(() => {
-
-                map.invalidateSize({
-                    animate: false
-                });
-
-            });
-
-
-        resizeObserver.observe(
-            container
-        );
-
-
-        return () => {
-
-            window.removeEventListener(
-                "resize",
-                resizeMap
-            );
-
-            resizeObserver.disconnect();
-
-        };
-
+        const resize = () => setTimeout(() => map.invalidateSize({ animate: false }), 100);
+        resize();
+        window.addEventListener("resize", resize);
+        const observer = new ResizeObserver(resize);
+        observer.observe(map.getContainer());
+        return () => { window.removeEventListener("resize", resize); observer.disconnect(); };
     }, [map]);
-
-
     return null;
 }
 
-
-// ============================================================
-// GIS MAP
-// ============================================================
-
-export default function GISMap() {
+export default function GISMap({ onWardSelect }) {
+    const [showImpact, setShowImpact] = useState(true);
+    const [showLandCover, setShowLandCover] = useState(false);
+    const [showWards, setShowWards] = useState(true);
+    const [showConfidence, setShowConfidence] = useState(false);
+    const [satellite, setSatellite] = useState(false);
 
     return (
-
         <div className="gis-map-container">
-
-
             <MapContainer
-
-                center={[
-                    28.6139,
-                    77.2090
-                ]}
-
+                center={[28.6139, 77.2090]}
                 zoom={11}
-
                 zoomControl={false}
-
-                scrollWheelZoom={true}
-
-                preferCanvas={true}
-
+                scrollWheelZoom
+                preferCanvas
                 className="canopy-leaflet-map"
-
-                style={{
-                    width: "100%",
-                    height: "100%",
-                    minHeight: "0"
-                }}
-
+                style={{ width: "100%", height: "100%", minHeight: "0" }}
             >
-
-
-                {/* =================================================
-                    FORCE MAP RESIZE
-                ================================================= */}
-
                 <MapResizeHandler />
-
-
-                {/* =================================================
-                    MAP CONTROLS
-                ================================================= */}
-
-                <ZoomControl
-                    position="bottomright"
+                <ZoomControl position="bottomright" />
+                <ScaleControl position="bottomleft" />
+                <TileLayer
+                    attribution={satellite ? "Google Satellite" : "© OpenStreetMap"}
+                    url={satellite
+                        ? "https://mt1.google.com/vt/lyrs=s&x={x}&y={y}&z={z}"
+                        : "https://tile.openstreetmap.org/{z}/{x}/{y}.png"}
                 />
 
+                <div className="gis-layer-panel" role="group" aria-label="Map layers">
+                    <span className="eyebrow">Layers</span>
+                    <label><input type="checkbox" checked={showImpact} onChange={(e) => setShowImpact(e.target.checked)} /> Plantation priority</label>
+                    <label><input type="checkbox" checked={showLandCover} onChange={(e) => setShowLandCover(e.target.checked)} /> Land cover</label>
+                    <label><input type="checkbox" checked={showWards} onChange={(e) => setShowWards(e.target.checked)} /> Ward boundaries</label>
+                    <label><input type="checkbox" checked={showConfidence} onChange={(e) => setShowConfidence(e.target.checked)} /> Model confidence</label>
+                    <label><input type="checkbox" checked={satellite} onChange={(e) => setSatellite(e.target.checked)} /> Satellite basemap</label>
+                </div>
 
-                <ScaleControl
-                    position="bottomleft"
-                />
-
-
-                {/* =================================================
-                    MAP LAYERS
-                ================================================= */}
-
-                <LayersControl
-                    position="topright"
-                >
-
-
-                    {/* =============================================
-                        STREET MAP
-                    ============================================= */}
-
-                    <BaseLayer
-                        checked
-                        name="Street Map"
-                    >
-
-                        <TileLayer
-
-                            attribution="© OpenStreetMap"
-
-                            url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
-
-                        />
-
-                    </BaseLayer>
-
-
-                    {/* =============================================
-                        SATELLITE
-                    ============================================= */}
-
-                    <BaseLayer
-                        name="Satellite"
-                    >
-
-                        <TileLayer
-
-                            attribution="Google Satellite"
-
-                            url="https://mt1.google.com/vt/lyrs=s&x={x}&y={y}&z={z}"
-
-                        />
-
-                    </BaseLayer>
-
-
-                    {/* =============================================
-                        IMPACT PRIORITY
-                    ============================================= */}
-
-                    <Overlay
-                        checked
-                        name="Impact Priority"
-                    >
-
-                        <ImpactHeatmapLayer />
-
-                    </Overlay>
-
-
-                    {/* =============================================
-                        AI PIXEL SEGMENTATION
-                    ============================================= */}
-
-                    <Overlay
-                        checked
-                        name="AI Pixel Segmentation"
-                    >
-
-                        <PredictionLayer />
-
-                    </Overlay>
-
-
-                </LayersControl>
-
-
-                {/* =================================================
-                    LEGEND
-                ================================================= */}
-
-                <Legend />
-
-
+                {showImpact && <ImpactHeatmapLayer />}
+                {showLandCover && <PredictionLayer />}
+                {showWards && <WardLayer onWardSelect={onWardSelect} />}
+                {showConfidence && <ConfidenceLayer />}
+                <Legend showLandCover={showLandCover} showConfidence={showConfidence} />
             </MapContainer>
-
-
         </div>
-
     );
-
 }
