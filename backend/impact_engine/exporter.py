@@ -90,10 +90,18 @@ class GeoTIFFExporter:
                 dst.write(data, 1)
             print(f"Saved : {path}")
 
-    def export_climate_inputs(self, lst_celsius, landcover, tree_class=1):
+    def export_climate_inputs(self, lst_celsius, landcover, tree_class=1, ndvi=None):
         """Surface temperature in deg C and a tree mask (1 tree, 0 other,
-        255 no data), so the ward step can fit cooling vs canopy (#7)."""
+        255 no data), so the ward step can fit cooling vs canopy (#7).
+        Raw NDVI (x 10000, int16) feeds the fixed-range need score (#8)."""
         profile = self.reference.profile.copy()
+        if ndvi is not None:
+            raw = np.asarray(ndvi, dtype=np.float32)
+            scaled = np.where(np.isfinite(raw), np.clip(raw, -1, 1) * 10000, -32768).astype(np.int16)
+            ndvi_profile = profile.copy()
+            ndvi_profile.update(dtype=np.int16, count=1, compress="lzw", nodata=-32768)
+            with rasterio.open(self.output_dir / "ndvi_x10000.tif", "w", **ndvi_profile) as dst:
+                dst.write(scaled, 1)
         profile.update(dtype=np.float32, count=1, compress="lzw", nodata=np.nan)
         with rasterio.open(self.output_dir / "lst_celsius.tif", "w", **profile) as dst:
             dst.write(np.asarray(lst_celsius, dtype=np.float32), 1)

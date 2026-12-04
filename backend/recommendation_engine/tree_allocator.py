@@ -8,7 +8,7 @@ Tree Allocation Engine
 
 import numpy as np
 
-from backend.config import TREE_SPACING_M2
+from backend.config import STREET_TREE_SPACING_M, STREET_VERGE_USABLE_SHARE, TREE_SPACING_M2
 
 
 class TreeAllocator:
@@ -68,15 +68,26 @@ class TreeAllocator:
         trees = trees.round()
 
         # Never more trees than the ward's plantable space holds (#10):
-        # plantable m² (bare land, half of cropland, roads removed) / spacing.
+        # plantable m² (bare land, half of cropland, roads and excluded land
+        # use removed) / spacing. What open land cannot hold goes along road
+        # verges as street trees, up to the verge's capacity (#5).
         if "Plantable_Area_m2" in self.wards:
             area = self.wards["Plantable_Area_m2"].astype(float).fillna(0).clip(lower=0)
             capacity = np.floor(area / TREE_SPACING_M2)
             self.wards["Tree_Capacity"] = capacity.astype(int)
-            capped = int((trees > capacity).sum())
-            trees = np.minimum(trees, capacity)
-            print(f"Trees capped by plantable space in {capped} wards "
-                  f"(1 tree per {TREE_SPACING_M2} m²)")
+            ground = np.minimum(trees, capacity)
+            street = np.zeros(len(trees))
+            if "Street_Verge_m" in self.wards:
+                verge = self.wards["Street_Verge_m"].astype(float).fillna(0).clip(lower=0)
+                street_capacity = np.floor(verge * STREET_VERGE_USABLE_SHARE / STREET_TREE_SPACING_M)
+                self.wards["Street_Tree_Capacity"] = street_capacity.astype(int)
+                street = np.minimum(trees - ground, street_capacity)
+            self.wards["Ground_Trees"] = ground.astype(int)
+            self.wards["Street_Trees"] = np.asarray(street).astype(int)
+            short = int((trees > capacity).sum())
+            trees = ground + street
+            print(f"Open land too small in {short} wards (1 tree per {TREE_SPACING_M2} m²); "
+                  f"{int(np.sum(street)):,} street trees planned along road verges")
 
         self.wards["Recommended_Trees"] = trees.astype(int)
 

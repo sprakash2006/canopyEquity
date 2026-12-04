@@ -5,5 +5,7 @@
     "average_score": 22.155764468281582,
     "top_ward": "ISAPUR",
     "score_scale": "relative_to_this_run",
-    "score_scales_file": "score_scales.json"
+    "score_scales_file": "score_scales.json",
+    "absolute_need_mean": 69.58,
+    "absolute_need_max": 87.25
 }

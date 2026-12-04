@@ -215,6 +215,13 @@ class WardExporter:
 
         }
 
+        # Fixed-range need (#8): comparable across runs, unlike the scores above.
+        if "Absolute_Need_Score" in self.wards:
+            values = self.wards["Absolute_Need_Score"].dropna()
+            if len(values):
+                summary["absolute_need_mean"] = round(float(values.mean()), 2)
+                summary["absolute_need_max"] = round(float(values.max()), 2)
+
         with open(
             path,
             "w",

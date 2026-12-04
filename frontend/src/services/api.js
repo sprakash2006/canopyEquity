@@ -326,5 +326,9 @@ export const getPhasedPlanDefaults = () => api.get("/phased-plan/defaults");
 
 export const getPhasedPlan = (body) => api.post("/phased-plan", body);
 
+export const getLandSummary = () => api.get("/land-summary");
+
+export const getSpeciesCatalogue = () => api.get("/species-catalogue");
+
 
 export default api;

@@ -64,21 +64,30 @@ def run():
     ward_stats = add_factor_means(ward_stats, OUTPUT_DIR)
     ward_stats = add_ward_climate(ward_stats, OUTPUT_DIR)
 
-    # Plantable space minus OpenStreetMap roads (#10).
+    # Plantable space minus OpenStreetMap roads (#10) and land use that
+    # cannot take trees (#6); street verges for street trees (#5).
     from backend.settings import OSM_ROADS
     from backend.ward_engine.zonal_stats import add_plantable_space
-    roads, road_info = None, {"source": "disabled"}
+    roads = landuse = None
     space_warnings = []
-    if OSM_ROADS and (OUTPUT_DIR / "plantable_land.tif").exists():
+    reference = OUTPUT_DIR / "plantable_land.tif"
+    if OSM_ROADS and reference.exists():
+        from backend.ward_engine.osm_landuse import landuse_mask
         from backend.ward_engine.osm_roads import road_mask
-        roads, road_info = road_mask(OUTPUT_DIR / "plantable_land.tif")
+        roads, road_info = road_mask(reference)
         if roads is None:
             space_warnings.append("plantable space: OpenStreetMap roads could not be fetched "
-                            f"({road_info.get('error')}); roads were not removed.")
-    ward_stats = add_plantable_space(ward_stats, OUTPUT_DIR, roads)
-    if roads is not None:
-        print(f"Road pixels removed from plantable land: {int(roads.sum()):,} ({road_info['source']})")
-
+                                  f"({road_info.get('error')}); roads were not removed and no street trees were planned.")
+        else:
+            print(f"Road pixels removed from plantable land: {int(roads.sum()):,} ({road_info['source']})")
+        landuse, landuse_info = landuse_mask(reference)
+        if landuse is None:
+            space_warnings.append("plantable space: OpenStreetMap land use could not be fetched "
+                                  f"({landuse_info.get('error')}); airports, railways and water were not removed.")
+        else:
+            print(f"Excluded land-use pixels: {int((landuse & 1).astype(bool).sum()):,}; "
+                  f"public open land pixels: {int((landuse & 2).astype(bool).sum()):,} ({landuse_info['source']})")
+    ward_stats = add_plantable_space(ward_stats, OUTPUT_DIR, roads, landuse)
     warnings = coverage_warnings(ward_stats, loader.source) + space_warnings
 
     zonal.summary()
@@ -99,6 +108,13 @@ def run():
 
     from backend import score_scales
     score_scales.add("ward_composite", ranking.scales)
+
+    # Fixed-range need score, comparable across runs and cities (#8).
+    from backend.ward_engine import absolute_score
+    ward_stats, absolute_scale = absolute_score.add(ward_stats)
+    if absolute_scale:
+        score_scales.add("absolute_need", absolute_scale)
+        print(f"Absolute need score (fixed ranges): city mean {absolute_scale['city_mean']}")
 
     # How stable the top wards are under +-10 % weight shifts (#5).
     from backend.ward_engine import sensitivity

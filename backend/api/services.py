@@ -326,6 +326,9 @@ class AIService:
         for directory in sorted(self.runs_dir.glob("run_*"), reverse=True):
             metadata = self._read_json(directory / "metadata.json")
             if metadata:
+                # Fixed-range need (#8) lets runs be compared with each other.
+                summary = self._read_json(directory / "summary_report.json") or {}
+                metadata["absolute_need_mean"] = summary.get("absolute_need_mean")
                 history.append(metadata)
         return {"status": "success", "runs": history}
 
@@ -341,7 +344,11 @@ class AIService:
     def recommendations(self) -> dict:
         if not self.final_recommendation_file.exists():
             raise HTTPException(status_code=404, detail="Recommendations are not available. Run the pipeline first.")
-        return {"status": "success", "recommendations": pd.read_csv(self.final_recommendation_file).fillna(0).to_dict(orient="records")}
+        df = pd.read_csv(self.final_recommendation_file)
+        # Empty text (e.g. no street species) stays "", not 0; empty numbers become 0.
+        text = df.select_dtypes(include="object").columns
+        df[text] = df[text].fillna("")
+        return {"status": "success", "recommendations": df.fillna(0).to_dict(orient="records")}
 
     def ward_rankings(self) -> dict:
         return {"status": "success", "data": self._read_json(self.ward_file) or {}}

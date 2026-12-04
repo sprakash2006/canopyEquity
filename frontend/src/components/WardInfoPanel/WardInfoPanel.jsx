@@ -42,7 +42,8 @@ export default function WardInfoPanel({ ward }) {
 
             <div className="ward-stats">
                 <Stat icon="target" label="Priority score" value={num(ward.Composite_Score, 1)} />
-                <Stat icon="tree" label="Trees" value={num(ward.Recommended_Trees)} />
+                <Stat icon="tree" label="Trees" value={num(ward.Recommended_Trees)}
+                    unit={Number(ward.Street_Trees) > 0 ? `${num(ward.Street_Trees)} on streets` : undefined} />
                 <Stat
                     icon="rupee"
                     label="Budget"
@@ -65,9 +66,21 @@ export default function WardInfoPanel({ ward }) {
                     <p>{ward.Water_Class || "--"}</p>
                 </div>
                 <div>
-                    <span className="eyebrow">Species</span>
+                    <span className="eyebrow">Species, open land</span>
                     <p>{ward.Recommended_Species || "--"}</p>
                 </div>
+                {typeof ward.Street_Species === "string" && ward.Street_Species && (
+                    <div>
+                        <span className="eyebrow">Species, streets</span>
+                        <p>{ward.Street_Species}</p>
+                    </div>
+                )}
+                {ward.Absolute_Need_Score != null && (
+                    <div>
+                        <span className="eyebrow">Absolute need (fixed scale)</span>
+                        <p>{num(ward.Absolute_Need_Score, 1)} / 100</p>
+                    </div>
+                )}
             </div>
         </aside>
     );

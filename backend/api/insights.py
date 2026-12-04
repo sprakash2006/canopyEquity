@@ -65,3 +65,40 @@ def phased(request: PhasedPlanRequest):
                        survival_rate=request.survival_rate,
                        maintenance_cost=request.maintenance_cost_per_tree_per_year,
                        maintenance_years=request.maintenance_years)
+
+
+@router.get("/species-catalogue")
+def species_catalogue():
+    from backend.recommendation_engine.species_recommender import NOTE, catalogue_records
+    return {"species": catalogue_records(), "note": NOTE}
+
+
+@router.get("/land-summary")
+def land_summary():
+    """City totals for plantable land, street trees and the fixed-range need (#5, #6, #8)."""
+    path = OUTPUT_DIR / "final_recommendations.csv"
+    if not path.is_file():
+        return {"available": False}
+    df = pd.read_csv(path)
+
+    def total(column):
+        return float(pd.to_numeric(df[column], errors="coerce").sum()) if column in df else None
+
+    raw, final = total("Plantable_Area_Raw_m2"), total("Plantable_Area_m2")
+    need = pd.to_numeric(df["Absolute_Need_Score"], errors="coerce") if "Absolute_Need_Score" in df else None
+    return {
+        "available": True,
+        "plantable_raw_km2": None if raw is None else round(raw / 1e6, 2),
+        "plantable_km2": None if final is None else round(final / 1e6, 2),
+        "plantable_public_km2": None if total("Plantable_Public_Area_m2") is None
+        else round(total("Plantable_Public_Area_m2") / 1e6, 2),
+        "street_verge_km": None if total("Street_Verge_m") is None else round(total("Street_Verge_m") / 1000, 1),
+        "ground_trees": total("Ground_Trees"),
+        "street_trees": total("Street_Trees"),
+        "wards_with_street_trees": int((pd.to_numeric(df["Street_Trees"], errors="coerce") > 0).sum())
+        if "Street_Trees" in df else None,
+        "wards_without_trees": int((pd.to_numeric(df["Recommended_Trees"], errors="coerce") <= 0).sum())
+        if "Recommended_Trees" in df else None,
+        "absolute_need_mean": None if need is None or need.isna().all() else round(float(need.mean()), 2),
+        "absolute_need_max": None if need is None or need.isna().all() else round(float(need.max()), 2),
+    }

@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 
 import {
-    getCoolingModel, getModelEvaluation, getPhasedPlan, getPhasedPlanDefaults, getSensitivity,
+    getCoolingModel, getLandSummary, getModelEvaluation, getPhasedPlan, getPhasedPlanDefaults, getSensitivity,
+    getSpeciesCatalogue,
 } from "../../services/api";
 import Icon from "../Icon/Icon";
 import { Card, Empty, Kpi, Loading, Note, fmt } from "../ui/ui";
@@ -257,6 +258,68 @@ export function PhasedPlanCard({ initialBudget = 50000000 }) {
                     </p>
                 </>
             )}
+        </Card>
+    );
+}
+
+// ---- #5, #6, #8 land, street trees and absolute need ---------------------------
+
+export function LandCard() {
+    const data = useInsight(getLandSummary);
+    if (!data) return <Card title="Plantable land and street trees"><Loading /></Card>;
+    if (!data.available) return <Card title="Plantable land and street trees"><Empty>Run the pipeline first.</Empty></Card>;
+    const removed = data.plantable_raw_km2 != null && data.plantable_km2 != null ? data.plantable_raw_km2 - data.plantable_km2 : null;
+    return (
+        <Card title="Plantable land and street trees" sub="Open land from the land-cover model, minus OpenStreetMap roads, airports, railways, water and other land that cannot take trees">
+            <section className="grid-4" style={{ marginBottom: 12 }}>
+                <Kpi label="Plantable land" value={data.plantable_km2 == null ? "--" : `${fmt(data.plantable_km2, 1)} km²`}
+                    hint={removed == null ? undefined : `${fmt(removed, 1)} km² removed`} tone="midnight" />
+                <Kpi label="Of which public" value={data.plantable_public_km2 == null ? "--" : `${fmt(data.plantable_public_km2, 1)} km²`}
+                    hint="parks, forests, campuses" />
+                <Kpi label="Street trees" value={fmt(data.street_trees)}
+                    hint={data.wards_with_street_trees == null ? undefined : `${fmt(data.wards_with_street_trees)} wards · ${fmt(data.street_verge_km)} km verge`} tone="gold" />
+                <Kpi label="Absolute need" value={data.absolute_need_mean == null ? "--" : `${fmt(data.absolute_need_mean, 1)} / 100`}
+                    hint="city mean, fixed scale" tone="crimson" />
+            </section>
+            <p className="faint" style={{ fontSize: 12, margin: 0 }}>
+                Absolute need uses fixed ranges (surface temperature 30–50 °C, NDVI 0.6–0, canopy share), so it can be compared
+                between runs and cities; the Priority score is relative to each run.
+                {data.wards_without_trees ? ` ${fmt(data.wards_without_trees)} wards still have no space for trees.` : ""}
+            </p>
+        </Card>
+    );
+}
+
+// ---- #7 species catalogue ---------------------------------------------------------------
+
+const LEVEL = { 1: "Low", 2: "Medium", 3: "High" };
+
+export function SpeciesCard() {
+    const data = useInsight(getSpeciesCatalogue);
+    if (!data) return <Card title="Native species"><Loading /></Card>;
+    return (
+        <Card title="Native species" sub="Each ward gets a mix for open land and, if it has street trees, for streets">
+            <div className="table-wrap">
+                <table className="tbl">
+                    <thead>
+                        <tr><th>Species</th><th>Botanical name</th><th>Water need</th><th>Heat tolerance</th><th>Crown</th><th>Sites</th><th>Note</th></tr>
+                    </thead>
+                    <tbody>
+                        {(data.species || []).map((s) => (
+                            <tr key={s.name}>
+                                <td><strong>{s.name}</strong></td>
+                                <td><em>{s.botanical}</em></td>
+                                <td>{s.water[0].toUpperCase() + s.water.slice(1)}</td>
+                                <td>{LEVEL[s.heat]}</td>
+                                <td>{{ 1: "Small", 2: "Medium", 3: "Large" }[s.crown]}</td>
+                                <td>{[...s.sites, ...(s.ridge ? ["ridge"] : [])].join(", ")}</td>
+                                <td className="cell-ellipsis" title={s.note}>{s.note}</td>
+                            </tr>
+                        ))}
+                    </tbody>
+                </table>
+            </div>
+            <p className="faint" style={{ fontSize: 12, margin: "8px 0 0" }}>{data.note}</p>
         </Card>
     );
 }

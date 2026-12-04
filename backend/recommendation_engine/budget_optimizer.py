@@ -8,7 +8,7 @@ Budget Optimizer
 
 import numpy as np
 
-from backend.config import COST_PER_TREE, PRIORITY_BUDGET_UPLIFT
+from backend.config import COST_PER_TREE, PRIORITY_BUDGET_UPLIFT, STREET_TREE_GUARD_COST
 
 
 class BudgetOptimizer:
@@ -59,9 +59,14 @@ class BudgetOptimizer:
         # High-priority wards receive up to PRIORITY_BUDGET_UPLIFT extra
         multiplier = 1 + (impact * PRIORITY_BUDGET_UPLIFT)
 
+        # Street trees also need a tree guard (#5), at a fixed cost.
+        guards = 0
+        if "Street_Trees" in self.wards:
+            guards = self.wards["Street_Trees"].fillna(0) * STREET_TREE_GUARD_COST
+
         self.wards["Estimated_Budget"] = (
 
-            base_budget * multiplier
+            base_budget * multiplier + guards
 
         ).round(0).astype(int)
 

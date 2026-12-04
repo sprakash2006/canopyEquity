@@ -185,7 +185,10 @@ CanopyAI fuses multiple geospatial layers (Delhi MCD region):
 ### Key Model Assumptions (`backend/config.py`)
 - Cost per tree: **₹200**; CO₂ per tree at maturity: **25 kg/yr**
 - Cooling: fitted per run from ward **land surface temperature vs canopy share** (20 m² crown per tree, capped at 2 °C); falls back to **0.10 °C per 1,000 trees** when the fit is not usable
-- Tree count per ward is capped by **plantable space**: bare land + half of cropland, minus OpenStreetMap roads, at **1 tree per 25 m²**
+- Tree count per ward is capped by **plantable space**: bare land + half of cropland, minus OpenStreetMap roads, airports, railways, water and other land that cannot take trees, at **1 tree per 25 m²**
+- What open land cannot hold goes to **street trees** along road verges: 1 per 10 m on 25% of the verge, ₹1,000 guard each
+- **Native species** per ward for open land and streets, chosen by water supply, heat, Ridge terrain and site
+- **Absolute need score** on fixed ranges (surface temperature 30–50 °C, canopy, NDVI), comparable between runs and cities
 - Phased plan: **80%** sapling survival, care **₹60/tree/yr** for **3 years** after planting
 
 **One Priority score.** Every page ranks wards by the same 0–100 Priority score
@@ -265,8 +268,8 @@ host, pass `--base-url` or set `CANOPY_DATA_URL`.
 | `mcd_rainfall_2022_2023.tif` | 2 KB |
 
 The first pipeline run also downloads OpenStreetMap roads for the map area
-(about 30 Overpass requests, cached in `data/cache/`). Set `CANOPY_OSM_ROADS=0`
-to skip it.
+and land use (about 60 Overpass requests in all, cached in `data/cache/`). Set
+`CANOPY_OSM_ROADS=0` to skip both.
 
 ### Original Delhi workflow
 

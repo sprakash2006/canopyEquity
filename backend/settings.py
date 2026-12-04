@@ -72,7 +72,8 @@ def ensure_runtime_directories() -> None:
     UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
     (OUTPUT_DIR / "reports").mkdir(parents=True, exist_ok=True)
 
-# Remove OpenStreetMap roads from plantable space (improvement #10). The
-# road mask is fetched once per area from the Overpass API and cached in
+# Use OpenStreetMap roads and land use for plantable space: remove roads,
+# airports, railways and water; plan street trees along road verges. Both
+# masks are fetched once per area from the Overpass API and cached in
 # data/cache/; set to 0 to skip (no network).
 OSM_ROADS = os.getenv("CANOPY_OSM_ROADS", "1").strip().lower() not in ("0", "false", "no")

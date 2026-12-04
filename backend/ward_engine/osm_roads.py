@@ -46,10 +46,10 @@ ROAD_WIDTH_M = {
 }
 
 
-def _cache_path(profile: dict) -> Path:
+def _cache_path(profile: dict, name: str = "osm_roads") -> Path:
     key = json.dumps([str(profile["crs"]), list(profile["transform"])[:6], profile["width"], profile["height"]])
     digest = hashlib.sha256(key.encode()).hexdigest()[:16]
-    return DATA_DIR / "cache" / f"osm_roads_{digest}.tif"
+    return DATA_DIR / "cache" / f"{name}_{digest}.tif"
 
 
 def _chunks(west, south, east, north, step=None):
@@ -63,11 +63,13 @@ def _chunks(west, south, east, north, step=None):
                    min(south + (r + 1) * step, north), min(west + (c + 1) * step, east))
 
 
-def _query(bbox) -> list:
-    classes = "|".join(ROAD_WIDTH_M)
-    q = (f'[out:json][timeout:{REQUEST_TIMEOUT_S - 30}];'
-         f'way["highway"~"^({classes})$"]({bbox[0]:.5f},{bbox[1]:.5f},{bbox[2]:.5f},{bbox[3]:.5f});'
-         'out tags geom qt;')
+ROAD_QUERY = 'way["highway"~"^(' + "|".join(ROAD_WIDTH_M) + ')$"]({bbox});out tags geom qt;'
+
+
+def _query(bbox, body: str = ROAD_QUERY) -> list:
+    """Overpass elements for one box. body is an Overpass QL statement with {bbox}."""
+    box = f"{bbox[0]:.5f},{bbox[1]:.5f},{bbox[2]:.5f},{bbox[3]:.5f}"
+    q = f'[out:json][timeout:{REQUEST_TIMEOUT_S - 30}];' + body.replace("{bbox}", box)
     last = None
     for attempt in range(RETRIES):
         url = OVERPASS_URLS[attempt % len(OVERPASS_URLS)]
@@ -83,11 +85,11 @@ def _query(bbox) -> list:
     raise RuntimeError(f"Overpass request failed: {last}")
 
 
-def _query_split(bbox, depth: int | None = None) -> list:
+def _query_split(bbox, depth: int | None = None, body: str = ROAD_QUERY) -> list:
     """_query, retrying a dense box that fails as four quarters."""
     depth = SPLIT_DEPTH if depth is None else depth
     try:
-        return _query(bbox)
+        return _query(bbox, body)
     except RuntimeError:
         if depth <= 0:
             raise
@@ -95,10 +97,11 @@ def _query_split(bbox, depth: int | None = None) -> list:
     mid_lat, mid_lon = (s + n) / 2, (w + e) / 2
     out, seen = [], set()
     for q in ((s, w, mid_lat, mid_lon), (s, mid_lon, mid_lat, e), (mid_lat, w, n, mid_lon), (mid_lat, mid_lon, n, e)):
-        for way in _query_split(q, depth - 1):
-            if way.get("id") not in seen or way.get("id") is None:
-                seen.add(way.get("id"))
-                out.append(way)
+        for el in _query_split(q, depth - 1, body):
+            key = (el.get("type"), el.get("id"))
+            if el.get("id") is None or key not in seen:
+                seen.add(key)
+                out.append(el)
     return out
 
 
@@ -114,47 +117,54 @@ def _road_shapes(elements, to_grid, pixel, metres_per_unit=1.0):
         yield mapping(line.buffer(max(width / 2 / metres_per_unit, pixel / 2), cap_style=2)), 1
 
 
-def road_mask(reference_path, use_cache: bool = True, log=print):
-    """(mask, info). mask is bool on the reference grid (True = road), or
-    None when OpenStreetMap could not be reached (info["error"] says why)."""
+def fetch_mask(reference_path, name: str, body: str, make_shapes, label: str = "features",
+               use_cache: bool = True, log=print):
+    """(mask, info): OpenStreetMap features rasterised onto the reference grid.
+
+    make_shapes(elements, to_grid, pixel, metres_per_unit) yields (geometry,
+    value) pairs; values are OR-ed, so they can be bit flags. The result is
+    cached per grid in data/cache/<name>_<grid hash>.tif, and finished chunks
+    are kept so a failed fetch resumes where it stopped. mask is None when
+    Overpass could not be reached (info["error"] says why).
+    """
     with rasterio.open(reference_path) as ref:
         profile = ref.profile.copy()
         bounds = ref.bounds
         crs = ref.crs
-    cache = _cache_path(profile)
+    cache = _cache_path(profile, name)
     if use_cache and cache.exists():
         with rasterio.open(cache) as src:
-            return src.read(1).astype(bool), {"source": "cache", "path": str(cache)}
+            return src.read(1), {"source": "cache", "path": str(cache)}
 
     west, south, east, north = transform_bounds(crs, "EPSG:4326", *bounds)
     to_grid = Transformer.from_crs("EPSG:4326", crs, always_xy=True).transform
     pixel = abs(profile["transform"].a)
-    # ~111 km per degree; good enough for road widths on a lat/lon grid.
+    # ~111 km per degree; good enough for widths on a lat/lon grid.
     metres_per_unit = 111_320.0 if crs.is_geographic else 1.0
     mask = np.zeros((profile["height"], profile["width"]), dtype=np.uint8)
     chunks = list(_chunks(west, south, east, north))
-    # Finished chunks are kept, so a failed fetch resumes where it stopped.
-    parts = cache.with_suffix("")
-    parts = parts.parent / (parts.name + "_parts")
+    parts = cache.parent / (cache.stem + "_parts")
     parts.mkdir(parents=True, exist_ok=True)
-    ways = 0
+    found = 0
     try:
         for i, bbox in enumerate(chunks, 1):
             done = parts / f"chunk_{i:03d}.npz"
             if done.exists():
                 with np.load(done) as saved:
-                    part = np.unpackbits(saved["bits"], count=mask.size).reshape(mask.shape)
-                    ways += int(saved["ways"])
-                mask |= part
+                    mask |= saved["part"]
+                    found += int(saved["count"])
                 continue
-            elements = _query_split(bbox)
-            ways += len(elements)
-            shapes = list(_road_shapes(elements, to_grid, pixel, metres_per_unit))
-            part = (rasterize(shapes, out_shape=mask.shape, transform=profile["transform"], fill=0, dtype="uint8")
-                    if shapes else np.zeros_like(mask))
+            elements = _query_split(bbox, body=body)
+            found += len(elements)
+            shapes = list(make_shapes(elements, to_grid, pixel, metres_per_unit))
+            part = np.zeros_like(mask)
+            for value in sorted({v for _, v in shapes}):
+                layer = [g for g, v in shapes if v == value]
+                part |= rasterize(layer, out_shape=mask.shape, transform=profile["transform"],
+                                  fill=0, default_value=value, dtype="uint8")
             mask |= part
-            np.savez_compressed(done, bits=np.packbits(part.astype(bool)), ways=len(elements))
-            log(f"[osm] chunk {i}/{len(chunks)}: {len(elements)} roads")
+            np.savez_compressed(done, part=part, count=len(elements))
+            log(f"[osm] {name} chunk {i}/{len(chunks)}: {len(elements)} {label}")
     except RuntimeError as error:
         return None, {"source": "unavailable", "error": str(error),
                       "chunks_done": len(list(parts.glob("chunk_*.npz"))), "chunks": len(chunks)}
@@ -167,4 +177,11 @@ def road_mask(reference_path, use_cache: bool = True, log=print):
     for done in parts.glob("chunk_*.npz"):
         done.unlink()
     parts.rmdir()
-    return mask.astype(bool), {"source": "overpass", "roads": ways, "chunks": len(chunks), "path": str(cache)}
+    return mask, {"source": "overpass", label: found, "chunks": len(chunks), "path": str(cache)}
+
+
+def road_mask(reference_path, use_cache: bool = True, log=print):
+    """(mask, info). mask is bool on the reference grid (True = road), or
+    None when OpenStreetMap could not be reached (info["error"] says why)."""
+    mask, info = fetch_mask(reference_path, "osm_roads", ROAD_QUERY, _road_shapes, "roads", use_cache, log)
+    return (None if mask is None else mask.astype(bool)), info

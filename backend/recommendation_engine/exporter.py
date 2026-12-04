@@ -30,6 +30,8 @@ class RecommendationExporter:
     MAP_FIELDS = (
         "Recommended_Trees", "Estimated_Budget", "Annual_CO2_Tons", "Estimated_Cooling_C",
         "Water_Class", "Recommended_Species", "Why_This_Ward", "Composite_Score", "Priority", "Final_Rank",
+        "Ground_Trees", "Street_Trees", "Street_Species", "Species_Reason", "Absolute_Need_Score",
+        "Plantable_Area_m2", "Plantable_Public_Area_m2",
     )
 
     def add_to_map_geojson(self):

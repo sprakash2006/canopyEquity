@@ -168,12 +168,32 @@ def test_plantable_space_counts_bare_and_half_cropland(tmp_path):
     assert (tmp_path / "plantable_space.tif").exists()
 
 
-def test_roads_are_removed_from_plantable_space(tmp_path):
+def test_roads_and_excluded_land_use_are_removed(tmp_path):
     road = np.zeros((10, 10), dtype=bool)
-    road[:, 0] = True          # one column of bare land is a road
-    wards = add_plantable_space(_land(tmp_path), tmp_path, road_mask=road)
-    assert wards["Plantable_Area_Before_Roads_m2"].iloc[0] == pytest.approx(6750)
-    assert wards["Plantable_Area_m2"].iloc[0] == pytest.approx(6750 - 9 * 100)
+    road[:, 0] = True               # one column of bare land is a road
+    landuse = np.zeros((10, 10), dtype=np.uint8)
+    landuse[:, 9] = 1               # a cropland column is an airport
+    landuse[:, 2:4] = 2             # two bare columns are a park
+    wards = add_plantable_space(_land(tmp_path), tmp_path, road_mask=road, landuse_mask=landuse)
+    assert wards["Plantable_Area_Raw_m2"].iloc[0] == pytest.approx(6750)
+    assert wards["Plantable_Area_m2"].iloc[0] == pytest.approx(6750 - 900 - 450)
+    assert wards["Plantable_Public_Area_m2"].iloc[0] == pytest.approx(2 * 9 * 100)
+    # The column beside the road is verge: 9 valid pixels x 10 m.
+    assert wards["Street_Verge_m"].iloc[0] == pytest.approx(90)
+
+
+def test_trees_and_excluded_land_are_not_verge(tmp_path):
+    wards = _land(tmp_path)
+    profile = dict(driver="GTiff", width=10, height=10, count=1, dtype="uint8", nodata=255,
+                   crs="EPSG:32643", transform=from_origin(0, 100, 10, 10))
+    trees = np.zeros((10, 10), dtype=np.uint8)
+    trees[1:5, 1] = 1               # existing street trees on part of the verge
+    with rasterio.open(tmp_path / "tree_cover.tif", "w", **profile) as dst:
+        dst.write(trees, 1)
+    road = np.zeros((10, 10), dtype=bool)
+    road[:, 0] = True
+    out = add_plantable_space(wards, tmp_path, road_mask=road)
+    assert out["Street_Verge_m"].iloc[0] == pytest.approx(50)
 
 
 def test_tree_count_is_capped_by_plantable_space():
@@ -185,6 +205,28 @@ def test_tree_count_is_capped_by_plantable_space():
     assert out["Recommended_Trees"].iloc[1] == 2000
 
 
+def test_street_trees_take_what_open_land_cannot():
+    wards = pd.DataFrame({"Composite_Score": [90.0, 10.0, 50.0], "Pixel_Count": [100, 50, 70],
+                          "Plantable_Area_m2": [2500.0, 1e9, 0.0],
+                          "Street_Verge_m": [8000.0, 8000.0, 1e7]})
+    out = TreeAllocator(wards).allocate()
+    # Ward 0: 100 on open land, verge 8000 m x 0.25 / 10 m = 200 more.
+    assert out.loc[0, ["Ground_Trees", "Street_Trees", "Recommended_Trees"]].tolist() == [100, 200, 300]
+    # Ward 1 has room on open land: no street trees.
+    assert out.loc[1, "Street_Trees"] == 0 and out.loc[1, "Recommended_Trees"] == out.loc[1, "Ground_Trees"]
+    # Ward 2 is fully built up: every tree goes on the street.
+    assert out.loc[2, "Ground_Trees"] == 0 and out.loc[2, "Street_Trees"] == out.loc[2, "Recommended_Trees"] > 0
+
+
+def test_street_trees_cost_a_guard_each():
+    from backend.config import COST_PER_TREE, STREET_TREE_GUARD_COST
+    from backend.recommendation_engine.budget_optimizer import BudgetOptimizer
+    wards = pd.DataFrame({"Composite_Score": [50.0, 50.0], "Recommended_Trees": [100, 100], "Street_Trees": [0, 40]})
+    out = BudgetOptimizer(wards).compute()
+    assert out.loc[1, "Estimated_Budget"] - out.loc[0, "Estimated_Budget"] == 40 * STREET_TREE_GUARD_COST
+    assert out.loc[0, "Estimated_Budget"] == 100 * COST_PER_TREE
+
+
 def test_road_mask_rasterises_and_caches(tmp_path, monkeypatch):
     ref = tmp_path / "ref.tif"
     with rasterio.open(ref, "w", driver="GTiff", width=100, height=100, count=1, dtype="uint8",
@@ -192,7 +234,7 @@ def test_road_mask_rasterises_and_caches(tmp_path, monkeypatch):
         dst.write(np.zeros((100, 100), dtype=np.uint8), 1)
     calls = []
 
-    def fake_query(bbox):
+    def fake_query(bbox, body=None):
         calls.append(bbox)
         return [{"tags": {"highway": "primary"},
                  "geometry": [{"lon": 77.0, "lat": 28.005}, {"lon": 77.01, "lat": 28.005}]}]
@@ -213,7 +255,7 @@ def test_road_mask_reports_overpass_failure(tmp_path, monkeypatch):
                        crs="EPSG:4326", transform=from_origin(77.0, 28.01, 0.001, 0.001)) as dst:
         dst.write(np.zeros((10, 10), dtype=np.uint8), 1)
 
-    def down(bbox):
+    def down(bbox, body=None):
         raise RuntimeError("Overpass request failed: HTTP 504")
 
     monkeypatch.setattr(osm_roads, "DATA_DIR", tmp_path)
@@ -271,7 +313,7 @@ def test_road_mask_resumes_after_a_failed_chunk(tmp_path, monkeypatch):
         dst.write(np.zeros((100, 100), dtype=np.uint8), 1)
     calls = []
 
-    def flaky(bbox):
+    def flaky(bbox, body=None):
         calls.append(bbox)
         if len(calls) == 3:
             raise RuntimeError("Overpass request failed: HTTP 502")
@@ -291,7 +333,7 @@ def test_road_mask_resumes_after_a_failed_chunk(tmp_path, monkeypatch):
 def test_a_failing_chunk_is_split_into_quarters(monkeypatch):
     calls = []
 
-    def dense(bbox):
+    def dense(bbox, body=None):
         calls.append(bbox)
         if bbox[2] - bbox[0] > 0.06:          # the whole 0.1 deg box is too big
             raise RuntimeError("Overpass request failed: timeout")
@@ -301,3 +343,123 @@ def test_a_failing_chunk_is_split_into_quarters(monkeypatch):
     ways = osm_roads._query_split((28.0, 77.0, 28.1, 77.1))
     assert len(calls) == 5
     assert sorted(w["id"] for w in ways) == [2, 3, 4, 5, 7]     # way 7 kept once
+
+
+
+# ---- #6 OpenStreetMap land use ---------------------------------------------------------
+
+def test_land_use_flags():
+    from backend.ward_engine import osm_landuse as L
+    assert L.classify({"aeroway": "aerodrome"}) == L.EXCLUDED
+    assert L.classify({"leisure": "park"}) == L.PUBLIC
+    assert L.classify({"landuse": "cemetery", "leisure": "park"}) == L.EXCLUDED | L.PUBLIC
+    assert L.classify({"landuse": "residential"}) == 0
+
+
+def test_land_use_polygons_from_ways_and_relations():
+    from backend.ward_engine import osm_landuse as L
+
+    def pts(*xy):
+        return [{"lon": x, "lat": y} for x, y in xy]
+
+    square = pts((0, 0), (0, 1), (1, 1), (1, 0), (0, 0))
+    assert L.element_polygon({"type": "way", "geometry": square}).area == pytest.approx(1)
+    assert L.element_polygon({"type": "way", "geometry": pts((0, 0), (1, 1))}) is None
+    rel = {"type": "relation", "members": [
+        {"type": "way", "role": "outer", "geometry": pts((0, 0), (0, 2), (2, 2))},
+        {"type": "way", "role": "outer", "geometry": pts((2, 2), (2, 0), (0, 0))},
+        {"type": "way", "role": "inner", "geometry": pts((0.5, 0.5), (0.5, 1), (1, 1), (1, 0.5), (0.5, 0.5))},
+    ]}
+    assert L.element_polygon(rel).area == pytest.approx(4 - 0.25)
+
+
+def test_land_use_mask_sets_both_flags(tmp_path, monkeypatch):
+    from backend.ward_engine import osm_landuse as L
+    ref = tmp_path / "ref.tif"
+    with rasterio.open(ref, "w", driver="GTiff", width=100, height=100, count=1, dtype="uint8",
+                       crs="EPSG:4326", transform=from_origin(77.0, 28.01, 0.0001, 0.0001)) as dst:
+        dst.write(np.zeros((100, 100), dtype=np.uint8), 1)
+
+    def box_geom(x0, y0, x1, y1):
+        return [{"lon": x, "lat": y} for x, y in ((x0, y0), (x0, y1), (x1, y1), (x1, y0), (x0, y0))]
+
+    def fake(bbox, body=None):
+        return [{"type": "way", "id": 1, "tags": {"aeroway": "aerodrome"}, "geometry": box_geom(77.0, 28.0, 77.005, 28.01)},
+                {"type": "way", "id": 2, "tags": {"leisure": "park"}, "geometry": box_geom(77.004, 28.0, 77.01, 28.01)}]
+
+    monkeypatch.setattr(osm_roads, "DATA_DIR", tmp_path)
+    monkeypatch.setattr(osm_roads, "_query", fake)
+    mask, info = L.landuse_mask(ref, log=lambda *_: None)
+    assert info["source"] == "overpass"
+    assert mask[50, 10] == L.EXCLUDED and mask[50, 90] == L.PUBLIC and mask[50, 45] == L.EXCLUDED | L.PUBLIC
+
+
+# ---- #7 species ---------------------------------------------------------------------------
+
+def test_species_follow_water_ridge_and_site():
+    from backend.recommendation_engine.species_recommender import CATALOGUE, WATER_LEVEL, choose
+    need = {name: WATER_LEVEL[w] for name, _, w, *_ in CATALOGUE}
+    ridge_species = {name for name, *_, ridge, _ in CATALOGUE if ridge}
+    dry = choose("open", "LOW", ridge=False, hot=True)
+    assert len(dry) == 3 and all(need[s["name"]] == 1 for s in dry)
+    assert {s["name"] for s in choose("open", "LOW", ridge=True, hot=True)} <= ridge_species
+    street = [s["name"] for s in choose("street", "MEDIUM", ridge=False, hot=False)]
+    assert "Peepal" not in street and "Banyan (Bargad)" not in street
+    wet = choose("open", "HIGH", ridge=False, hot=False)
+    assert sum(s["botanical"].startswith("Ficus") for s in wet) <= 1
+    assert "Kadamb" not in [s["name"] for s in wet]          # moist-soil species are not a default
+
+
+def test_species_columns_per_ward():
+    from backend.recommendation_engine.species_recommender import SpeciesRecommender
+    wards = pd.DataFrame({"Water_Class": ["LOW", "HIGH"], "Mean_LST_C": [45.0, 40.0],
+                          "ridge_frac": [0.0, 0.0], "Street_Trees": [10, 0]})
+    out = SpeciesRecommender(wards).compute()
+    assert out.loc[0, "Street_Species"] and out.loc[1, "Street_Species"] == ""
+    assert "hottest third" in out.loc[0, "Species_Reason"]
+    assert out.loc[0, "Recommended_Species"] != out.loc[1, "Recommended_Species"]
+
+
+# ---- #8 absolute need -------------------------------------------------------------------------
+
+def test_absolute_need_uses_fixed_ranges():
+    from backend.ward_engine import absolute_score
+    wards = pd.DataFrame({"Mean_LST_C": [30.0, 50.0, 40.0], "Canopy_Fraction": [1.0, 0.0, 0.5],
+                          "Mean_NDVI": [0.6, 0.0, 0.3]})
+    out, scale = absolute_score.add(wards)
+    assert out["Absolute_Need_Score"].tolist() == [0.0, 100.0, 50.0]
+    # Same ward in another run gets the same score: nothing depends on the other wards.
+    alone, _ = absolute_score.add(wards.iloc[[2]].copy())
+    assert alone["Absolute_Need_Score"].iloc[0] == 50.0
+    assert scale["scale"] == "fixed_ranges" and scale["city_mean"] == 50.0
+
+
+def test_absolute_need_without_inputs_is_skipped():
+    from backend.ward_engine import absolute_score
+    out, scale = absolute_score.add(pd.DataFrame({"x": [1]}))
+    assert scale is None and "Absolute_Need_Score" not in out
+
+
+def test_land_summary_and_species_endpoints(client):
+    http, out = client
+    assert http.get("/land-summary").json() == {"available": False}
+    pd.DataFrame({"Plantable_Area_Raw_m2": [2e6, 1e6], "Plantable_Area_m2": [1.5e6, 0.5e6],
+                  "Plantable_Public_Area_m2": [1e5, 0], "Street_Verge_m": [1000, 500],
+                  "Ground_Trees": [10, 0], "Street_Trees": [0, 5], "Recommended_Trees": [10, 5],
+                  "Absolute_Need_Score": [40.0, 60.0]}).to_csv(out / "final_recommendations.csv", index=False)
+    body = http.get("/land-summary").json()
+    assert body["plantable_raw_km2"] == 3.0 and body["plantable_km2"] == 2.0
+    assert body["street_trees"] == 5 and body["wards_with_street_trees"] == 1
+    assert body["absolute_need_mean"] == 50.0
+    species = http.get("/species-catalogue").json()
+    assert any(s["name"] == "Neem" for s in species["species"]) and species["note"]
+
+
+def test_recommendations_keep_empty_text_as_text(tmp_path):
+    from backend.api.services import AIService
+    csv = tmp_path / "final_recommendations.csv"
+    pd.DataFrame({"Ward": ["A", "B"], "Street_Species": ["Neem", None], "Street_Trees": [5, None]}).to_csv(csv, index=False)
+    svc = AIService.__new__(AIService)
+    svc.final_recommendation_file = csv
+    rows = svc.recommendations()["recommendations"]
+    assert rows[1]["Street_Species"] == "" and rows[1]["Street_Trees"] == 0

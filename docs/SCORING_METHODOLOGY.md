@@ -65,14 +65,61 @@ and LST is surface temperature, not air temperature.
 
 ## Plantable space
 
-At 10 m, roads are often classed as bare ground. When `CANOPY_OSM_ROADS=1`
-(the default) the ward engine downloads OpenStreetMap drivable roads for the
-map area, buffers each by a typical width for its class (7–20 m) and removes
-them from the plantable land. Plantable area = bare land + 50% of cropland
-(`CROPLAND_PLANTABLE_SHARE`). The recommended tree count is capped at
-plantable area ÷ 25 m² per tree (`Tree_Capacity`). Buildings are not
-downloaded: at 10 m they are already the built-up class. If OpenStreetMap
-cannot be reached the run continues without the road mask and says so.
+At 10 m, roads, airport aprons and railway yards often look like bare
+ground. When `CANOPY_OSM_ROADS=1` (the default) the ward engine downloads two
+OpenStreetMap layers for the map area (cached in `data/cache/`):
+
+- **Roads** (`osm_roads.py`): drivable highways, buffered by a typical width
+  for their class (7–20 m), removed from plantable land.
+- **Land use** (`osm_landuse.py`): airports, railways, water, military
+  land, cemeteries, landfills and reservoirs are removed. Parks, gardens,
+  playgrounds, forests and school, college, university and hospital grounds
+  are flagged as public land, where planting is easiest to arrange.
+
+Plantable area = bare land + 50% of cropland (`CROPLAND_PLANTABLE_SHARE`)
+after those removals. Columns: `Plantable_Area_Raw_m2` (before),
+`Plantable_Area_m2` (after), `Plantable_Public_Area_m2`. Open land holds one
+tree per 25 m² (`Tree_Capacity`). Buildings are not downloaded: at 10 m they
+are already the built-up class. If OpenStreetMap cannot be reached the run
+continues without the masks and says so.
+
+## Street trees
+
+Wards whose open land cannot hold the trees the allocation formula asks for
+plant the rest along road verges. The verge is the strip of pixels beside a
+road that is not already tree, water or excluded land (`Street_Verge_m`, both
+sides counted). Capacity = verge length × 25% usable (driveways, shopfronts,
+utilities) ÷ 10 m spacing (`Street_Tree_Capacity`). `Ground_Trees` +
+`Street_Trees` = `Recommended_Trees`. Each street tree also costs a ₹1,000
+guard. All three values are assumptions in `backend/config.py`.
+
+## Species
+
+`backend/recommendation_engine/species_recommender.py` holds a catalogue of
+17 trees native to, or long established in, the Delhi region, with coarse
+traits (water need, heat tolerance, crown size, sites). Per ward it picks
+three for open land and, when the ward has street trees, three for streets:
+species needing more water than the ward's `Water_Class` allows are dropped;
+Ridge wards (`ridge_frac` ≥ 0.10) favour dry-scrub Ridge species; the hottest
+third of wards favour heat-tolerant species; large crowns score higher on
+open land, medium crowns on streets; species whose water need matches the
+supply score higher (medium-water species where water is plentiful, as Delhi
+is semi-arid; moist-soil species such as Kadamb lose a point); at most one
+species per genus. Invasive Vilayati kikar
+and thirsty Eucalyptus are excluded. This is guidance from traits, not a site
+survey: confirm with the Delhi Forest Department or civic horticulture.
+
+## Absolute need score
+
+The Priority score is relative to each run, so it cannot compare cities or
+years. `Absolute_Need_Score` (0–100, `backend/ward_engine/absolute_score.py`)
+uses fixed ranges instead: land surface temperature 30 °C → 0 and 50 °C → 1,
+canopy deficit 1 − canopy share, NDVI 0.6 → 0 and 0 → 1, with the benefit
+weights (heat 0.35, canopy 0.30, vegetation 0.15, rescaled to sum 1).
+Vulnerability is left out because the Census index is relative to each
+city's wards. The city mean is in `summary_report.json` and on the Run
+history page. It is comparable when the inputs are: the same season of
+temperature data and the same land-cover model.
 
 ## Multi-year phased plan
 

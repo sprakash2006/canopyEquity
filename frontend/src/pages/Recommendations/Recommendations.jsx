@@ -23,6 +23,7 @@ function RecCard({ item, index }) {
                 <div className="rec-stat">
                     <span className="eyebrow">Trees</span>
                     <strong>{fmt(item.Recommended_Trees)}</strong>
+                    {Number(item.Street_Trees) > 0 && <small>{fmt(item.Street_Trees)} on streets</small>}
                 </div>
                 <div className="rec-stat">
                     <span className="eyebrow">Budget</span>
@@ -44,8 +45,15 @@ function RecCard({ item, index }) {
 
             <p className="rec-text">
                 Priority score <strong>{Number(item.Composite_Score ?? 0).toFixed(1)}</strong>
-                {item.Recommended_Species && <> · Species <strong>{item.Recommended_Species}</strong></>}
+                {item.Absolute_Need_Score != null && <> · Absolute need <strong>{Number(item.Absolute_Need_Score).toFixed(1)}</strong></>}
             </p>
+            {item.Recommended_Species && (
+                <p className="rec-text">
+                    Open land: <strong>{item.Recommended_Species}</strong>
+                    {typeof item.Street_Species === "string" && item.Street_Species && <> · Streets: <strong>{item.Street_Species}</strong></>}
+                    {item.Species_Reason && <span className="faint"> ({item.Species_Reason})</span>}
+                </p>
+            )}
             {item.Why_This_Ward && <p className="rec-text">{item.Why_This_Ward}</p>}
         </article>
     );

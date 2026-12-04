@@ -72,6 +72,21 @@ CO2_HORIZON_YEARS = 10
 TREE_SPACING_M2 = 25
 CROPLAND_PLANTABLE_SHARE = 0.5
 
+# Absolute need score (improvement #8): fixed input ranges, so the score
+# means the same in every run and city (unlike the relative Priority score).
+# Value at the first number -> 0 need, at the second -> full need.
+ABSOLUTE_LST_RANGE_C = (30.0, 50.0)      # land surface temperature
+ABSOLUTE_NDVI_RANGE = (0.6, 0.0)         # dense vegetation -> none
+ABSOLUTE_WEIGHTS = {"heat": 0.35, "canopy": 0.30, "vegetation": 0.15}
+
+# Street trees (improvement #5): wards short of open land plant the rest
+# along road verges. One tree per STREET_TREE_SPACING_M of verge, on the share
+# of verge that is usable (footpath space, no driveway, shopfront or
+# utility line), plus a tree guard per street tree (₹). Assumptions.
+STREET_TREE_SPACING_M = 10
+STREET_VERGE_USABLE_SHARE = 0.25
+STREET_TREE_GUARD_COST = 1000
+
 # Phased plan (improvement #9). Assumptions, shown with every plan.
 # Share of saplings alive after establishment; Indian urban drives commonly
 # report 60-90 %.
