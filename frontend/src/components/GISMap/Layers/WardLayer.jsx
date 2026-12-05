@@ -2,6 +2,7 @@ import { GeoJSON } from "react-leaflet";
 import { useEffect, useState, useRef } from "react";
 import { API_BASE_URL } from "../../../services/api";
 import { priorityInfo } from "../../ui/ui";
+import { rampColor } from "../../Charts/impactRamp";
 
 export default function WardLayer({
 
@@ -51,7 +52,10 @@ export default function WardLayer({
     // PRIORITY COLOR
     // ==========================================================
 
-    const getColor = (priority) => priorityInfo(priority)?.color || "#383A3F";
+    // Class colour; if a ward has no class, colour it by its score on the
+    // same green-to-red ramp rather than a flat grey.
+    const getColor = (priority, score) =>
+        priorityInfo(priority)?.color || (Number.isFinite(Number(score)) ? rampColor(Number(score)) : "#A9B2C7");
 
     // ==========================================================
     // DEFAULT STYLE
@@ -67,13 +71,7 @@ export default function WardLayer({
 
             weight: 1.2,
 
-            fillColor: getColor(
-
-                p.Priority ||
-
-                p.priority
-
-            ),
+            fillColor: getColor(p.Priority || p.priority, p.Composite_Score ?? p.score),
 
             fillOpacity: 0.6
 

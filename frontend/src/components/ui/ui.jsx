@@ -68,13 +68,14 @@ export function Empty({ children }) {
     return <div className="empty">{children}</div>;
 }
 
-// Priority classes, most to least urgent, with palette tones.
+// Priority classes, most to least urgent. Colours run red (plant first) to
+// green (low need), the same scale as the continuous ramp in impactRamp.jsx.
 export const PRIORITIES = [
-    { key: "VERY HIGH", label: "Very high", color: "#7A2230", tone: "crimson" },
-    { key: "HIGH", label: "High", color: "#9A7A26", tone: "gold" },
-    { key: "MEDIUM", label: "Medium", color: "#5A6B92", tone: "steel" },
-    { key: "LOW", label: "Low", color: "#22396F", tone: "navy" },
-    { key: "VERY LOW", label: "Very low", color: "#A9B2C7", tone: "mist" },
+    { key: "VERY HIGH", label: "Very high", color: "#D73027", tone: "p-vh" },
+    { key: "HIGH", label: "High", color: "#FC8D59", tone: "p-h" },
+    { key: "MEDIUM", label: "Medium", color: "#F2C94C", tone: "p-m" },
+    { key: "LOW", label: "Low", color: "#91CF60", tone: "p-l" },
+    { key: "VERY LOW", label: "Very low", color: "#1A9850", tone: "p-vl" },
 ];
 
 export function priorityInfo(value) {

@@ -35,13 +35,15 @@ from rasterio.warp import (
 from PIL import Image
 
 
-# Cream -> gold -> crimson priority ramp (score 0..100), the app's palette.
-# Same stops as frontend/src/components/Charts/impactRamp.jsx, so the map,
-# its legend and the Impact pages read the same.
+# Green -> yellow -> red priority ramp (score 0..100): low need is green,
+# plant-first is red. Same stops as frontend/src/components/Charts/impactRamp.jsx,
+# so the map, its legend and the Impact pages read the same.
 COLOR_STOPS = [
-    (0,   (252, 241, 208)),   # cream
-    (50,  (154, 122, 38)),    # gold
-    (100, (122, 34, 48)),     # crimson
+    (0,   (26, 152, 80)),     # green
+    (25,  (145, 207, 96)),    # light green
+    (50,  (242, 201, 76)),    # yellow
+    (75,  (252, 141, 89)),    # orange
+    (100, (215, 48, 39)),     # red
 ]
 
 # Muted tints for non-plantable land cover (score == 0),

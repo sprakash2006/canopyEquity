@@ -52,7 +52,7 @@ export default function ImpactHeatmapLayer({
                 if (disposed) return;
 
                 const layer = L.imageOverlay(
-                    `${API_BASE_URL}/outputs/impact_score_web.png`,
+                    `${API_BASE_URL}/outputs/impact_score_web.png${b.version ? `?v=${b.version}` : ""}`,
                     [
                         [b.south, b.west],
                         [b.north, b.east]

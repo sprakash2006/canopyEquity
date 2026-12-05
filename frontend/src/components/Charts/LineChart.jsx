@@ -7,9 +7,12 @@ import {
     YAxis,
     Tooltip,
     ReferenceLine,
+    Cell,
 } from "recharts";
 
 import { AXIS_TICK, AXIS_LINE, GRID, CURSOR } from "./theme";
+import { rampColor } from "./impactRamp";
+import { priorityInfo } from "../ui/ui";
 
 const short = (name) => (name.length > 18 ? `${name.slice(0, 17)}…` : name);
 
@@ -18,6 +21,7 @@ export default function PlantationChart({ dashboard = [], summary = {} }) {
     const data = dashboard.slice(0, 10).map((ward, index) => ({
         name: ward.ward_name || ward.Ward_Name || `Ward ${index + 1}`,
         score: Number(ward.Composite_Score ?? ward.score ?? ward.Impact_Mean ?? 0),
+        priority: ward.Priority ?? ward.priority,
     }));
 
     const avg = summary.average_score != null ? Number(summary.average_score) : null;
@@ -47,7 +51,9 @@ export default function PlantationChart({ dashboard = [], summary = {} }) {
                         {avg != null && Number.isFinite(avg) && (
                             <ReferenceLine x={avg} stroke="#383A3F" strokeOpacity={0.6} strokeDasharray="4 3" ifOverflow="extendDomain" />
                         )}
-                        <Bar dataKey="score" fill="#22396F" radius={[0, 3, 3, 0]} isAnimationActive={false} />
+                        <Bar dataKey="score" radius={[0, 3, 3, 0]} isAnimationActive={false}>
+                            {data.map((d) => <Cell key={d.name} fill={priorityInfo(d.priority)?.color || rampColor(d.score)} />)}
+                        </Bar>
                     </BarChart>
                 </ResponsiveContainer>
             </div>

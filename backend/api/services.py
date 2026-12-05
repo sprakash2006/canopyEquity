@@ -336,7 +336,9 @@ class AIService:
         return {"status": "healthy", "service": "CanopyAI Backend", "api_version": "v1", "pipeline_version": "1.1", "pipeline": get_pipeline()}
 
     def dashboard(self) -> dict:
-        return {"status": "success", "dashboard": self._read_json(self.dashboard_file) or [], "summary": self._read_json(self.statistics_file) or {}}
+        return {"status": "success", "dashboard": self._read_json(self.dashboard_file) or [],
+                "summary": self._read_json(self.statistics_file) or {},
+                "plan": self._read_json(self.outputs / "recommendation_summary.json") or {}}
 
     def statistics(self) -> dict:
         return {"status": "success", "statistics": self._read_json(self.statistics_file) or {}}

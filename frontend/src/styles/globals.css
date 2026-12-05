@@ -344,6 +344,17 @@ ul { list-style: none; }
 .badge.tone-mist { background: var(--fill); }
 .badge.tone-mist::before { background: var(--mist); }
 .badge.tone-steel::before { background: var(--steel); }
+/* Priority badges: red (very high) to green (very low). */
+.badge.tone-p-vh { background: rgba(215, 48, 39, 0.12); }
+.badge.tone-p-vh::before { background: #D73027; }
+.badge.tone-p-h { background: rgba(252, 141, 89, 0.16); }
+.badge.tone-p-h::before { background: #FC8D59; }
+.badge.tone-p-m { background: rgba(242, 201, 76, 0.2); }
+.badge.tone-p-m::before { background: #E0B42F; }
+.badge.tone-p-l { background: rgba(145, 207, 96, 0.2); }
+.badge.tone-p-l::before { background: #6DB33F; }
+.badge.tone-p-vl { background: rgba(26, 152, 80, 0.12); }
+.badge.tone-p-vl::before { background: #1A9850; }
 
 /* ---------------------------------------------------------- Alerts / notes */
 

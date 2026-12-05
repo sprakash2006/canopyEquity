@@ -3,12 +3,12 @@ import { Link, useParams, useSearchParams } from "react-router-dom";
 import { MapContainer, TileLayer, GeoJSON, ZoomControl, useMap } from "react-leaflet";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
-import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip } from "recharts";
+import { ResponsiveContainer, BarChart, Bar, Cell, XAxis, YAxis, CartesianGrid, Tooltip } from "recharts";
 
 import { getImpactPixels } from "../../services/api";
 import Icon from "../../components/Icon/Icon";
 import { PageHead, Card, Kpi, Note, Loading, fmt } from "../../components/ui/ui";
-import { rampRgb, RampLegend } from "../../components/Charts/impactRamp";
+import { rampRgb, rampColor, RampLegend } from "../../components/Charts/impactRamp";
 import { AXIS_TICK, AXIS_LINE, GRID, CURSOR } from "../../components/Charts/theme";
 
 // Paint the pixel grid onto a canvas: 0 = not plantable (mist), null = outside.
@@ -76,7 +76,7 @@ export default function ImpactPixels() {
     }, [data]);
 
     const histogram = useMemo(
-        () => (data?.histogram || []).map((b) => ({ name: `${b.from}–${b.to}`, count: b.count })),
+        () => (data?.histogram || []).map((b) => ({ name: `${b.from}–${b.to}`, count: b.count, mid: (Number(b.from) + Number(b.to)) / 2 })),
         [data]
     );
 
@@ -163,7 +163,9 @@ export default function ImpactPixels() {
                             <XAxis dataKey="name" tick={AXIS_TICK} axisLine={AXIS_LINE} tickLine={false} interval={0} />
                             <YAxis tick={AXIS_TICK} axisLine={AXIS_LINE} tickLine={false} width={56} />
                             <Tooltip cursor={CURSOR} isAnimationActive={false} content={<HistTooltip />} />
-                            <Bar dataKey="count" fill="#22396F" radius={[3, 3, 0, 0]} isAnimationActive={false} />
+                            <Bar dataKey="count" radius={[3, 3, 0, 0]} isAnimationActive={false}>
+                                {histogram.map((b) => <Cell key={b.name} fill={rampColor(b.mid)} />)}
+                            </Bar>
                         </BarChart>
                     </ResponsiveContainer>
                 </div>

@@ -1,8 +1,11 @@
-// Sequential ramp for impact scores: cream (low) -> gold -> crimson (high).
+// Priority ramp for impact scores: green (low) -> yellow -> red (high).
+// Same stops as COLOR_STOPS in backend/impact_engine/web_export.py.
 const STOPS = [
-    [0, [252, 241, 208]],
-    [0.5, [154, 122, 38]],
-    [1, [122, 34, 48]],
+    [0, [26, 152, 80]],
+    [0.25, [145, 207, 96]],
+    [0.5, [242, 201, 76]],
+    [0.75, [252, 141, 89]],
+    [1, [215, 48, 39]],
 ];
 
 export const ZERO_COLOR = "#A9B2C7";
