@@ -28,17 +28,26 @@ export function ModelAccuracyCard() {
     if (!data.available) {
         return (
             <Card title="Land-cover model accuracy">
-                <Empty>Run <code>scripts/evaluate_holdout.py</code> to measure the model.</Empty>
+                <Empty>Run <code>scripts/train_spatial.py</code> and <code>scripts/write_model_evaluation.py</code> to measure the model.</Empty>
             </Card>
         );
     }
-    const { validation: v, holdout: h } = data;
+    // Spatial-split file: test / baseline_test / random_split_model_on_test.
+    // Older file: validation / holdout.
+    const cols = data.test
+        ? [["Held-out test blocks", data.test, true],
+           data.baseline_test && ["Same split, original recipe", data.baseline_test],
+           data.improved_test && ["Same split, tree-weighted recipe", data.improved_test],
+           data.random_split_model_on_test && ["Deployed model (saw these pixels)", data.random_split_model_on_test]]
+        : [["Holdout pixels only", data.holdout, true], ["All validation pixels", data.validation]];
+    const shown = cols.filter((c) => c && c[1]);
     const rows = [
-        ["Pixel accuracy", v.pixel_accuracy, h.pixel_accuracy],
-        ["Macro F1", v.macro_f1, h.macro_f1],
-        ["Mean IoU", v.mean_iou, h.mean_iou],
-        ...data.classes.map((c) => [`IoU: ${c}`, v.per_class_iou?.[c], h.per_class_iou?.[c]]),
+        ["Pixel accuracy", (m) => m.pixel_accuracy],
+        ["Macro F1", (m) => m.macro_f1],
+        ["Mean IoU", (m) => m.mean_iou],
+        ...data.classes.map((c) => [`IoU: ${c}`, (m) => m.per_class_iou?.[c]]),
     ];
+    const split = data.split;
     return (
         <Card title="Land-cover model accuracy" sub={data.model}>
             <div className="table-wrap">
@@ -46,32 +55,38 @@ export function ModelAccuracyCard() {
                     <thead>
                         <tr>
                             <th>Metric</th>
-                            <th className="num">All validation pixels</th>
-                            <th className="num">Holdout pixels only</th>
+                            {shown.map(([label]) => <th key={label} className="num">{label}</th>)}
                         </tr>
                     </thead>
                     <tbody>
-                        {rows.map(([label, a, b]) => (
+                        {rows.map(([label, get]) => (
                             <tr key={label}>
                                 <td>{label}</td>
-                                <td className="num">{pct(a)}</td>
-                                <td className="num"><strong>{pct(b)}</strong></td>
+                                {shown.map(([col, m, main]) => (
+                                    <td key={col} className="num">{main ? <strong>{pct(get(m))}</strong> : pct(get(m))}</td>
+                                ))}
                             </tr>
                         ))}
                         <tr>
                             <td>Pixels tested</td>
-                            <td className="num">{fmt(v.pixels)} ({fmt(v.tiles)} tiles)</td>
-                            <td className="num">{fmt(h.pixels)}</td>
+                            {shown.map(([col, m]) => <td key={col} className="num">{fmt(m.pixels)}</td>)}
                         </tr>
                     </tbody>
                 </table>
             </div>
             <div style={{ marginTop: 12 }}>
                 <Note tone="gold" icon="info">
-                    <strong>Use the holdout column.</strong> It counts only validation pixels that no training
-                    tile covers. {pct(data.train_overlap_share, 0)} of validation pixels were also seen in training.
+                    {split ? (
+                        <><strong>The first column is the expected accuracy on new areas.</strong> The same recipe was
+                        retrained with the scene cut into {Math.round(split.block_km)} km blocks: whole blocks for
+                        training ({split.train_tiles} tiles), choosing the checkpoint ({split.val_tiles}) and testing
+                        ({split.test_tiles}), so no test pixel was seen in training.</>
+                    ) : (
+                        <><strong>Use the holdout column.</strong> It counts only validation pixels that no training
+                        tile covers. {pct(data.train_overlap_share, 0)} of validation pixels were also seen in training.</>
+                    )}
                     <ul style={{ margin: "6px 0 0", paddingLeft: 18 }}>
-                        {data.caveats.map((c) => <li key={c}>{c}</li>)}
+                        {(data.caveats || []).map((c) => <li key={c}>{c}</li>)}
                     </ul>
                 </Note>
             </div>

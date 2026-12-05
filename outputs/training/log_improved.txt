@@ -1,0 +1,31 @@
+  "mix_error": 0.2181,
+[improved] epoch 1/30 loss 1.4687 val mIoU 0.5346 tree IoU 0.3519 (220s) *
+[improved] epoch 2/30 loss 1.1539 val mIoU 0.5693 tree IoU 0.3911 (194s) *
+[improved] epoch 3/30 loss 1.0613 val mIoU 0.5781 tree IoU 0.3901 (174s) *
+[improved] epoch 4/30 loss 1.0007 val mIoU 0.5773 tree IoU 0.4118 (172s)
+[improved] epoch 5/30 loss 0.9899 val mIoU 0.5111 tree IoU 0.3643 (173s)
+[improved] epoch 6/30 loss 0.9615 val mIoU 0.5664 tree IoU 0.3725 (164s)
+[improved] epoch 7/30 loss 0.9279 val mIoU 0.5848 tree IoU 0.4078 (190s) *
+[improved] epoch 8/30 loss 0.9273 val mIoU 0.5960 tree IoU 0.4075 (173s) *
+[improved] epoch 9/30 loss 0.9019 val mIoU 0.6004 tree IoU 0.4126 (173s) *
+[improved] epoch 10/30 loss 0.8853 val mIoU 0.6088 tree IoU 0.4288 (174s) *
+[improved] epoch 11/30 loss 0.8710 val mIoU 0.6171 tree IoU 0.4400 (170s) *
+[improved] epoch 12/30 loss 0.8654 val mIoU 0.5983 tree IoU 0.4178 (184s)
+[improved] epoch 13/30 loss 0.8643 val mIoU 0.5992 tree IoU 0.4197 (182s)
+[improved] epoch 14/30 loss 0.8549 val mIoU 0.6110 tree IoU 0.4528 (176s)
+[improved] epoch 15/30 loss 0.8446 val mIoU 0.6195 tree IoU 0.4481 (189s) *
+[improved] epoch 16/30 loss 0.8416 val mIoU 0.6152 tree IoU 0.4376 (175s)
+[improved] epoch 17/30 loss 0.8287 val mIoU 0.6180 tree IoU 0.4427 (158s)
+[improved] epoch 18/30 loss 0.8322 val mIoU 0.6170 tree IoU 0.4406 (154s)
+[improved] epoch 19/30 loss 0.8215 val mIoU 0.6218 tree IoU 0.4492 (161s) *
+[improved] epoch 20/30 loss 0.8198 val mIoU 0.5997 tree IoU 0.3629 (150s)
+[improved] epoch 21/30 loss 0.8217 val mIoU 0.6151 tree IoU 0.4423 (146s)
+[improved] epoch 22/30 loss 0.8174 val mIoU 0.6185 tree IoU 0.4485 (147s)
+[improved] epoch 23/30 loss 0.7985 val mIoU 0.6247 tree IoU 0.4554 (147s) *
+[improved] epoch 24/30 loss 0.8074 val mIoU 0.6218 tree IoU 0.4532 (144s)
+[improved] epoch 25/30 loss 0.8050 val mIoU 0.6188 tree IoU 0.4494 (145s)
+[improved] epoch 26/30 loss 0.7989 val mIoU 0.6215 tree IoU 0.4524 (144s)
+[improved] epoch 27/30 loss 0.7945 val mIoU 0.6222 tree IoU 0.4526 (144s)
+[improved] epoch 28/30 loss 0.8100 val mIoU 0.6209 tree IoU 0.4504 (144s)
+[improved] epoch 29/30 loss 0.7961 val mIoU 0.6204 tree IoU 0.4493 (146s)
+[improved] epoch 30/30 loss 0.8036 val mIoU 0.6239 tree IoU 0.4505 (143s)

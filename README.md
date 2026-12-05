@@ -118,23 +118,36 @@ flowchart TD
 
 ### 📏 Model Performance
 
-| Metric | All validation pixels | **Holdout pixels only** |
-|---|---|---|
-| Pixel accuracy | 88.71% | **93.28%** |
-| Macro F1 | 0.8717 | **0.8156** |
-| Mean IoU | 0.7772 | **0.7015** |
-| Tree IoU | 0.6259 | **0.5634** |
-| Pixels tested | 13.2 M (202 tiles) | 0.38 M |
+Accuracy on land the model has never seen, measured on a **spatial split**
+(`scripts/train_spatial.py`): the Delhi scene is cut into 10 km blocks and whole
+blocks are used for training (522 tiles), choosing the checkpoint (121) or
+testing (205). Tiles that cross a block border are dropped, so no test pixel is
+ever seen in training.
 
-**Use the holdout column.** The dataset was cut into 256 px tiles every 128 px
-and split at random, so 97% of validation pixels also lie inside a training
-tile, and the checkpoint was chosen on validation loss. The holdout column
-scores only validation pixels that no training tile covers
-(`scripts/evaluate_holdout.py` → `outputs/model_evaluation.json`, shown on the
-Reports page). Even those pixels sit next to training tiles in the same Delhi
-scene, so expect lower accuracy on a new city. Pixel accuracy rises on holdout,
-most likely because the holdout strips are dominated by bare land (bare IoU 0.94); the class-balanced scores (F1, IoU)
-fall, which is the honest signal.
+| Metric (test blocks) | **Original recipe** | Tree-weighted recipe | Deployed model on the same blocks* |
+|---|---|---|---|
+| Pixel accuracy | **82.2%** | 81.7% | 88.6% |
+| Macro F1 | **0.807** | 0.805 | 0.875 |
+| Mean IoU | **0.681** | 0.679 | 0.781 |
+| Tree IoU | **0.538** | 0.530 | 0.641 |
+
+The first column is the expected accuracy on new areas. *The deployed
+checkpoint (`checkpoints/best_model.pth`) uses the original recipe on a random
+split of more tiles, which included most test-block pixels, so its column is
+not a fair test. The tree-weighted recipe (class-weighted loss, flips and
+rotations) did not beat the original on unseen blocks, so it is not used.
+Labels are ESA WorldCover classes, so the scores measure agreement with
+WorldCover. All blocks come from one scene and season; another city or year
+can score lower.
+
+Reproduce:
+
+```bash
+python scripts/train_spatial.py --recipe baseline --epochs 30
+python scripts/train_spatial.py --recipe improved --epochs 30
+python scripts/train_spatial.py --score-checkpoint checkpoints/best_model.random_split.pth
+python scripts/write_model_evaluation.py --recipe baseline   # -> outputs/model_evaluation.json
+```
 
 ### 🌍 Sample Land-Cover Breakdown (analysed region)
 
@@ -398,7 +411,7 @@ A ready-made slide order — one section ≈ one slide:
 4. **Live Demo / Screenshots** — dashboard, GIS map, ranking page
 5. **How It Works** — the 4-stage pipeline (use the architecture diagram)
 6. **The AI Model** — SegFormer + the 4 classes + a before/after prediction image (`comparison.png`)
-7. **Results** — the metrics table, holdout figures (**93.3% accuracy**, F1 0.82, mIoU 0.70) and why they differ from the 88.7% validation score
+7. **Results** — accuracy on held-out 10 km blocks (**82.2% accuracy**, F1 0.81, mIoU 0.68, tree IoU 0.54) and why it is lower than the 88.7% random-split validation score
 8. **Ward Ranking & Recommendations** — top wards, the one Priority score and its weight sensitivity, cost/CO₂/cooling estimates, the multi-year plan
 9. **Tech Stack** — logos: PyTorch, FastAPI, React, Leaflet
 10. **Impact & Future Scope** — scalability to other cities, real-time monitoring

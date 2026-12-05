@@ -48,6 +48,13 @@ from reportlab.platypus import (
     KeepTogether,
 )
 
+import sys
+
+# Run as a script by the API, so put the project root on the path.
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+
+from backend.report_engine import report_extras  # noqa: E402
+
 # ============================================================
 # PATHS
 # ============================================================
@@ -942,6 +949,13 @@ STYLE_TABLE_BOLD = ParagraphStyle(
 )
 
 
+def extra_styles():
+    """Styles and colours handed to report_extras."""
+    return {"section": STYLE_SECTION, "body": STYLE_BODY, "small": STYLE_SMALL,
+            "table": STYLE_TABLE, "table_bold": STYLE_TABLE_BOLD,
+            "border": BORDER, "header_bg": LIGHT_GREEN}
+
+
 # ============================================================
 # IMAGE HELPER
 # ============================================================
@@ -1201,7 +1215,7 @@ def page_header_footer(
     canvas.drawRightString(
         PAGE_WIDTH - 12 * mm,
         5 * mm,
-        f"Page {document.page} of 3"
+        f"Page {document.page}"
     )
 
     canvas.restoreState()
@@ -1792,6 +1806,15 @@ def build_page_two(
             ""
         )
     )
+
+    honest = report_extras.evaluation_flowables(OUTPUTS, extra_styles())
+
+    if honest:
+
+        # Accuracy on pixels the model never saw (model_evaluation.json)
+        # replaces the raw validation log, which overstates accuracy.
+        story.extend(honest)
+        return
 
     if evaluation:
 
@@ -2633,7 +2656,7 @@ def generate_report():
     # --------------------------------------------------------
 
     print(
-        "[REPORT] Creating 3-page landscape PDF..."
+        "[REPORT] Creating landscape PDF..."
     )
 
     document = SimpleDocTemplate(
@@ -2698,6 +2721,25 @@ def generate_report():
         data,
         narrative
     )
+
+    # --------------------------------------------------------
+    # PAGE 4: land, street trees, species, cooling, sensitivity
+    # --------------------------------------------------------
+
+    plan = report_extras.plan_flowables(
+        OUTPUTS,
+        extra_styles()
+    )
+
+    if plan:
+
+        story.append(
+            PageBreak()
+        )
+
+        story.extend(
+            plan
+        )
 
     # --------------------------------------------------------
     # BUILD

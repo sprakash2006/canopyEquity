@@ -1,0 +1,692 @@
+[
+  {
+    "epoch": 1,
+    "train_loss": 1.4687,
+    "val": {
+      "pixel_accuracy": 0.7381,
+      "macro_f1": 0.6867,
+      "mean_iou": 0.5346,
+      "per_class_iou": {
+        "bare": 0.5072,
+        "tree": 0.3519,
+        "built-up": 0.7279,
+        "cropland": 0.5512
+      },
+      "per_class_f1": {
+        "bare": 0.6731,
+        "tree": 0.5206,
+        "built-up": 0.8426,
+        "cropland": 0.7107
+      },
+      "pixels": 7929856
+    },
+    "seconds": 220
+  },
+  {
+    "epoch": 2,
+    "train_loss": 1.1539,
+    "val": {
+      "pixel_accuracy": 0.766,
+      "macro_f1": 0.716,
+      "mean_iou": 0.5693,
+      "per_class_iou": {
+        "bare": 0.5273,
+        "tree": 0.3911,
+        "built-up": 0.7693,
+        "cropland": 0.5894
+      },
+      "per_class_f1": {
+        "bare": 0.6905,
+        "tree": 0.5622,
+        "built-up": 0.8696,
+        "cropland": 0.7417
+      },
+      "pixels": 7929856
+    },
+    "seconds": 194
+  },
+  {
+    "epoch": 3,
+    "train_loss": 1.0613,
+    "val": {
+      "pixel_accuracy": 0.7711,
+      "macro_f1": 0.7225,
+      "mean_iou": 0.5781,
+      "per_class_iou": {
+        "bare": 0.5282,
+        "tree": 0.3901,
+        "built-up": 0.7789,
+        "cropland": 0.6152
+      },
+      "per_class_f1": {
+        "bare": 0.6913,
+        "tree": 0.5613,
+        "built-up": 0.8757,
+        "cropland": 0.7618
+      },
+      "pixels": 7929856
+    },
+    "seconds": 174
+  },
+  {
+    "epoch": 4,
+    "train_loss": 1.0007,
+    "val": {
+      "pixel_accuracy": 0.765,
+      "macro_f1": 0.7232,
+      "mean_iou": 0.5773,
+      "per_class_iou": {
+        "bare": 0.5235,
+        "tree": 0.4118,
+        "built-up": 0.7777,
+        "cropland": 0.5964
+      },
+      "per_class_f1": {
+        "bare": 0.6873,
+        "tree": 0.5833,
+        "built-up": 0.8749,
+        "cropland": 0.7472
+      },
+      "pixels": 7929856
+    },
+    "seconds": 172
+  },
+  {
+    "epoch": 5,
+    "train_loss": 0.9899,
+    "val": {
+      "pixel_accuracy": 0.7166,
+      "macro_f1": 0.6687,
+      "mean_iou": 0.5111,
+      "per_class_iou": {
+        "bare": 0.5398,
+        "tree": 0.3643,
+        "built-up": 0.6804,
+        "cropland": 0.4598
+      },
+      "per_class_f1": {
+        "bare": 0.7011,
+        "tree": 0.5341,
+        "built-up": 0.8098,
+        "cropland": 0.63
+      },
+      "pixels": 7929856
+    },
+    "seconds": 173
+  },
+  {
+    "epoch": 6,
+    "train_loss": 0.9615,
+    "val": {
+      "pixel_accuracy": 0.758,
+      "macro_f1": 0.7123,
+      "mean_iou": 0.5664,
+      "per_class_iou": {
+        "bare": 0.5477,
+        "tree": 0.3725,
+        "built-up": 0.78,
+        "cropland": 0.5652
+      },
+      "per_class_f1": {
+        "bare": 0.7077,
+        "tree": 0.5428,
+        "built-up": 0.8764,
+        "cropland": 0.7222
+      },
+      "pixels": 7929856
+    },
+    "seconds": 164
+  },
+  {
+    "epoch": 7,
+    "train_loss": 0.9279,
+    "val": {
+      "pixel_accuracy": 0.7718,
+      "macro_f1": 0.7284,
+      "mean_iou": 0.5848,
+      "per_class_iou": {
+        "bare": 0.5238,
+        "tree": 0.4078,
+        "built-up": 0.7868,
+        "cropland": 0.6207
+      },
+      "per_class_f1": {
+        "bare": 0.6875,
+        "tree": 0.5794,
+        "built-up": 0.8807,
+        "cropland": 0.766
+      },
+      "pixels": 7929856
+    },
+    "seconds": 190
+  },
+  {
+    "epoch": 8,
+    "train_loss": 0.9273,
+    "val": {
+      "pixel_accuracy": 0.7868,
+      "macro_f1": 0.7378,
+      "mean_iou": 0.596,
+      "per_class_iou": {
+        "bare": 0.5561,
+        "tree": 0.4075,
+        "built-up": 0.7779,
+        "cropland": 0.6425
+      },
+      "per_class_f1": {
+        "bare": 0.7147,
+        "tree": 0.579,
+        "built-up": 0.8751,
+        "cropland": 0.7823
+      },
+      "pixels": 7929856
+    },
+    "seconds": 173
+  },
+  {
+    "epoch": 9,
+    "train_loss": 0.9019,
+    "val": {
+      "pixel_accuracy": 0.7879,
+      "macro_f1": 0.7408,
+      "mean_iou": 0.6004,
+      "per_class_iou": {
+        "bare": 0.5517,
+        "tree": 0.4126,
+        "built-up": 0.7974,
+        "cropland": 0.64
+      },
+      "per_class_f1": {
+        "bare": 0.7111,
+        "tree": 0.5841,
+        "built-up": 0.8873,
+        "cropland": 0.7805
+      },
+      "pixels": 7929856
+    },
+    "seconds": 173
+  },
+  {
+    "epoch": 10,
+    "train_loss": 0.8853,
+    "val": {
+      "pixel_accuracy": 0.7911,
+      "macro_f1": 0.7483,
+      "mean_iou": 0.6088,
+      "per_class_iou": {
+        "bare": 0.5677,
+        "tree": 0.4288,
+        "built-up": 0.7977,
+        "cropland": 0.641
+      },
+      "per_class_f1": {
+        "bare": 0.7243,
+        "tree": 0.6002,
+        "built-up": 0.8875,
+        "cropland": 0.7812
+      },
+      "pixels": 7929856
+    },
+    "seconds": 174
+  },
+  {
+    "epoch": 11,
+    "train_loss": 0.871,
+    "val": {
+      "pixel_accuracy": 0.7979,
+      "macro_f1": 0.7552,
+      "mean_iou": 0.6171,
+      "per_class_iou": {
+        "bare": 0.5815,
+        "tree": 0.44,
+        "built-up": 0.8004,
+        "cropland": 0.6465
+      },
+      "per_class_f1": {
+        "bare": 0.7354,
+        "tree": 0.6111,
+        "built-up": 0.8892,
+        "cropland": 0.7853
+      },
+      "pixels": 7929856
+    },
+    "seconds": 170
+  },
+  {
+    "epoch": 12,
+    "train_loss": 0.8654,
+    "val": {
+      "pixel_accuracy": 0.7794,
+      "macro_f1": 0.74,
+      "mean_iou": 0.5983,
+      "per_class_iou": {
+        "bare": 0.5636,
+        "tree": 0.4178,
+        "built-up": 0.7886,
+        "cropland": 0.623
+      },
+      "per_class_f1": {
+        "bare": 0.7209,
+        "tree": 0.5894,
+        "built-up": 0.8818,
+        "cropland": 0.7677
+      },
+      "pixels": 7929856
+    },
+    "seconds": 184
+  },
+  {
+    "epoch": 13,
+    "train_loss": 0.8643,
+    "val": {
+      "pixel_accuracy": 0.7819,
+      "macro_f1": 0.7404,
+      "mean_iou": 0.5992,
+      "per_class_iou": {
+        "bare": 0.5624,
+        "tree": 0.4197,
+        "built-up": 0.7987,
+        "cropland": 0.6159
+      },
+      "per_class_f1": {
+        "bare": 0.7199,
+        "tree": 0.5912,
+        "built-up": 0.8881,
+        "cropland": 0.7623
+      },
+      "pixels": 7929856
+    },
+    "seconds": 182
+  },
+  {
+    "epoch": 14,
+    "train_loss": 0.8549,
+    "val": {
+      "pixel_accuracy": 0.7907,
+      "macro_f1": 0.7516,
+      "mean_iou": 0.611,
+      "per_class_iou": {
+        "bare": 0.586,
+        "tree": 0.4528,
+        "built-up": 0.7926,
+        "cropland": 0.6125
+      },
+      "per_class_f1": {
+        "bare": 0.739,
+        "tree": 0.6234,
+        "built-up": 0.8843,
+        "cropland": 0.7597
+      },
+      "pixels": 7929856
+    },
+    "seconds": 176
+  },
+  {
+    "epoch": 15,
+    "train_loss": 0.8446,
+    "val": {
+      "pixel_accuracy": 0.7986,
+      "macro_f1": 0.7575,
+      "mean_iou": 0.6195,
+      "per_class_iou": {
+        "bare": 0.5844,
+        "tree": 0.4481,
+        "built-up": 0.7988,
+        "cropland": 0.6466
+      },
+      "per_class_f1": {
+        "bare": 0.7377,
+        "tree": 0.6189,
+        "built-up": 0.8882,
+        "cropland": 0.7853
+      },
+      "pixels": 7929856
+    },
+    "seconds": 189
+  },
+  {
+    "epoch": 16,
+    "train_loss": 0.8416,
+    "val": {
+      "pixel_accuracy": 0.7967,
+      "macro_f1": 0.7538,
+      "mean_iou": 0.6152,
+      "per_class_iou": {
+        "bare": 0.5819,
+        "tree": 0.4376,
+        "built-up": 0.7959,
+        "cropland": 0.6453
+      },
+      "per_class_f1": {
+        "bare": 0.7357,
+        "tree": 0.6088,
+        "built-up": 0.8863,
+        "cropland": 0.7844
+      },
+      "pixels": 7929856
+    },
+    "seconds": 175
+  },
+  {
+    "epoch": 17,
+    "train_loss": 0.8287,
+    "val": {
+      "pixel_accuracy": 0.7966,
+      "macro_f1": 0.7559,
+      "mean_iou": 0.618,
+      "per_class_iou": {
+        "bare": 0.5792,
+        "tree": 0.4427,
+        "built-up": 0.8018,
+        "cropland": 0.6481
+      },
+      "per_class_f1": {
+        "bare": 0.7335,
+        "tree": 0.6137,
+        "built-up": 0.89,
+        "cropland": 0.7865
+      },
+      "pixels": 7929856
+    },
+    "seconds": 158
+  },
+  {
+    "epoch": 18,
+    "train_loss": 0.8322,
+    "val": {
+      "pixel_accuracy": 0.7977,
+      "macro_f1": 0.7554,
+      "mean_iou": 0.617,
+      "per_class_iou": {
+        "bare": 0.5852,
+        "tree": 0.4406,
+        "built-up": 0.7964,
+        "cropland": 0.6459
+      },
+      "per_class_f1": {
+        "bare": 0.7383,
+        "tree": 0.6117,
+        "built-up": 0.8867,
+        "cropland": 0.7849
+      },
+      "pixels": 7929856
+    },
+    "seconds": 154
+  },
+  {
+    "epoch": 19,
+    "train_loss": 0.8215,
+    "val": {
+      "pixel_accuracy": 0.8011,
+      "macro_f1": 0.7592,
+      "mean_iou": 0.6218,
+      "per_class_iou": {
+        "bare": 0.5848,
+        "tree": 0.4492,
+        "built-up": 0.8012,
+        "cropland": 0.6518
+      },
+      "per_class_f1": {
+        "bare": 0.738,
+        "tree": 0.62,
+        "built-up": 0.8897,
+        "cropland": 0.7892
+      },
+      "pixels": 7929856
+    },
+    "seconds": 161
+  },
+  {
+    "epoch": 20,
+    "train_loss": 0.8198,
+    "val": {
+      "pixel_accuracy": 0.7964,
+      "macro_f1": 0.7372,
+      "mean_iou": 0.5997,
+      "per_class_iou": {
+        "bare": 0.5981,
+        "tree": 0.3629,
+        "built-up": 0.7994,
+        "cropland": 0.6385
+      },
+      "per_class_f1": {
+        "bare": 0.7485,
+        "tree": 0.5326,
+        "built-up": 0.8885,
+        "cropland": 0.7793
+      },
+      "pixels": 7929856
+    },
+    "seconds": 150
+  },
+  {
+    "epoch": 21,
+    "train_loss": 0.8217,
+    "val": {
+      "pixel_accuracy": 0.7972,
+      "macro_f1": 0.7542,
+      "mean_iou": 0.6151,
+      "per_class_iou": {
+        "bare": 0.582,
+        "tree": 0.4423,
+        "built-up": 0.791,
+        "cropland": 0.6451
+      },
+      "per_class_f1": {
+        "bare": 0.7358,
+        "tree": 0.6133,
+        "built-up": 0.8833,
+        "cropland": 0.7843
+      },
+      "pixels": 7929856
+    },
+    "seconds": 146
+  },
+  {
+    "epoch": 22,
+    "train_loss": 0.8174,
+    "val": {
+      "pixel_accuracy": 0.798,
+      "macro_f1": 0.7569,
+      "mean_iou": 0.6185,
+      "per_class_iou": {
+        "bare": 0.5869,
+        "tree": 0.4485,
+        "built-up": 0.7973,
+        "cropland": 0.6412
+      },
+      "per_class_f1": {
+        "bare": 0.7397,
+        "tree": 0.6193,
+        "built-up": 0.8872,
+        "cropland": 0.7813
+      },
+      "pixels": 7929856
+    },
+    "seconds": 147
+  },
+  {
+    "epoch": 23,
+    "train_loss": 0.7985,
+    "val": {
+      "pixel_accuracy": 0.8026,
+      "macro_f1": 0.7618,
+      "mean_iou": 0.6247,
+      "per_class_iou": {
+        "bare": 0.5885,
+        "tree": 0.4554,
+        "built-up": 0.8005,
+        "cropland": 0.6544
+      },
+      "per_class_f1": {
+        "bare": 0.7409,
+        "tree": 0.6258,
+        "built-up": 0.8892,
+        "cropland": 0.7911
+      },
+      "pixels": 7929856
+    },
+    "seconds": 147
+  },
+  {
+    "epoch": 24,
+    "train_loss": 0.8074,
+    "val": {
+      "pixel_accuracy": 0.8006,
+      "macro_f1": 0.7596,
+      "mean_iou": 0.6218,
+      "per_class_iou": {
+        "bare": 0.5919,
+        "tree": 0.4532,
+        "built-up": 0.7995,
+        "cropland": 0.6427
+      },
+      "per_class_f1": {
+        "bare": 0.7436,
+        "tree": 0.6238,
+        "built-up": 0.8886,
+        "cropland": 0.7825
+      },
+      "pixels": 7929856
+    },
+    "seconds": 144
+  },
+  {
+    "epoch": 25,
+    "train_loss": 0.805,
+    "val": {
+      "pixel_accuracy": 0.7977,
+      "macro_f1": 0.7571,
+      "mean_iou": 0.6188,
+      "per_class_iou": {
+        "bare": 0.5875,
+        "tree": 0.4494,
+        "built-up": 0.8005,
+        "cropland": 0.6378
+      },
+      "per_class_f1": {
+        "bare": 0.7402,
+        "tree": 0.6201,
+        "built-up": 0.8892,
+        "cropland": 0.7788
+      },
+      "pixels": 7929856
+    },
+    "seconds": 145
+  },
+  {
+    "epoch": 26,
+    "train_loss": 0.7989,
+    "val": {
+      "pixel_accuracy": 0.8003,
+      "macro_f1": 0.7593,
+      "mean_iou": 0.6215,
+      "per_class_iou": {
+        "bare": 0.5915,
+        "tree": 0.4524,
+        "built-up": 0.8002,
+        "cropland": 0.6419
+      },
+      "per_class_f1": {
+        "bare": 0.7433,
+        "tree": 0.623,
+        "built-up": 0.889,
+        "cropland": 0.7819
+      },
+      "pixels": 7929856
+    },
+    "seconds": 144
+  },
+  {
+    "epoch": 27,
+    "train_loss": 0.7945,
+    "val": {
+      "pixel_accuracy": 0.8008,
+      "macro_f1": 0.7598,
+      "mean_iou": 0.6222,
+      "per_class_iou": {
+        "bare": 0.5886,
+        "tree": 0.4526,
+        "built-up": 0.802,
+        "cropland": 0.6458
+      },
+      "per_class_f1": {
+        "bare": 0.741,
+        "tree": 0.6231,
+        "built-up": 0.8901,
+        "cropland": 0.7848
+      },
+      "pixels": 7929856
+    },
+    "seconds": 144
+  },
+  {
+    "epoch": 28,
+    "train_loss": 0.81,
+    "val": {
+      "pixel_accuracy": 0.8003,
+      "macro_f1": 0.7587,
+      "mean_iou": 0.6209,
+      "per_class_iou": {
+        "bare": 0.5866,
+        "tree": 0.4504,
+        "built-up": 0.8007,
+        "cropland": 0.6461
+      },
+      "per_class_f1": {
+        "bare": 0.7395,
+        "tree": 0.621,
+        "built-up": 0.8893,
+        "cropland": 0.785
+      },
+      "pixels": 7929856
+    },
+    "seconds": 144
+  },
+  {
+    "epoch": 29,
+    "train_loss": 0.7961,
+    "val": {
+      "pixel_accuracy": 0.8002,
+      "macro_f1": 0.7584,
+      "mean_iou": 0.6204,
+      "per_class_iou": {
+        "bare": 0.5894,
+        "tree": 0.4493,
+        "built-up": 0.7981,
+        "cropland": 0.6449
+      },
+      "per_class_f1": {
+        "bare": 0.7416,
+        "tree": 0.62,
+        "built-up": 0.8877,
+        "cropland": 0.7841
+      },
+      "pixels": 7929856
+    },
+    "seconds": 146
+  },
+  {
+    "epoch": 30,
+    "train_loss": 0.8036,
+    "val": {
+      "pixel_accuracy": 0.8038,
+      "macro_f1": 0.761,
+      "mean_iou": 0.6239,
+      "per_class_iou": {
+        "bare": 0.5946,
+        "tree": 0.4505,
+        "built-up": 0.7993,
+        "cropland": 0.6512
+      },
+      "per_class_f1": {
+        "bare": 0.7458,
+        "tree": 0.6211,
+        "built-up": 0.8885,
+        "cropland": 0.7888
+      },
+      "pixels": 7929856
+    },
+    "seconds": 143
+  }
+]

@@ -35,3 +35,7 @@ structure.txt
 
 # OpenStreetMap road masks (re-fetched when missing)
 data/cache/
+
+# Spatial-split experiment checkpoints and the old-model backup (15 MB each)
+checkpoints/spatial_*.pth
+checkpoints/*.random_split.pth

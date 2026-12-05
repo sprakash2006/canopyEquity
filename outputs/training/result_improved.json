@@ -1,0 +1,48 @@
+{
+  "recipe": "improved",
+  "epochs": 30,
+  "best_epoch": 23,
+  "class_weights": [
+    0.99,
+    1.311,
+    0.819,
+    0.88
+  ],
+  "validation": {
+    "pixel_accuracy": 0.8026,
+    "macro_f1": 0.7618,
+    "mean_iou": 0.6247,
+    "per_class_iou": {
+      "bare": 0.5885,
+      "tree": 0.4554,
+      "built-up": 0.8005,
+      "cropland": 0.6544
+    },
+    "per_class_f1": {
+      "bare": 0.7409,
+      "tree": 0.6258,
+      "built-up": 0.8892,
+      "cropland": 0.7911
+    },
+    "pixels": 7929856
+  },
+  "test": {
+    "pixel_accuracy": 0.817,
+    "macro_f1": 0.805,
+    "mean_iou": 0.679,
+    "per_class_iou": {
+      "bare": 0.7317,
+      "tree": 0.53,
+      "built-up": 0.7745,
+      "cropland": 0.6798
+    },
+    "per_class_f1": {
+      "bare": 0.845,
+      "tree": 0.6928,
+      "built-up": 0.8729,
+      "cropland": 0.8094
+    },
+    "pixels": 4620288
+  },
+  "checkpoint": "checkpoints\\spatial_improved.pth"
+}

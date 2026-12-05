@@ -1,0 +1,43 @@
+{
+  "recipe": "baseline",
+  "epochs": 30,
+  "best_epoch": 11,
+  "class_weights": null,
+  "validation": {
+    "pixel_accuracy": 0.799,
+    "macro_f1": 0.7564,
+    "mean_iou": 0.6182,
+    "per_class_iou": {
+      "bare": 0.5839,
+      "tree": 0.4463,
+      "built-up": 0.8023,
+      "cropland": 0.6402
+    },
+    "per_class_f1": {
+      "bare": 0.7373,
+      "tree": 0.6172,
+      "built-up": 0.8903,
+      "cropland": 0.7806
+    },
+    "pixels": 7929856
+  },
+  "test": {
+    "pixel_accuracy": 0.8215,
+    "macro_f1": 0.8067,
+    "mean_iou": 0.6814,
+    "per_class_iou": {
+      "bare": 0.7488,
+      "tree": 0.5381,
+      "built-up": 0.7793,
+      "cropland": 0.6595
+    },
+    "per_class_f1": {
+      "bare": 0.8564,
+      "tree": 0.6997,
+      "built-up": 0.8759,
+      "cropland": 0.7948
+    },
+    "pixels": 4620288
+  },
+  "checkpoint": "checkpoints\\spatial_baseline.pth"
+}
