@@ -1,7 +1,7 @@
 {
   "scale": "relative_to_this_run",
   "note": "All CanopyAI scores are relative to this run: each input layer, the impact score and the ward composite are stretched to the range found in this run's area. Use them to rank places within this run. Do not compare raw score values across runs or cities without checking the ranges below.",
-  "created_at": "2026-12-04T20:56:52.928488+00:00",
+  "created_at": "2026-12-05T04:47:12.027981+00:00",
   "inputs": {
     "ndvi": {
       "p2": 0.04598141089081764,
