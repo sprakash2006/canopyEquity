@@ -1,0 +1,511 @@
+% CanopyAI -- IEEE conference paper (revised to match the repository state of Dec 2026).
+% Build: tectonic CanopyAI_IEEE.tex   (or pdflatex twice in Overleaf)
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+\usepackage[T1]{fontenc}
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{array}
+\usepackage{url}
+\usepackage{siunitx}
+\sisetup{group-separator={,},group-minimum-digits=4}
+\graphicspath{{figures/}}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta}
+\tikzset{
+  eng/.style={draw, rounded corners=3pt, thick, align=center, inner sep=4pt, font=\footnotesize},
+  aux/.style={draw, dashed, align=center, inner sep=3pt, fill=gray!8, font=\scriptsize},
+  flow/.style={-{Stealth[length=2.2mm]}, thick},
+}
+\makeatletter
+\newcommand{\linebreakand}{\end{@IEEEauthorhalign}\hfill\mbox{}\par\mbox{}\hfill\begin{@IEEEauthorhalign}}
+\makeatother
+\renewcommand{\algorithmicrequire}{\textbf{Require:}}
+\renewcommand{\algorithmicensure}{\textbf{Ensure:}}
+
+\begin{document}
+
+\title{CanopyAI: Leak-Free Multispectral Canopy Mapping and Equity-Aware Urban Plantation Planning}
+
+\author{
+\IEEEauthorblockN{Sravan Shinde}
+\IEEEauthorblockA{\textit{Dept. of Computer Engineering}\\
+\textit{Vishwakarma Institute of Technology}\\
+Pune -- 411028, India}
+\and
+\IEEEauthorblockN{Siddhant Gade}
+\IEEEauthorblockA{\textit{Dept. of Computer Engineering}\\
+\textit{Vishwakarma Institute of Technology}\\
+Pune -- 411028, India}
+\and
+\IEEEauthorblockN{Rushi Solankar}
+\IEEEauthorblockA{\textit{Dept. of Computer Engineering}\\
+\textit{Vishwakarma Institute of Technology}\\
+Pune -- 411028, India}
+\linebreakand
+\IEEEauthorblockN{Prakash Swami}
+\IEEEauthorblockA{\textit{Dept. of Computer Engineering}\\
+\textit{Vishwakarma Institute of Technology}\\
+Pune -- 411028, India}
+\and
+\IEEEauthorblockN{Prof. Dhiraj Jadhav}
+\IEEEauthorblockA{\textit{Dept. of Computer Engineering}\\
+\textit{Vishwakarma Institute of Technology}\\
+Pune -- 411028, India\\
+dhiraj.jadhav@vit.edu}
+}
+
+\maketitle
+
+\begin{abstract}
+Rapidly urbanizing megacities face severe surface heat islands alongside acute, socially uneven deficits in urban tree canopy, yet municipal plantation drives frequently lack spatially validated canopy maps and infrastructure-aware allocation models. This paper presents CanopyAI, an end-to-end geospatial artificial intelligence and decision-support framework integrating multispectral Sentinel-2 semantic segmentation, socio-environmental impact scoring, and budget-constrained plantation planning across all 250 municipal wards of Delhi, India. We adapt a lightweight hierarchical transformer (SegFormer-B0) to a 13-channel Sentinel-2 Level-2A input (12 spectral bands plus the scene-classification layer) under weak supervision from European Space Agency WorldCover labels, and enforce a strict 10.24~km spatial-block split that drops 161 border-crossing tiles to eliminate pixel leakage. On unseen spatial test blocks the baseline model achieves 82.15\% pixel accuracy, 0.8067 macro-F1, and 0.6814 mean Intersection-over-Union (mIoU), whereas scoring a randomly split checkpoint on the same blocks inflates mIoU by +9.97 percentage points (0.7811), quantifying the hazard of overlapping-tile leakage. Downstream, a 500~m spatially smoothed geometric impact engine combines land surface temperature (LST), canopy deficit, a six-indicator Census and slum vulnerability index, and vegetation deficit, retaining 100\% of the top-20 wards with Spearman $\rho \geq 0.9976$ under $\pm$10\% weight perturbations. Across 250 wards, canopy fraction correlates negatively with LST ($r=-0.700$, $p=3.45\times10^{-38}$) and with vulnerability ($r=-0.174$, $p=0.0057$). OpenStreetMap masking removes 5.95\% of falsely plantable area, while a road-verge fallback allocates \num{204840} street trees across 164 space-constrained wards within a \num{964870}-tree, five-year, survival-adjusted city plan.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Deep learning, environmental equity, multispectral remote sensing, semantic segmentation, spatial cross-validation, urban heat island, urban tree canopy.
+\end{IEEEkeywords}
+
+\section{Introduction}
+Urban tree canopy (UTC) regulates city microclimates through shading and evapotranspiration, sequesters atmospheric carbon, and buffers residents against thermal stress~\cite{ruiz2025,taiwo2026}. In rapidly expanding megacities, unchecked impervious growth intensifies surface urban heat island (UHI) anomalies while leaving dense, socio-economically disadvantaged neighborhoods disproportionately exposed to elevated land surface temperature (LST) and green-space deficits~\cite{taiwo2026,onacillova2022}. Municipal authorities routinely launch city-wide tree-planting drives, yet placements made without spatially explicit canopy inventories, physical exclusion masks, and socio-environmental prioritization fail to direct trees where cooling and equity gains are greatest~\cite{locke2011,casisirano2024}.
+
+Openly accessible Copernicus Sentinel-2 imagery provides 13 spectral bands at 10--60~m resolution, well suited to wall-to-wall land-cover and vegetation monitoring~\cite{helber2019,ulku2022}. Recent hierarchical vision transformers and hybrid convolutional neural network (CNN) architectures capture broader urban spatial context than purely local convolutions~\cite{xie2021,huang2024,teng2026}. However, translating deep remote-sensing segmentation into credible municipal tree-planting policy faces two structural gaps. First, cropped sliding-window tiles truncated at patch borders lose wide-area context~\cite{ding2022}, and random splitting of overlapping city tiles leaks shared pixels across training and evaluation sets, severely overstating generalization accuracy. Second, existing canopy segmentation studies rarely connect pixel-level land-cover masks to municipal decision units, OpenStreetMap (OSM) infrastructure exclusions, road-verge street-tree fallback in built-out urban cores, and survival-adjusted multi-year municipal budgets~\cite{ruiz2025,locke2011,casisirano2024}.
+
+To bridge these gaps, we present CanopyAI, an integrated, open-data framework coupling leak-free multispectral Sentinel-2 canopy mapping with equity-aware ward prioritization and budget-phased plantation planning across all 250 wards of the Municipal Corporation of Delhi (MCD). The primary contributions of this work are fourfold:
+\begin{enumerate}
+\item \textit{Leak-Free Multispectral Segmentation and Leakage Audit:} We adapt SegFormer-B0~\cite{xie2021} to a 13-channel Sentinel-2 Level-2A stack (B01--B09, B8A, B11, B12 and the scene-classification layer, SCL) via pretrained-plus-mean stem initialization under ESA WorldCover 2021~\cite{zanaga2022} weak supervision, and enforce a 10.24~km spatial-block split dropping 161 border-crossing tiles (Section~\ref{sec:method}). We quantify a +9.97 percentage-point mIoU inflation when overlapping tiles are split randomly (0.7811 vs.\ 0.6814; Section~\ref{sec:results}).
+\item \textit{Spatially Smoothed Equity--Need--Suitability Scoring:} We formulate a 500~m Gaussian-smoothed geometric impact index combining LST, canopy deficit, a six-indicator Census~2011 and slum-cluster vulnerability index, and normalized difference vegetation index (NDVI) deficit, alongside a fixed-range absolute need metric for cross-run comparability and an automated $\pm$10\% weight-perturbation audit (100\% top-20 retention, Spearman $\rho \geq 0.9976$).
+\item \textit{Infrastructure-Constrained Open-Land and Street-Verge Allocation:} By masking OSM road footprints (6--20~m wide by highway class) and excluded land uses, we remove 5.95\% (2,034.5~ha) of falsely plantable bare and cropland pixels and introduce a road-verge street-tree fallback that supplies \num{204840} trees across 164/250 space-limited wards.
+\item \textit{Empirical Cooling, Carbon, and Survival-Aware Phased Budgeting:} Integrating an empirical 250-ward ordinary least-squares (OLS) LST--canopy fit (slope $=-5.9411$\,\textdegree C per unit canopy share, $r^2=0.4905$) with maintenance-first multi-year budget scheduling (80\% survival, three-year care), we evaluate city-wide allocation trade-offs across annual budget scenarios.
+\end{enumerate}
+
+The remainder of this paper is organized as follows. Section~\ref{sec:related} synthesizes related literature and contrasts existing pipelines against CanopyAI. Section~\ref{sec:problem} formalizes the notation and problem statement. Section~\ref{sec:method} details the segmentation, scoring, allocation, and phasing modules alongside complexity bounds. Section~\ref{sec:setup} describes datasets, spatial-block experimental protocols, and metrics. Section~\ref{sec:results} presents quantitative results, ablations, sensitivity checks, and error diagnostics. Section~\ref{sec:limits} examines limitations and threats to validity, and Section~\ref{sec:conclusion} concludes the paper.
+
+\section{Related Work}\label{sec:related}
+\subsection{Multispectral Remote Sensing and Transformer Segmentation}
+Sentinel-2 multispectral imagery spans 13 bands across visible, red-edge, near-infrared (NIR), shortwave-infrared (SWIR), and atmospheric channels. Helber et al.~\cite{helber2019} introduced EuroSAT as a 13-band Sentinel-2 benchmark for 10-class land-use classification (98.57\% overall accuracy), demonstrating the discriminative value of full-spectrum optical inputs, although patch-level labels cannot resolve intra-urban canopy geometry. For dense pixel-level tree mapping, Ulku et al.~\cite{ulku2022} benchmarked multispectral segmentation architectures and vegetation indices, showing that spectral index combinations enhance canopy delineation without added inference latency. Global 10~m products such as ESA WorldCover 2021~\cite{zanaga2022} supply practical city-wide supervision when manual crown annotation is unavailable.
+
+Architecturally, transformer and hybrid CNN--Transformer encoders have advanced remote-sensing semantic segmentation~\cite{huang2024}. Xie et al.~\cite{xie2021} proposed SegFormer, pairing a hierarchical Mix Transformer (MiT) encoder with an all-MLP decoder free of fixed positional encodings. In high-resolution remote sensing, the wide-context WiCoNet~\cite{ding2022} explicitly addresses context truncation caused by cropped image tiles, while ST-UNet~\cite{he2022} embeds Swin Transformer blocks alongside CNN decoders via spatial interaction and relational aggregation modules. Recent urban-vegetation studies further couple deep convolutional features with object-based image analysis (OBIA) for urban green-space extraction~\cite{dong2025}, design direct semantic change detection networks separating vegetated and non-vegetated urban transitions~\cite{javed2025}, and adapt vision foundation models with wavelet features under sparse tree labels~\cite{teng2026}. Unlike approaches dependent on commercial very-high-resolution (VHR) imagery or heavy foundation-model backbones, CanopyAI adapts a lightweight SegFormer-B0 directly to free Sentinel-2 scenes under strict spatial-block validation.
+
+\subsection{Urban Heat Islands, Cooling Heterogeneity, and Equity}
+Multi-sensor thermal workflows fusing Landsat~8 thermal infrared bands with Sentinel-2 optical indices refine intra-urban LST mapping~\cite{onacillova2022}. Using Bayesian spatially varying coefficient (SVC) models over Landsat LST and LiDAR data, Ruiz-Valero et al.~\cite{ruiz2025} demonstrated that tree canopy cooling capacity varies substantially across local urban morphology, cautioning against assuming uniform cooling effects across diverse neighborhoods. From an environmental-justice perspective, Taiwo et al.~\cite{taiwo2026} linked longitudinal NDVI disparities to historical planning and socio-demographic inequities via GIS OLS regression, reinforcing the necessity of embedding social vulnerability indicators directly into municipal greening indices.
+
+\subsection{GIS Prioritization and Budgeted Plantation Planning}
+Locke et al.~\cite{locke2011} established the foundational ``need-versus-suitability'' GIS prioritization framework for New York City, separating biophysical planting feasibility from community need. Extending multi-criteria prioritization to a Global South megacity, Casisirano et al.~\cite{casisirano2024} integrated remote sensing, Analytic Hierarchy Process (AHP) expert weights across five environmental-demographic criteria, and Local Moran's~I clustering to produce a Planting Priority Index for Metro Manila. However, as summarized in Table~\ref{tab:lit}, existing GIS ranking frameworks rarely couple leak-free deep multispectral mapping with OSM road/land-use exclusions, road-verge street-tree fallback, $\pm$10\% weight-stability verification, and survival-adjusted multi-year budgeting in a single pipeline.
+
+\begin{table*}[!t]
+\caption{Comparison of Representative Literature Paradigms and the Proposed CanopyAI Framework}
+\label{tab:lit}
+\centering
+\begin{tabular}{@{}llccccl@{}}
+\toprule
+Study & Input / Supervision & Spatial Eval. & Equity & OSM / Verge & Phasing & Primary Limitation \\
+\midrule
+Helber~\cite{helber2019} & 13-band S2 (patch labels) & -- & -- & -- & -- & Scene-level labels only \\
+Ulku~\cite{ulku2022} & Multispectral + VIs & -- & -- & -- & -- & No downstream GIS planning \\
+He~\cite{he2022} & VHR RGB + Swin--UNet & -- & -- & -- & -- & Architecture only; no planning \\
+Teng~\cite{teng2026} & VHR + sparse labels & -- & -- & -- & -- & Heavy VFM; no ward allocation \\
+Locke~\cite{locke2011} & LiDAR / GIS layers & N/A & \checkmark & -- & -- & Static tracts; no cost/phasing \\
+Casisirano~\cite{casisirano2024} & RS + AHP + GIS & N/A & Proxy & -- & -- & Ranking only; no street capacity \\
+Ruiz-Valero~\cite{ruiz2025} & LiDAR + Landsat LST & \checkmark & -- & -- & -- & Cooling inference; no allocation \\
+\midrule
+\textbf{CanopyAI (Ours)} & 13-ch S2 L2A + WorldCover & \checkmark & \checkmark & \checkmark & \checkmark & Single-scene weak labels \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\section{Problem Formulation and Preliminaries}\label{sec:problem}
+Let $\mathbf{X}\in\mathbb{R}^{13\times H\times W}$ denote a co-registered 13-channel Sentinel-2 Level-2A scene covering an urban region partitioned into $W_{\text{ward}}=250$ non-overlapping municipal ward polygons $\{\mathcal{W}_w\}_{w=1}^{250}$. Table~\ref{tab:notation} summarizes all recurring notation.
+
+\begin{table}[!t]
+\caption{Summary of Mathematical Notation}
+\label{tab:notation}
+\centering
+\begin{tabular}{@{}p{0.30\columnwidth}p{0.62\columnwidth}@{}}
+\toprule
+Symbol & Definition \\
+\midrule
+$\mathbf{X}\in\mathbb{R}^{13\times H\times W}$ & 12 L2A bands + SCL, digital numbers $\div$\,\num{10000} \\
+$\mathcal{C}=\{0,1,2,3\}$ & Classes: bare, tree, built-up, cropland \\
+$\mathcal{B}_{r,c}$ & Spatial block of $1024\times1024$ px (10.24~km) \\
+$f_\theta(\cdot)$ & 13-channel CanopySegFormer network \\
+$B(p),P(p),I(p)$ & Pixel benefit, plantability, impact score \\
+$\sigma_{\text{px}}=50$ & Gaussian smoothing scale ($\approx$500~m at 10~m/px) \\
+$\mathcal{W}_w, S_w, S^{\text{abs}}_w$ & Ward $w$, relative Priority score, Absolute Need \\
+$A^{\text{net}}_w, L^{\text{verge}}_w$ & OSM-masked plantable area (m$^2$), verge length (m) \\
+$T^g_w, T^s_w, T_w$ & Ground, street-verge, and total allocated trees \\
+$\beta_{\text{cool}}$ & Fitted OLS LST slope (\textdegree C per canopy share) \\
+$M_y, \gamma_{\text{surv}}$ & Annual budget (INR) and sapling survival (0.80) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Leak-Free Multispectral Canopy Segmentation}
+Given weak supervision masks $\mathbf{Y}\in\mathcal{C}^{H\times W}$ derived from ESA WorldCover 2021 ($\mathcal{C}=\{0$: bare/other, $1$: tree canopy, $2$: built-up, $3$: cropland$\}$), we seek parameters $\theta^*$ of a pixel-wise classifier $f_\theta:\mathbb{R}^{13\times h\times w}\rightarrow\mathbb{R}^{4\times h\times w}$ ($h=w=256$) minimizing the composite segmentation loss over spatially disjoint training tiles $\mathcal{T}_{\text{train}}$:
+\begin{equation}
+\begin{split}
+\theta^*=\arg\min_\theta \frac{1}{|\mathcal{T}_{\text{train}}|}\sum_{(\mathbf{X}_t,\mathbf{Y}_t)\in\mathcal{T}_{\text{train}}}\Big[&\mathcal{L}_{\text{CE}}\big(f_\theta(\mathbf{X}_t),\mathbf{Y}_t\big)\\
+&+\mathcal{L}_{\text{Dice}}\big(f_\theta(\mathbf{X}_t),\mathbf{Y}_t\big)\Big],
+\end{split}
+\label{eq:loss}
+\end{equation}
+subject to strict spatial disjointness across block sets $\mathcal{B}_{\text{train}},\mathcal{B}_{\text{val}},\mathcal{B}_{\text{test}}$:
+\begin{equation}
+\forall t\in\mathcal{T}_s:\ \text{Blocks}(t)\subseteq\mathcal{B}_s,\qquad \mathcal{B}_s\cap\mathcal{B}_{s'}=\emptyset\ \ \forall s\neq s',
+\label{eq:disjoint}
+\end{equation}
+where $\text{Blocks}(t)$ denotes all $1024\times1024$-pixel blocks touched by tile $t$; any tile spanning a boundary between splits is discarded.
+
+\subsection{Ward-Level Prioritization and Budget-Phased Allocation}
+Given the predicted canopy map $\hat{\mathbf{Y}}$, auxiliary thermal, vegetation, and social layers, and infrastructure masks, the planning stage maps each ward $\mathcal{W}_w$ to a composite priority score $S_w\in[0,100]$, feasible ground and street-verge tree counts $(T^g_w,T^s_w)$ bounded by physical space, and a multi-year planting schedule $\{t_{w,y}\}$ under annual budget $M_y$ that funds prior-cohort maintenance before allocating new plantings in Priority-score order.
+
+\textit{Assumptions:} (A1) Weak WorldCover labels proxy broad 10~m urban canopy structure; (A2) cross-sectional ward LST--canopy associations approximate relative cooling ordering, capped at 2.0\,\textdegree C, rather than causal microclimate physics~\cite{ruiz2025}; (A3) fixed unit tree cost (INR 200), street guard cost (INR 1,000), survival ($\gamma_{\text{surv}}=0.80$), and three-year maintenance (INR 60/tree/yr) serve as transparent municipal planning baselines.
+
+\section{Proposed Methodology}\label{sec:method}
+Fig.~\ref{fig:arch} illustrates the four-stage CanopyAI architecture, coupling deep multispectral segmentation, spatially smoothed impact scoring, ward-level zonal aggregation, and infrastructure-constrained plantation optimization.
+
+\begin{figure*}[!t]
+\centering
+\begin{tikzpicture}[node distance=7mm and 9mm]
+\node[aux, text width=21mm] (in) {\textbf{Sentinel-2 L2A}\\13 channels (12 bands + SCL)\\$256{\times}256$ tiles, 10~m grid};
+\node[eng, fill=blue!8, text width=26mm, right=5mm of in] (ai) {\textbf{1. AI Engine}\\CanopySegFormer-B0\\13-ch stem, CE + Dice\\Spatial-block split};
+\node[eng, fill=orange!10, text width=26mm, right=10mm of ai] (im) {\textbf{2. Impact Engine}\\2--98\% scaling, 6-ind.\ UVI\\500~m Gaussian benefit\\$I=\sqrt{(G_\sigma{*}B)\cdot P}$};
+\node[eng, fill=teal!8, text width=26mm, right=10mm of im] (wd) {\textbf{3. Ward Engine}\\OSM roads \& land use\\Zonal stats (250 wards)\\Priority, $\pm$10\% audit};
+\node[eng, fill=green!8, text width=26mm, right=10mm of wd] (pl) {\textbf{4. Planner Engine}\\Ground + street verge\\OLS cooling \& CO$_2$\\5-yr phased budget};
+\node[aux, text width=26mm, below=5mm of im] (ax) {\textbf{Auxiliary layers}\\Landsat 8/9 LST, NDVI,\\CHIRPS rainfall, UVI};
+\node[aux, text width=26mm, below=5mm of wd] (osm) {\textbf{OSM + civic polygons}\\250 MCD wards,\\roads (6--20~m) \& land use};
+\node[aux, text width=26mm, below=5mm of pl] (out) {\textbf{Decision outputs}\\GeoTIFF, GeoJSON, CSV,\\species \& budget report};
+\draw[flow] (in) -- (ai);
+\draw[flow] (ai) -- node[above, font=\scriptsize]{$\hat{\mathbf{Y}}$} (im);
+\draw[flow] (im) -- node[above, font=\scriptsize]{$I(p)$} (wd);
+\draw[flow] (wd) -- node[above, font=\scriptsize]{$S_w, A^{\text{net}}_w$} (pl);
+\draw[flow] (ax) -- (im);
+\draw[flow] (osm) -- (wd);
+\draw[flow] (pl) -- (out);
+\end{tikzpicture}
+\caption{End-to-end four-engine CanopyAI architecture connecting 13-channel Sentinel-2 semantic segmentation, spatially smoothed socio-environmental impact scoring, OpenStreetMap-constrained ward aggregation across 250 Delhi municipal wards, and survival-aware plantation planning.}
+\label{fig:arch}
+\end{figure*}
+
+\subsection{13-Channel Sentinel-2 SegFormer Adaptation and Spatial Splitting}
+We adopt SegFormer-B0 (\texttt{nvidia/mit-b0})~\cite{xie2021} because its hierarchical overlapped patch merging and positional-encoding-free Mix-FFN accommodate tiled inference with low parameter overhead. The input stack holds the 12 Level-2A spectral bands (B01--B09, B8A, B11, B12; the cirrus band B10 is absent from L2A products) followed by the SCL layer, in that channel order. To ingest 13 channels without discarding ImageNet-pretrained filters, we replace the first patch-embedding projection $\mathbf{W}_{\text{rgb}}\in\mathbb{R}^{C_1\times3\times k\times k}$ with $\mathbf{W}_{13}\in\mathbb{R}^{C_1\times13\times k\times k}$ initialized as:
+\begin{equation}
+\begin{split}
+\mathbf{W}_{13}[:,0{:}3]&=\mathbf{W}_{\text{rgb}},\\
+\mathbf{W}_{13}[:,b]&=\tfrac{1}{3}\textstyle\sum_{c=0}^{2}\mathbf{W}_{\text{rgb}}[:,c],\quad b\in\{3,\dots,12\}.
+\end{split}
+\label{eq:stem}
+\end{equation}
+Because the pretrained filters are copied by position, they initialize channels B01--B03 (coastal, blue, green) rather than a true RGB triplet; all 13 channels are then fine-tuned end to end. Input tiles are divided by \num{10000}, and decoder logits are bilinearly upsampled to $256\times256$. We compare two training recipes under~\eqref{eq:loss}: (i) \textit{Spatial Baseline}, using unweighted cross-entropy plus multi-class soft Dice loss without augmentation, and (ii) \textit{Spatial Weighted+Aug}, adding inverse square-root class weights $w_c\propto\big(\sum_i\mathbb{I}[y_i=c]\big)^{-1/2}$ normalized to unit mean ($[0.990, 1.311, 0.819, 0.880]$ for bare, tree, built-up, and cropland) together with random 90\textdegree\ rotations and horizontal flips.
+
+To prevent overlapping-tile data leakage, Fig.~\ref{fig:split} and Algorithm~\ref{alg:split} enforce the spatial disjointness constraint~\eqref{eq:disjoint}. Tiles ($256\times256$ px, stride 128 px) are overlaid onto a $1024\times1024$ px (10.24~km) block grid. Across 200 candidate seeds, Algorithm~\ref{alg:split} selects the block assignment minimizing the $L_1$ class-mix deviation from the full-scene distribution while meeting 20\% test and 15\% validation tile targets. Tiles intersecting more than one split are excluded, and test-block confusion matrices track a global pixel-seen mask so overlapping tiles never double-count any pixel.
+
+\begin{figure}[!t]
+\centering
+\begin{tikzpicture}[node distance=5mm and 4mm, every node/.style={font=\scriptsize}]
+\node[eng, fill=gray!10, text width=23mm, font=\scriptsize] (grid) {\textbf{10.24 km grid}\\25 occupied blocks\\256 px tiles, 128 px step};
+\node[eng, fill=blue!8, text width=23mm, font=\scriptsize, right=of grid] (bal) {\textbf{Balanced split}\\200-seed search\\(min class-mix error)};
+\node[eng, fill=red!8, text width=23mm, font=\scriptsize, right=of bal] (gate) {\textbf{Leakage gate}\\drop 161 border tiles\\(zero shared pixels)};
+\node[eng, fill=orange!10, text width=23mm, font=\scriptsize, below=of bal] (seg) {\textbf{CanopySegFormer}\\30 epochs, AdamW\\best val-mIoU ckpt};
+\node[eng, fill=green!8, text width=23mm, font=\scriptsize, below=of gate] (ev) {\textbf{Deduplicated eval}\\522 / 121 / 205 tiles\\each pixel counted once};
+\draw[flow] (grid) -- (bal);
+\draw[flow] (bal) -- (gate);
+\draw[flow] (gate) -- (ev);
+\draw[flow] (gate.south west) -- (seg.north east);
+\draw[flow] (seg) -- (ev);
+\end{tikzpicture}
+\caption{Leak-free spatial-block partitioning and deduplicated evaluation workflow enforcing zero pixel overlap across training, validation, and test blocks.}
+\label{fig:split}
+\end{figure}
+
+\begin{algorithm}[!t]
+\caption{Leak-Free Spatial-Block Selection and Evaluation}
+\label{alg:split}
+\begin{algorithmic}[1]
+\Require Tile coordinates $\{(r_t,c_t)\}$, class counts, block size $B=1024$, targets ($\alpha_{\text{test}}=0.20$, $\alpha_{\text{val}}=0.15$)
+\Ensure Disjoint splits $(\mathcal{T}_{\text{train}},\mathcal{T}_{\text{val}},\mathcal{T}_{\text{test}})$ and confusion matrix $\mathbf{M}$
+\State Compute scene class proportions $\bar{\mathbf{p}}\in\Delta^3$
+\For{seed $s\in\{0,\dots,199\}$}
+  \State Shuffle occupied blocks with PRNG($s$); fill test ($\alpha_{\text{test}}$), then val ($\alpha_{\text{val}}$), rest train
+  \State Assign tile $t$ to split $k$ iff $\text{Blocks}(t)\subseteq\mathcal{B}_k$; drop border tiles
+  \State $e_s\gets\sum_{k\in\{\text{val},\text{test}\}}\big(\|\mathbf{p}_k-\bar{\mathbf{p}}\|_1+\big|\,|\mathcal{T}_k|/|\mathcal{T}|-\alpha_k\big|\big)$
+\EndFor
+\State Select the split minimizing $e_s$; train $f_\theta$ for 30 epochs (keep best val mIoU)
+\State Initialize $\mathbf{M}\gets\mathbf{0}_{4\times4}$ and seen mask $\mathbf{V}\gets\text{False}^{H\times W}$
+\For{each tile $t\in\mathcal{T}_{\text{test}}$}
+  \State Predict $\hat{\mathbf{Y}}_t$; let $\Omega_t=[r_t,r_t{+}256)\times[c_t,c_t{+}256)$
+  \State Accumulate $(y,\hat{y})$ on $\Omega_t\cap\{\neg\mathbf{V}\}$ into $\mathbf{M}$; set $\mathbf{V}[\Omega_t]\gets\text{True}$
+\EndFor
+\State \Return $\mathbf{M}$
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Spatially Smoothed Impact, Vulnerability, and Ward Scoring}
+For each valid pixel $p$, continuous auxiliary rasters---LST ($T_{\text{LST}}$), NDVI, and socio-economic vulnerability---are robustly scaled between the 2nd and 98th scene percentiles as $\tilde{x}(p)=\text{clip}\big((x(p)-q_2)/(q_{98}-q_2),0,1\big)$ to suppress sensor outliers. Canopy deficit is $D_{\text{can}}(p)=1-\mathbb{I}[\hat{Y}(p)=1]$, and vegetation deficit is $D_{\text{veg}}(p)=1-\tilde{x}_{\text{NDVI}}(p)$. The Delhi Urban Vulnerability Index (UVI$_w$) averages six percentile-ranked ward indicators with equal weight (1/6 each): population density, informal settlement (jhuggi-jhopri, JJ) household density, JJ area share, groundwater depth, illiteracy rate, and lack of piped water on premises (harmonized from Census~2011 tables and DUSIB records to the 2022 ward boundaries).
+
+Pixel-level planting benefit $B(p)$ combines these four normalized drivers using auditable expert weights $\mathbf{w}=(0.35,0.30,0.20,0.15)$:
+\begin{equation}
+\begin{split}
+B(p)={}&0.35\,\tilde{x}_{\text{LST}}(p)+0.30\,D_{\text{can}}(p)\\
+&+0.20\,\text{UVI}(p)+0.15\,D_{\text{veg}}(p).
+\end{split}
+\label{eq:benefit}
+\end{equation}
+
+Plantability combines a land-cover suitability $L(p)$ (bare 0.8, cropland 0.4, tree and built-up 0) with min--max scaled annual rainfall $\tilde{R}(p)$, and is damped where NDVI already indicates vegetation:
+\begin{equation}
+\begin{split}
+P(p)={}&\big(0.85\,L(p)+0.15\,\tilde{R}(p)\big)\\
+&\times\Big(1-\text{clip}\big(\tfrac{\text{NDVI}(p)-0.1}{0.3},0,1\big)\Big),
+\end{split}
+\label{eq:plant}
+\end{equation}
+with $P(p)$ forced to 0 on predicted tree and built-up pixels. Because trees planted on open parcels immediately adjacent to dense, hot residential blocks provide valuable neighborhood shading, we diffuse need with a Gaussian kernel $G_\sigma$ of scale $\sigma_{\text{px}}=50$ pixels ($\approx$500~m) and combine it geometrically with plantability:
+\begin{equation}
+I_{\text{raw}}(p)=\sqrt{\text{clip}\big((G_\sigma*B)(p),0,1\big)\cdot P(p)},
+\label{eq:impact}
+\end{equation}
+so $I(p)=0$ wherever $P(p)=0$, and plantable pixels ($P(p)>0$) are stretched between their 2nd and 98th percentiles to $[0,100]$, propagating missing data as NaN.
+
+At the municipal level, zonal statistics over ward $\mathcal{W}_w$ yield mean, maximum, median, and plantable pixel-count features $(m_w,M_w,\tilde{m}_w,n_w)$, min--max normalized across wards ($\hat{\cdot}$) into the relative Priority score:
+\begin{equation}
+S_w=\big(0.60\,\hat{m}_w+0.20\,\hat{M}_w+0.10\,\hat{\tilde{m}}_w+0.10\,\hat{n}_w\big)\times100.
+\label{eq:priority}
+\end{equation}
+Ward scores $S_w$ in~\eqref{eq:priority} assign relative tiers by rank: Very High (top 10\%), High (next 20\%), Medium (next 30\%), and Low (remaining 40\%). To allow cross-city and multi-year comparison where relative percentile stretching does not apply, we also compute a fixed-range Absolute Need Score $S^{\text{abs}}_w\in[0,100]$ that maps LST over $[30,50]$\,\textdegree C, NDVI over $[0.6,0.0]$, and canopy deficit $1-\text{Canopy}_w$, using the benefit weights rescaled to sum to one $(0.4375, 0.1875, 0.375)$; vulnerability is excluded because the UVI is itself rank-based within each city. Automated sensitivity verification perturbs each weight in~\eqref{eq:benefit} by $\pm$10\% (renormalizing the remaining three to sum to 1) and records top-20 retention and Spearman rank correlation $\rho$.
+
+\begin{algorithm}[!t]
+\caption{Survival-Aware Multi-Year Phased Plantation Plan}
+\label{alg:phase}
+\begin{algorithmic}[1]
+\Require Priority-sorted wards $\{w\}$, budget $M$, horizon $Y$, survival $\gamma=0.80$, care cost $c_m=60$, window $H_m=3$
+\Ensure Annual schedule $\{t_y,s_y,M^{\text{care}}_y,M^{\text{plant}}_y\}_{y=1}^{Y}$
+\State Initialize surviving cohort list $\mathcal{H}\gets[\,]$
+\For{$y=1$ to $Y$}
+  \State $N^{\text{care}}_y\gets\sum_{(y',s_{y'})\in\mathcal{H}}s_{y'}\cdot\mathbb{I}[0<y-y'\leq H_m]$
+  \State $M^{\text{care}}_y\gets\min(M,N^{\text{care}}_y c_m)$;\ \ $M^{\text{avail}}_y\gets M-M^{\text{care}}_y$
+  \State $t_y\gets0$;\ \ $M^{\text{plant}}_y\gets0$
+  \For{each ward $w$ with remaining target $r_w>0$}
+    \State $\bar{c}_w\gets C_w/T_w$
+    \State $k\gets\min\big(r_w,\lfloor(M^{\text{avail}}_y-M^{\text{plant}}_y)/\bar{c}_w\rfloor\big)$
+    \If{$k>0$}
+      \State $r_w\gets r_w-k$;\ \ $t_y\gets t_y+k$;\ \ $M^{\text{plant}}_y\gets M^{\text{plant}}_y+k\bar{c}_w$
+    \EndIf
+  \EndFor
+  \State $s_y\gets\text{round}(\gamma\,t_y)$; append $(y,s_y)$ to $\mathcal{H}$
+\EndFor
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{OSM-Constrained Allocation, Street Fallback, Cooling, and Phasing}
+At 10~m resolution, roads, railway yards, and aprons frequently appear spectrally bare. To prevent overestimating plantable land, we subtract OSM road footprints (carriageway plus verge, 6--20~m wide by highway class, e.g., 20~m motorway, 7~m residential) and excluded polygons (airports, railways, water, military land, cemeteries, landfills, reservoirs) from raw plantable area (bare $+\,0.5\times$cropland) to obtain net plantable area $A^{\text{net}}_w$ and open-land capacity $K^g_w=\lfloor A^{\text{net}}_w/25\,\text{m}^2\rfloor$. Wards also possess a road-verge street-tree capacity $K^s_w=\lfloor0.25\,L^{\text{verge}}_w/10\,\text{m}\rfloor$. Demand $T^{\text{dem}}_w=\text{round}(2000+12000\,\hat{S}_w+6000\,\hat{n}_w)$ is allocated first to open land and then to road verges:
+\begin{equation}
+\begin{split}
+T^g_w&=\min\big(T^{\text{dem}}_w,K^g_w\big),\quad T^s_w=\min\big(T^{\text{dem}}_w-T^g_w,K^s_w\big),\\
+T_w&=T^g_w+T^s_w.
+\end{split}
+\label{eq:alloc}
+\end{equation}
+Ward planting cost combines base sapling cost ($c_{\text{base}}=$ INR 200), a priority maintenance uplift ($u=0.20$), and street tree-guard hardware ($c_{\text{guard}}=$ INR 1,000):
+\begin{equation}
+C_w=\text{round}\big(T_w\,c_{\text{base}}(1+u\,\hat{S}_w)+T^s_w\,c_{\text{guard}}\big).
+\label{eq:cost}
+\end{equation}
+Cooling is estimated by fitting an OLS regression of ward mean LST on ward canopy share across all valid wards (requiring $n\geq10$ and $\beta_{\text{cool}}<0$), converting added trees (assuming $a_{\text{crown}}=20$~m$^2$ per mature tree, bounded by $1-\text{Canopy}_w$) via:
+\begin{equation}
+\begin{split}
+\Delta c_w&=\min\Big(\frac{T_w\,a_{\text{crown}}}{A^{\text{ward}}_w},\,1-\text{Canopy}_w\Big),\\
+\Delta T_w&=\min\big(2.0,\,-\beta_{\text{cool}}\,\Delta c_w\big).
+\end{split}
+\label{eq:cool}
+\end{equation}
+Following~\eqref{eq:alloc}--\eqref{eq:cool}, mature carbon capture is projected at 25~kg~CO$_2$/tree/yr over 10 years (explicitly a mature-tree upper bound). A rule-based trait filter selects up to three native Delhi-region species (from a 17-species catalog excluding invasive \textit{Prosopis juliflora} and high-water \textit{Eucalyptus}) matched by water tier, Ridge fraction ($\geq0.10$), and thermal tercile. Finally, Algorithm~\ref{alg:phase} implements maintenance-first multi-year phasing under an annual budget $M$, paying INR 60/tree/yr for three post-planting years on surviving cohorts ($\gamma_{\text{surv}}=0.80$) before funding new plantings in Priority-score order.
+
+\subsection{Computational Complexity Analysis}
+For a scene of $N_{\text{px}}=H\times W$ pixels tiled into $T$ patches of $256\times256$:
+\begin{itemize}
+\item \textit{Segmentation Inference:} SegFormer-B0 runs in $O(T\cdot hwd)$ time with efficient self-attention over spatially reduced keys, and $O(hw)$ peak activation memory per tile.
+\item \textit{Spatial Smoothing and Scoring:} Using separable 1D Gaussian convolutions (\texttt{scipy.ndimage}), \eqref{eq:impact} runs in $O(\sigma_{\text{px}}N_{\text{px}})$ time and $O(N_{\text{px}})$ space.
+\item \textit{Ward Aggregation and Phasing:} Rasterized zonal statistics execute in $O(N_{\text{px}})$ time; sorting $W_{\text{ward}}=250$ wards requires $O(W_{\text{ward}}\log W_{\text{ward}})$, and Algorithm~\ref{alg:phase} executes in $O(Y\cdot W_{\text{ward}})$ time and $O(W_{\text{ward}}+Y)$ space.
+\end{itemize}
+
+\section{Experimental Setup}\label{sec:setup}
+\subsection{Study Area, Multi-Source Datasets, and Preprocessing}
+Experiments cover the National Capital Territory of Delhi across 250 MCD wards (2022 boundaries) on a 10~m Sentinel-2 grid. The 13-channel input is a 2024 Sentinel-2 L2A scene stored as raw digital numbers (including the +1000 offset of processing baseline 04.00) and divided by \num{10000}; it is paired with 4-class land-cover supervision remapped from ESA WorldCover 2021 v200~\cite{zanaga2022}. Auxiliary layers include pre-monsoon (1~April--15~June, 2022--2023) Landsat~8/9 Collection~2 Level-2 surface temperature (2nd--98th percentile range 37.09--49.62\,\textdegree C), NDVI (0.046--0.696), CHIRPS 2022--2023 mean annual rainfall (647.5--841.4~mm/yr), interpolated groundwater depth, OSM road footprints and land-use exclusions, and the six-indicator UVI built from Census~2011 PCA/HL-14 tables and DUSIB jhuggi-jhopri cluster data apportioned onto the 2022 ward polygons. To enforce zero pixel leakage, Algorithm~\ref{alg:split} splits the Delhi scene at $B=1024$ px (10.24~km) using seed 7 (mix error 0.2181), yielding 522 training tiles, 121 validation tiles (\num{7929856} pixels), 205 test tiles (\num{4620288} deduplicated pixels), and dropping 161 cross-border tiles.
+
+\subsection{Training Protocol and Baselines}
+All spatial segmentation experiments use Python~3.11 and PyTorch with AdamW (learning rate $10^{-4}$, weight decay $10^{-4}$), cosine annealing over 30 epochs, batch size 8, and fixed seed 42 on CPU (\texttt{scripts/train\_spatial.py}). We evaluate: (1) \textit{Spatial Baseline} (unweighted CE + Dice, no augmentation), (2) \textit{Spatial Weighted+Aug} (inverse square-root class weights $[0.990,1.311,0.819,0.880]$, random flips and 90\textdegree\ rotations), and (3) a \textit{Random-Split Leakage Diagnostic}: the same baseline recipe trained on an overlapping random tile split, scored on the identical spatial test blocks. Re-scoring the saved checkpoints reproduces every test-block figure in Table~\ref{tab:seg} exactly. Comparator architectures (e.g., ST-UNet~\cite{he2022}) and multi-seed variance were not run within this study's CPU budget and are left to future work rather than extrapolated.
+
+The deployed dashboard checkpoint uses the baseline recipe trained on the random split of more tiles; it produces the city-wide canopy map consumed by the ward analysis. Its expected accuracy on unseen areas is therefore estimated by the Spatial Baseline row, not by its own (leaked) score. Downstream ward-level sensitivity ($\pm$10\% weight perturbations), OSM exclusions, street-verge reliance, and five-year budget phasing (INR 50M, 100M, 150M per year) are computed directly over all 250 Delhi wards from the saved pipeline outputs.
+
+\subsection{Evaluation Metrics}
+Segmentation quality is measured via Pixel Accuracy ($\text{PA}=\sum_c M_{cc}/\sum_{i,j}M_{ij}$), per-class Intersection-over-Union (IoU$_c$), Mean IoU (mIoU), and Macro-F1:
+\begin{equation}
+\textstyle
+\text{IoU}_c=\frac{TP_c}{TP_c+FP_c+FN_c},\quad \text{F1}_c=\frac{2TP_c}{2TP_c+FP_c+FN_c}.
+\label{eq:metrics}
+\end{equation}
+Ward correlations use Pearson $r$ and Spearman $\rho$ with two-sided $p$-values; the cooling regression reports the OLS slope and $r^2$.
+
+\section{Results and Discussion}\label{sec:results}
+\begin{table*}[!t]
+\caption{4-Class Land-Cover Segmentation Results on Unseen 10.24~km Spatial Test Blocks (\num{4620288} Deduplicated Pixels). Best Leak-Free Results in Bold}
+\label{tab:seg}
+\centering
+\begin{tabular}{@{}lccccccc@{}}
+\toprule
+Model / Protocol & Pixel Acc.$\uparrow$ & Macro-F1$\uparrow$ & Mean IoU$\uparrow$ & Bare IoU$\uparrow$ & Tree IoU$\uparrow$ & Built-up IoU$\uparrow$ & Crop IoU$\uparrow$ \\
+\midrule
+Spatial Baseline (CE+Dice, no aug) & \textbf{0.8215} & \textbf{0.8067} & \textbf{0.6814} & \textbf{0.7488} & \textbf{0.5381} & \textbf{0.7793} & 0.6595 \\
+Spatial Weighted+Aug (CE+Dice) & 0.8170 & 0.8050 & 0.6790 & 0.7317 & 0.5300 & 0.7745 & \textbf{0.6798} \\
+\midrule
+Random-Split Checkpoint$^{*}$ (leaked) & 0.8864$^{*}$ & 0.8745$^{*}$ & 0.7811$^{*}$ & 0.8449$^{*}$ & 0.6413$^{*}$ & 0.8428$^{*}$ & 0.7952$^{*}$ \\
+\bottomrule
+\multicolumn{8}{@{}l}{\footnotesize $^{*}$Inflated: the overlapping random tile split placed test-block pixels in training; shown only to quantify spatial leakage (+9.97 mIoU points).}
+\end{tabular}
+\end{table*}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{fig3_segmentation.png}
+\caption{Segmentation diagnostics: (a) 30-epoch spatial-block validation mIoU and Tree IoU trajectories for the baseline and class-weighted augmented recipes, and (b) unseen test-block IoU comparing leak-free spatial splits against the overlapping-tile random-split leakage artifact.}
+\label{fig:seg}
+\end{figure*}
+
+\subsection{Spatial-Block Segmentation and Random-Split Leakage Audit}
+Table~\ref{tab:seg} and Fig.~\ref{fig:seg} summarize performance on the unseen spatial test blocks (\num{4620288} deduplicated pixels). The Spatial Baseline reaches its highest validation mIoU (0.6182) at epoch 11 and achieves 82.15\% pixel accuracy, 0.8067 macro-F1, 0.6814 mIoU, and 0.5381 Tree IoU (0.6997 Tree F1) on unseen test blocks. Adding inverse square-root class weights and flip/rotation augmentation (Spatial Weighted+Aug) nudges validation mIoU slightly higher (0.6247 at epoch 23) and improves cropland IoU (0.6595 $\rightarrow$ 0.6798), yet slightly trails the unweighted baseline on unseen test blocks (0.6790 mIoU, 0.5300 Tree IoU), indicating that heavier tree weighting (1.311) induces mild false-positive canopy spillover on heterogeneous test blocks.
+
+Crucially, scoring the random-split checkpoint on the exact same test blocks produces an apparent 88.64\% pixel accuracy and 0.7811 mIoU---an artificial +9.97 percentage-point mIoU inflation (+10.32 points on Tree IoU: 0.6413 vs.\ 0.5381) caused by overlapping tiles: in that split 97\% of validation pixels also appeared in training crops. This confirms that spatial-block separation is essential before trusting satellite canopy maps for municipal resource allocation.
+
+To inspect inter-class confusion, Fig.~\ref{fig:cm} plots the row-normalized confusion matrix of the Spatial Baseline on the deduplicated test blocks. Tree canopy has the lowest per-class IoU (0.5381); its recall is 74.5\% but its precision only 66.0\%, so the model over-predicts canopy. Missed tree pixels go mainly to built-up (12.4\% of reference tree pixels) and cropland (8.1\%), while false canopy is drawn chiefly from cropland (10.0\% of cropland pixels) and bare land (7.2\%). At Sentinel-2's 10~m resolution, narrow avenue crowns and scattered neighborhood trees form mixed pixels with adjacent asphalt and peri-urban cropland, consistent with spectral-mixing challenges reported in prior multispectral tree-mapping studies~\cite{ulku2022,dong2025,javed2025}. For reference, the deployed checkpoint's own evaluation report (88.71\% accuracy, 0.7772 mIoU over 13.24M validation pixels) is not a generalization estimate, because those validation tiles overlap its training tiles.
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{fig4_confusion_spatial.png}
+\caption{Row-normalized 4-class confusion matrix of the Spatial Baseline on the unseen, deduplicated spatial test blocks (4.62M pixels). Tree canopy is confused mainly with built-up and cropland edges, owing to 10~m mixed pixels.}
+\label{fig:cm}
+\end{figure}
+
+\subsection{Ward-Level Cooling, Equity Correlations, and Sensitivity}
+Across all 250 MCD wards, Priority scores span 0.00 to 98.86 (mean $22.16\pm14.38$, median 21.00), while fixed-range Absolute Need Scores average $69.58\pm11.03$ (max 87.25). Empirical correlations across the 250 wards confirm two key urban-ecology patterns in Delhi:
+\begin{enumerate}
+\item \textit{Canopy--Heat Mitigation:} Ward mean canopy fraction correlates strongly and negatively with mean LST (Pearson $r=-0.7004$, $p=3.45\times10^{-38}$; Spearman $\rho=-0.7293$, $p=9.26\times10^{-43}$), yielding an OLS slope of $-5.9411$\,\textdegree C per unit canopy share ($r^2=0.4905$; Fig.~\ref{fig:ward}(a)).
+\item \textit{Environmental Inequity:} Ward socio-economic vulnerability correlates negatively with canopy fraction ($r=-0.1742$, $p=0.0057$) and positively with mean LST ($r=+0.1264$, $p=0.0459$), aligning with longitudinal equity evidence that disadvantaged neighborhoods endure hotter surfaces and lower canopy cover~\cite{taiwo2026}.
+\end{enumerate}
+Table~\ref{tab:top10} lists the top 10 priority wards, led by peri-urban heat-stressed wards such as Isapur (98.86; LST 47.91\,\textdegree C; canopy 4.14\%) and Nangal Thakran (87.86), while Fig.~\ref{fig:ward}(b) verifies ranking stability under $\pm$10\% weight perturbations. Across all eight single-factor perturbation scenarios, top-20 ward retention remains 100.0\%, the minimum Spearman rank correlation is $\rho=0.9976$ (under vulnerability +10\%), and the maximum rank shift within the top 20 never exceeds 3 positions.
+
+\begin{table*}[!t]
+\caption{Top 10 Priority Wards Ranked by CanopyAI Composite Score Across 250 Delhi Municipal Wards}
+\label{tab:top10}
+\centering
+\begin{tabular}{@{}rlrrrrrrrr@{}}
+\toprule
+Rank & Ward Name & Priority Score & Abs.\ Need & LST (\textdegree C) & Canopy (\%) & UVI & Trees & Budget (INR) & Est.\ Cool (\textdegree C) \\
+\midrule
+1 & ISAPUR & \textbf{98.86} & 87.25 & 47.91 & 4.14 & 0.115 & 19,317 & 4,636,080 & 0.03 \\
+2 & NANGAL THAKRAN & 87.86 & 80.01 & 44.93 & 4.32 & 0.269 & 16,457 & 3,876,453 & 0.03 \\
+3 & KANJHAWALA & 82.33 & 82.77 & 46.13 & 4.47 & 0.219 & 13,947 & 3,253,977 & 0.05 \\
+4 & CHHAWALA & 80.11 & 78.20 & 45.38 & 8.49 & 0.356 & 17,724 & 4,119,303 & 0.02 \\
+5 & BANKNER & 74.05 & 79.39 & 44.61 & 3.09 & 0.456 & 12,343 & 2,838,397 & 0.08 \\
+6 & BAKHTAWARPUR & 58.65 & 72.71 & 42.19 & 4.01 & 0.204 & 11,881 & 2,658,156 & 0.03 \\
+7 & RANI KHERA & 53.12 & 78.04 & 43.71 & 2.42 & 0.216 & 9,810 & 2,172,840 & 0.06 \\
+8 & MUBARIKPUR & 50.82 & 74.53 & 40.39 & 0.12 & 0.398 & 8,364 & 1,844,776 & 0.31 \\
+9 & NITHARI & 48.98 & 73.72 & 41.00 & 3.40 & 0.324 & 8,198 & 1,802,077 & 0.24 \\
+10 & DICHAON KALAN & 47.37 & 80.85 & 45.51 & 3.22 & 0.230 & 8,612 & 1,887,464 & 0.06 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{fig5_ward_diagnostics.png}
+\caption{Ward-level diagnostics ($n=250$): (a) cross-sectional OLS relationship between ward canopy fraction and mean LST ($r^2=0.4905$, 95\% confidence band) stratified by priority tier, and (b) $\pm$10\% weight-perturbation stability maintaining 100\% top-20 retention and $\rho\geq0.9976$.}
+\label{fig:ward}
+\end{figure*}
+
+\subsection{Infrastructure Masking, Street-Verge, and Phased Budget Ablations}
+Table~\ref{tab:tier} and Fig.~\ref{fig:plan}(a) reveal a structural contrast between outer and inner-city wards. City-wide, OSM road and land-use exclusion reduces raw plantable area from 34,218.2~ha to 32,183.7~ha (removing 5.95\%, or 2,034.5~ha, of non-plantable infrastructure), of which 1,251.6~ha (3.89\%) lies on public land. While all 25 Very High priority wards (outer peri-urban areas with 7.18\% mean canopy and 43.52\,\textdegree C mean LST) absorb \num{245886} trees entirely on open ground, 164/250 wards (65.6\%) exceed their open-land capacity and depend on \num{204840} street-verge trees (21.2\% of the \num{964870}-tree total). Without the street-verge fallback, inner-city Medium and Low tier wards (which exhibit the highest mean vulnerability, 0.59--0.61) would lose \num{82506} and \num{110912} trees, respectively.
+
+City-wide full implementation requires INR 410.21M (\num{410205033}), sequestering 24,121.73~t~CO$_2$/yr at maturity (241,217.3~t over 10 years) with 0.14\,\textdegree C mean ward cooling (up to 0.65\,\textdegree C in compact wards). Table~\ref{tab:phase} and Fig.~\ref{fig:plan}(b) report five-year survival-adjusted phasing via Algorithm~\ref{alg:phase}: under INR 100M/yr, maintenance consumes INR 108.09M (21.6\% of spend) while completing 230/250 wards (\num{758268} surviving trees); raising funding to INR 150M/yr completes all 250 wards (\num{771897} surviving trees, 19,297.42~t/yr mature CO$_2$).
+
+\begin{table}[!t]
+\caption{Allocation Summary by Priority Tier Across 250 Delhi Wards}
+\label{tab:tier}
+\centering
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Tier & Wards & LST (\textdegree C) & Canopy & Trees & Street \\
+\midrule
+Very High & 25 & \textbf{43.52} & 7.18\% & 245,886 & 0.0\% \\
+High & 50 & 41.90 & 21.09\% & 280,162 & 4.1\% \\
+Medium & 75 & 42.20 & 16.52\% & 262,060 & 31.5\% \\
+Low & 100 & 42.29 & 14.34\% & 176,762 & \textbf{62.7\%} \\
+\midrule
+All Wards & 250 & 42.31 & 15.63\% & 964,870 & 21.2\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[!t]
+\caption{Five-Year Survival-Adjusted Phased Budget Ablation ($\gamma=0.80$, 3-Yr Maintenance)}
+\label{tab:phase}
+\centering
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Budget / yr & Planted & Surviving & Care (INR) & Done \\
+\midrule
+INR 50M & 643,622 & 514,898 & 71.38M & 107 / 250 \\
+INR 100M & 947,835 & 758,268 & 108.09M & 230 / 250 \\
+INR 150M & \textbf{964,870} & \textbf{771,897} & 129.90M & \textbf{250 / 250} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{fig6_planning.png}
+\caption{Operational plantation planning: (a) open-land vs.\ street-verge allocation by priority tier (164/250 wards require street fallback), and (b) five-year cumulative surviving trees across annual municipal budget scenarios.}
+\label{fig:plan}
+\end{figure*}
+
+\section{Limitations and Threats to Validity}\label{sec:limits}
+\begin{itemize}
+\item \textit{Methodological Limitations:} Training labels derive from ESA WorldCover 2021~\cite{zanaga2022} rather than field-surveyed crown polygons, so reported IoU measures agreement with a 10~m global product. At 10~m resolution, individual street trees remain sub-pixel mixtures, limiting Tree IoU (0.5381). The imagery (2024), labels (2021), and thermal layers (2022--2023) also come from different years, so land-cover change in between appears as label noise. SegFormer spatial training used a single random seed (42), so seed variance and comparator architectures~\cite{he2022} remain unmeasured.
+\item \textit{Internal Validity:} Composite benefit weights $(0.35,0.30,0.20,0.15)$ are expert-specified rather than learned from health outcomes, although $\pm$10\% perturbations preserve 100\% of the top-20 wards. Census~2011 household rates apportioned to 2022 wards introduce temporal lag relative to recent urban growth. The ward analysis uses the canopy map of the deployed checkpoint, whose unseen-area accuracy is estimated by the Spatial Baseline rather than measured directly.
+\item \textit{External Validity:} Spatial blocks come from a single Delhi Sentinel-2 scene and season; cross-city or multi-season transfer requires re-evaluating domain shift. Relative per-run percentile stretching prevents direct cross-city comparison of $S_w$, motivating the paired fixed-range $S^{\text{abs}}_w$.
+\item \textit{Construct Validity:} The OLS cooling slope measures a cross-sectional \emph{surface} temperature association ($r^2=0.4905$) rather than causal air-temperature effects or locally varying cooling slopes~\cite{ruiz2025}, and the 25~kg~CO$_2$/tree/yr factor is a mature-tree upper bound. Field verification with Delhi civic horticulture remains mandatory before excavation.
+\end{itemize}
+
+\section{Conclusion and Future Work}\label{sec:conclusion}
+We presented CanopyAI, a reproducible end-to-end framework linking multispectral Sentinel-2 SegFormer canopy segmentation, spatially smoothed socio-environmental scoring, OSM-constrained open-land and street-verge capacity estimation, and survival-aware multi-year plantation budgeting across Delhi's 250 municipal wards. Enforcing a 10.24~km spatial-block split prevents overlapping-tile leakage (0.6814 unseen mIoU vs.\ 0.7811 leaked), while ward-level analysis confirms statistically significant negative canopy--LST ($r=-0.700$) and canopy--vulnerability ($r=-0.174$) relationships and shows that the street-verge fallback is indispensable for 164/250 space-constrained wards. Future work will (1) run multi-seed spatial benchmarks against hybrid CNN--Transformer baselines~\cite{teng2026,he2022} with VHR reference labels, (2) replace cross-sectional OLS cooling with spatially varying Bayesian cooling coefficients~\cite{ruiz2025}, and (3) validate cross-city generalization across additional Indian megacities using fixed-range absolute need scales.
+
+\section*{Acknowledgments}
+The authors thank the Department of Computer Engineering, Vishwakarma Institute of Technology (VIT), Pune, and acknowledge open-data providers including ESA Copernicus, USGS Landsat, CHIRPS, OpenStreetMap, the Municipal Corporation of Delhi (MCD), and DUSIB. Artificial intelligence tools were used solely for manuscript formatting, \LaTeX\ structuring, and consistency checking against the code; all research design, code execution, empirical validation, and scientific conclusions are the sole responsibility of the authors.
+
+\textit{Code and Data Availability:} Pipeline source code, trained checkpoints, ward outputs, and the paper source (\texttt{paper/}) are available in the project repository (\url{https://github.com/sprakash2006/canopyEquity}).
+
+\begin{thebibliography}{15}
+\bibitem{ruiz2025} A. Ruiz-Valero, J. F. Pere\~{n}a-Ortiz, and \'{A}. E. Salvo-Tierra, ``Urban tree planting should consider local characteristics: assessing spatial heterogeneity in canopy cooling effects on land surface temperature using Bayesian spatially varying coefficient models,'' \textit{Front. For. Glob. Change}, vol.~8, p.~1644486, 2025.
+\bibitem{taiwo2026} Q. O. Taiwo, V. Shandas, and D. E. Oluyege, ``An assessment of historical planning processes and greenspace distribution (1975--2024): A case study of Portland, Oregon, USA,'' \textit{Land}, vol.~15, no.~3, p.~444, 2026.
+\bibitem{onacillova2022} K. Ona\v{c}illov\'{a}, M. Gallay, D. Paluba, A. P\'{e}liov\'{a}, O. Tokar\v{c}\'{i}k, and D. Laubertov\'{a}, ``Combining Landsat 8 and Sentinel-2 data in Google Earth Engine to derive higher resolution land surface temperature maps in urban environment,'' \textit{Remote Sens.}, vol.~14, no.~16, p.~4076, 2022.
+\bibitem{locke2011} D. H. Locke, J. M. Grove, J. W. Lu, A. Troy, J. P. O'Neil-Dunne, and B. D. Beck, ``Prioritizing preferable locations for increasing urban tree canopy in New York City,'' \textit{Cities Environ.}, vol.~3, no.~1, pp.~1--18, 2011.
+\bibitem{casisirano2024} J. Casisirano, M. Tuminting, R. V. Ramos, and J. M. Medina, ``Tree planting prioritization in National Capital Region, Philippines using remote sensing, analytic hierarchy process and GIS,'' \textit{Int. Arch. Photogramm. Remote Sens. Spatial Inf. Sci.}, vol.~XLVIII-4/W8-2023, pp.~121--127, 2024.
+\bibitem{helber2019} P. Helber, B. Bischke, A. Dengel, and D. Borth, ``EuroSAT: A novel dataset and deep learning benchmark for land use and land cover classification,'' \textit{IEEE J. Sel. Topics Appl. Earth Observ. Remote Sens.}, vol.~12, no.~7, pp.~2217--2226, 2019.
+\bibitem{ulku2022} I. Ulku, E. Akagunduz, and P. Ghamisi, ``Deep semantic segmentation of trees using multispectral images,'' \textit{IEEE J. Sel. Topics Appl. Earth Observ. Remote Sens.}, vol.~15, pp.~7589--7604, 2022.
+\bibitem{xie2021} E. Xie, W. Wang, Z. Yu, A. Anandkumar, J. M. \'{A}lvarez, and P. Luo, ``SegFormer: Simple and efficient design for semantic segmentation with transformers,'' in \textit{Proc. Adv. Neural Inf. Process. Syst. (NeurIPS)}, vol.~34, 2021, pp.~12077--12090.
+\bibitem{huang2024} L. Huang, B. Jiang, S. Lv, Y. Liu, and Y. Fu, ``Deep-learning-based semantic segmentation of remote sensing images: A survey,'' \textit{IEEE J. Sel. Topics Appl. Earth Observ. Remote Sens.}, vol.~17, pp.~8370--8396, 2024.
+\bibitem{teng2026} M. Teng, J. Guo, H. Yue, and J. Yang, ``Wavelet-enhanced foundation model adaptation for weakly supervised urban tree canopy mapping,'' \textit{IEEE Trans. Geosci. Remote Sens.}, vol.~64, p.~4409814, 2026.
+\bibitem{ding2022} L. Ding, D. Lin, S. Lin, J. Zhang, X. Cui, Y. Wang, H. Tang, and L. Bruzzone, ``Looking outside the window: Wide-context transformer for the semantic segmentation of high-resolution remote sensing images,'' \textit{IEEE Trans. Geosci. Remote Sens.}, vol.~60, pp.~1--13, 2022.
+\bibitem{zanaga2022} D. Zanaga, R. Van De Kerchove, D. Daems, W. De Keersmaecker, C. Brockmann, G. Kirches, J. Wevers, O. Cartus, M. Santoro, S. Fritz, M. Lesiv, M. G. Herold, N.-E. Tsendbazar, P. Xu, F. Ramoino, and O. Arino, ``ESA WorldCover 10 m 2021 v200,'' Zenodo, 2022.
+\bibitem{he2022} X. He, Y. Zhou, J. Zhao, D. Zhang, R. Yao, and Y. Xue, ``Swin Transformer embedding UNet for remote sensing image semantic segmentation,'' \textit{IEEE Trans. Geosci. Remote Sens.}, vol.~60, pp.~1--15, 2022.
+\bibitem{dong2025} B. Dong, Y. Lin, Z. Ye, M. Gan, J. Lin, and C. Chen, ``Precision recognition of urban green space: Harnessing deep convolutional feature--object coupling in high-resolution satellite analytics,'' \textit{IEEE J. Sel. Topics Appl. Earth Observ. Remote Sens.}, vol.~18, pp.~24188--24205, 2025.
+\bibitem{javed2025} A. Javed, T. Kim, C. Lee, and Y. Han, ``Deep-learning-based semantic change detection for urban greenery and comprehensive urban areas,'' \textit{IEEE J. Sel. Topics Appl. Earth Observ. Remote Sens.}, vol.~18, pp.~1841--1852, 2025.
+\end{thebibliography}
+
+\end{document}
