@@ -1,0 +1,2086 @@
+{
+ "type": "FeatureCollection",
+ "name": "pune_mock_wards",
+ "features": [
+  {
+   "type": "Feature",
+   "properties": {
+    "ward_id": 1,
+    "ward_name": "PUNE MOCK WARD 01",
+    "total_population": 50096,
+    "total_households": 11542,
+    "slum_households": 2387,
+    "literate_population": 43052,
+    "households_piped_water_premises": 9280,
+    "data_note": "MOCK DATA for testing - not real Census values or ward boundaries"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       73.825,
+       18.44
+      ],
+      [
+       73.8475,
+       18.44
+      ],
+      [
+       73.8475,
+       18.46
+      ],
+      [
+       73.825,
+       18.46
+      ],
+      [
+       73.825,
+       18.44
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "ward_id": 2,
+    "ward_name": "PUNE MOCK WARD 02",
+    "total_population": 58818,
+    "total_households": 13782,
+    "slum_households": 137,
+    "literate_population": 53323,
+    "households_piped_water_premises": 11476,
+    "data_note": "MOCK DATA for testing - not real Census values or ward boundaries"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       73.8475,
+       18.44
+      ],
+      [
+       73.87,
+       18.44
+      ],
+      [
+       73.87,
+       18.46
+      ],
+      [
+       73.8475,
+       18.46
+      ],
+      [
+       73.8475,
+       18.44
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "ward_id": 3,
+    "ward_name": "PUNE MOCK WARD 03",
+    "total_population": 58673,
+    "total_households": 14027,
+    "slum_households": 799,
+    "literate_population": 50736,
+    "households_piped_water_premises": 11955,
+    "data_note": "MOCK DATA for testing - not real Census values or ward boundaries"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       73.87,
+       18.44
+      ],
+      [
+       73.8925,
+       18.44
+      ],
+      [
+       73.8925,
+       18.46
+      ],
+      [
+       73.87,
+       18.46
+      ],
+      [
+       73.87,
+       18.44
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "ward_id": 4,
+    "ward_name": "PUNE MOCK WARD 04",
+    "total_population": 56245,
+    "total_households": 14660,
+    "slum_households": 1282,
+    "literate_population": 51735,
+    "households_piped_water_premises": 12185,
+    "data_note": "MOCK DATA for testing - not real Census values or ward boundaries"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       73.8925,
+       18.44
+      ],
+      [
+       73.915,
+       18.44
+      ],
+      [
+       73.915,
+       18.46
+      ],
+      [
+       73.8925,
+       18.46
+      ],
+      [
+       73.8925,
+       18.44
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "ward_id": 5,
+    "ward_name": "PUNE MOCK WARD 05",
+    "total_population": 69314,
+    "total_households": 17283,
+    "slum_households": 2834,
+    "literate_population": 59662,
+    "households_piped_water_premises": 14320,
+    "data_note": "MOCK DATA for testing - not real Census values or ward boundaries"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       73.8025,
+       18.46
+      ],
+      [
+       73.825,
+       18.46
+      ],
+      [
+       73.825,
+       18.48
+      ],
+      [
+       73.8025,
+       18.48
+      ],
+      [
+       73.8025,
+       18.46
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "ward_id": 6,
+    "ward_name": "PUNE MOCK WARD 06",
+    "total_population": 70997,
+    "total_households": 18649,
+    "slum_households": 2475,
+    "literate_population": 62276,
+    "households_piped_water_premises": 14920,
+    "data_note": "MOCK DATA for testing - not real Census values or ward boundaries"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       73.825,
+       18.46
+      ],
+      [
+       73.8475,
+       18.46
+      ],
+      [
+       73.8475,
+       18.48
+      ],
+      [
+       73.825,
+       18.48
+      ],
+      [
+       73.825,
+       18.46
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "ward_id": 7,
+    "ward_name": "PUNE MOCK WARD 07",
+    "total_population": 79049,
+    "total_households": 18859,
+    "slum_households": 4138,
+    "literate_population": 67649,
+    "households_piped_water_premises": 14571,
+    "data_note": "MOCK DATA for testing - not real Census values or ward boundaries"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       73.8475,
+       18.46
+      ],
+      [
+       73.87,
+       18.46
+      ],
+      [
+       73.87,
+       18.48
+      ],
+      [
+       73.8475,
+       18.48
+      ],
+      [
+       73.8475,
+       18.46
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "ward_id": 8,
+    "ward_name": "PUNE MOCK WARD 08",
+    "total_population": 85586,
+    "total_households": 22091,
+    "slum_households": 6185,
+    "literate_population": 74829,
+    "households_piped_water_premises": 16786,
+    "data_note": "MOCK DATA for testing - not real Census values or ward boundaries"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       73.87,
+       18.46
+      ],
+      [
+       73.8925,
+       18.46
+      ],
+      [
+       73.8925,
+       18.48
+      ],
+      [
+       73.87,
+       18.48
+      ],
+      [
+       73.87,
+       18.46
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "ward_id": 9,
+    "ward_name": "PUNE MOCK WARD 09",
+    "total_population": 56686,
+    "total_households": 13090,
+    "slum_households": 1388,
+    "literate_population": 48239,
+    "households_piped_water_premises": 9701,
+    "data_note": "MOCK DATA for testing - not real Census values or ward boundaries"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       73.8925,
+       18.46
+      ],
+      [
+       73.915,
+       18.46
+      ],
+      [
+       73.915,
+       18.48
+      ],
+      [
+       73.8925,
+       18.48
+      ],
+      [
+       73.8925,
+       18.46
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "ward_id": 10,
+    "ward_name": "PUNE MOCK WARD 10",
+    "total_population": 43530,
+    "total_households": 10991,
+    "slum_households": 1105,
+    "literate_population": 37611,
+    "households_piped_water_premises": 9500,
+    "data_note": "MOCK DATA for testing - not real Census values or ward boundaries"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       73.915,
+       18.46
+      ],
+      [
+       73.9375,
+       18.46
+      ],
+      [
+       73.9375,
+       18.48
+      ],
+      [
+       73.915,
+       18.48
+      ],
+      [
+       73.915,
+       18.46
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "ward_id": 11,
+    "ward_name": "PUNE MOCK WARD 11",
+    "total_population": 56399,
+    "total_households": 12831,
+    "slum_households": 2477,
+    "literate_population": 49032,
+    "households_piped_water_premises": 10548,
+    "data_note": "MOCK DATA for testing - not real Census values or ward boundaries"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       73.78,
+       18.48
+      ],
+      [
+       73.8025,
+       18.48
+      ],
+      [
+       73.8025,
+       18.5
+      ],
+      [
+       73.78,
+       18.5
+      ],
+      [
+       73.78,
+       18.48
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "ward_id": 12,
+    "ward_name": "PUNE MOCK WARD 12",
+    "total_population": 77861,
+    "total_households": 18870,
+    "slum_households": 963,
+    "literate_population": 67737,
+    "households_piped_water_premises": 16569,
+    "data_note": "MOCK DATA for testing - not real Census values or ward boundaries"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       73.8025,
+       18.48
+      ],
+      [
+       73.825,
+       18.48
+      ],
+      [
+       73.825,
+       18.5
+      ],
+      [
+       73.8025,
+       18.5
+      ],
+      [
+       73.8025,
+       18.48
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "ward_id": 13,
+    "ward_name": "PUNE MOCK WARD 13",
+    "total_population": 84833,
+    "total_households": 19921,
+    "slum_households": 4233,
+    "literate_population": 68804,
+    "households_piped_water_premises": 16273,
+    "data_note": "MOCK DATA for testing - not real Census values or ward boundaries"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       73.825,
+       18.48
+      ],
+      [
+       73.8475,
+       18.48
+      ],
+      [
+       73.8475,
+       18.5
+      ],
+      [
+       73.825,
+       18.5
+      ],
+      [
+       73.825,
+       18.48
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "ward_id": 14,
+    "ward_name": "PUNE MOCK WARD 14",
+    "total_population": 89242,
+    "total_households": 23483,
+    "slum_households": 5128,
+    "literate_population": 75454,
+    "households_piped_water_premises": 19635,
+    "data_note": "MOCK DATA for testing - not real Census values or ward boundaries"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       73.8475,
+       18.48
+      ],
+      [
+       73.87,
+       18.48
+      ],
+      [
+       73.87,
+       18.5
+      ],
+      [
+       73.8475,
+       18.5
+      ],
+      [
+       73.8475,
+       18.48
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "ward_id": 15,
+    "ward_name": "PUNE MOCK WARD 15",
+    "total_population": 97920,
+    "total_households": 24536,
+    "slum_households": 3656,
+    "literate_population": 79308,
+    "households_piped_water_premises": 21260,
+    "data_note": "MOCK DATA for testing - not real Census values or ward boundaries"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       73.87,
+       18.48
+      ],
+      [
+       73.8925,
+       18.48
+      ],
+      [
+       73.8925,
+       18.5
+      ],
+      [
+       73.87,
+       18.5
+      ],
+      [
+       73.87,
+       18.48
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "ward_id": 16,
+    "ward_name": "PUNE MOCK WARD 16",
+    "total_population": 93259,
+    "total_households": 22333,
+    "slum_households": 4070,
+    "literate_population": 77321,
+    "households_piped_water_premises": 18751,
+    "data_note": "MOCK DATA for testing - not real Census values or ward boundaries"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       73.8925,
+       18.48
+      ],
+      [
+       73.915,
+       18.48
+      ],
+      [
+       73.915,
+       18.5
+      ],
+      [
+       73.8925,
+       18.5
+      ],
+      [
+       73.8925,
+       18.48
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "ward_id": 17,
+    "ward_name": "PUNE MOCK WARD 17",
+    "total_population": 57686,
+    "total_households": 14506,
+    "slum_households": 1517,
+    "literate_population": 51891,
+    "households_piped_water_premises": 11378,
+    "data_note": "MOCK DATA for testing - not real Census values or ward boundaries"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       73.915,
+       18.48
+      ],
+      [
+       73.9375,
+       18.48
+      ],
+      [
+       73.9375,
+       18.5
+      ],
+      [
+       73.915,
+       18.5
+      ],
+      [
+       73.915,
+       18.48
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "ward_id": 18,
+    "ward_name": "PUNE MOCK WARD 18",
+    "total_population": 41177,
+    "total_households": 9553,
+    "slum_households": 381,
+    "literate_population": 36374,
+    "households_piped_water_premises": 8188,
+    "data_note": "MOCK DATA for testing - not real Census values or ward boundaries"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       73.9375,
+       18.48
+      ],
+      [
+       73.96,
+       18.48
+      ],
+      [
+       73.96,
+       18.5
+      ],
+      [
+       73.9375,
+       18.5
+      ],
+      [
+       73.9375,
+       18.48
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "ward_id": 19,
+    "ward_name": "PUNE MOCK WARD 19",
+    "total_population": 62294,
+    "total_households": 14868,
+    "slum_households": 1701,
+    "literate_population": 55024,
+    "households_piped_water_premises": 12544,
+    "data_note": "MOCK DATA for testing - not real Census values or ward boundaries"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       73.78,
+       18.5
+      ],
+      [
+       73.8025,
+       18.5
+      ],
+      [
+       73.8025,
+       18.52
+      ],
+      [
+       73.78,
+       18.52
+      ],
+      [
+       73.78,
+       18.5
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "ward_id": 20,
+    "ward_name": "PUNE MOCK WARD 20",
+    "total_population": 111018,
+    "total_households": 27339,
+    "slum_households": 4910,
+    "literate_population": 96536,
+    "households_piped_water_premises": 22725,
+    "data_note": "MOCK DATA for testing - not real Census values or ward boundaries"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       73.8025,
+       18.5
+      ],
+      [
+       73.825,
+       18.5
+      ],
+      [
+       73.825,
+       18.52
+      ],
+      [
+       73.8025,
+       18.52
+      ],
+      [
+       73.8025,
+       18.5
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "ward_id": 21,
+    "ward_name": "PUNE MOCK WARD 21",
+    "total_population": 129002,
+    "total_households": 29818,
+    "slum_households": 6085,
+    "literate_population": 113018,
+    "households_piped_water_premises": 23793,
+    "data_note": "MOCK DATA for testing - not real Census values or ward boundaries"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       73.825,
+       18.5
+      ],
+      [
+       73.8475,
+       18.5
+      ],
+      [
+       73.8475,
+       18.52
+      ],
+      [
+       73.825,
+       18.52
+      ],
+      [
+       73.825,
+       18.5
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "ward_id": 22,
+    "ward_name": "PUNE MOCK WARD 22",
+    "total_population": 163383,
+    "total_households": 37332,
+    "slum_households": 8421,
+    "literate_population": 140427,
+    "households_piped_water_premises": 28889,
+    "data_note": "MOCK DATA for testing - not real Census values or ward boundaries"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       73.8475,
+       18.5
+      ],
+      [
+       73.87,
+       18.5
+      ],
+      [
+       73.87,
+       18.52
+      ],
+      [
+       73.8475,
+       18.52
+      ],
+      [
+       73.8475,
+       18.5
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "ward_id": 23,
+    "ward_name": "PUNE MOCK WARD 23",
+    "total_population": 134185,
+    "total_households": 35253,
+    "slum_households": 3885,
+    "literate_population": 115812,
+    "households_piped_water_premises": 27681,
+    "data_note": "MOCK DATA for testing - not real Census values or ward boundaries"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       73.87,
+       18.5
+      ],
+      [
+       73.8925,
+       18.5
+      ],
+      [
+       73.8925,
+       18.52
+      ],
+      [
+       73.87,
+       18.52
+      ],
+      [
+       73.87,
+       18.5
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "ward_id": 24,
+    "ward_name": "PUNE MOCK WARD 24",
+    "total_population": 101890,
+    "total_households": 24259,
+    "slum_households": 4012,
+    "literate_population": 89751,
+    "households_piped_water_premises": 19328,
+    "data_note": "MOCK DATA for testing - not real Census values or ward boundaries"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       73.8925,
+       18.5
+      ],
+      [
+       73.915,
+       18.5
+      ],
+      [
+       73.915,
+       18.52
+      ],
+      [
+       73.8925,
+       18.52
+      ],
+      [
+       73.8925,
+       18.5
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "ward_id": 25,
+    "ward_name": "PUNE MOCK WARD 25",
+    "total_population": 69110,
+    "total_households": 17209,
+    "slum_households": 2013,
+    "literate_population": 60107,
+    "households_piped_water_premises": 13827,
+    "data_note": "MOCK DATA for testing - not real Census values or ward boundaries"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       73.915,
+       18.5
+      ],
+      [
+       73.9375,
+       18.5
+      ],
+      [
+       73.9375,
+       18.52
+      ],
+      [
+       73.915,
+       18.52
+      ],
+      [
+       73.915,
+       18.5
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "ward_id": 26,
+    "ward_name": "PUNE MOCK WARD 26",
+    "total_population": 49466,
+    "total_households": 11451,
+    "slum_households": 2348,
+    "literate_population": 42106,
+    "households_piped_water_premises": 8873,
+    "data_note": "MOCK DATA for testing - not real Census values or ward boundaries"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       73.9375,
+       18.5
+      ],
+      [
+       73.96,
+       18.5
+      ],
+      [
+       73.96,
+       18.52
+      ],
+      [
+       73.9375,
+       18.52
+      ],
+      [
+       73.9375,
+       18.5
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "ward_id": 27,
+    "ward_name": "PUNE MOCK WARD 27",
+    "total_population": 80670,
+    "total_households": 19103,
+    "slum_households": 2767,
+    "literate_population": 68773,
+    "households_piped_water_premises": 14762,
+    "data_note": "MOCK DATA for testing - not real Census values or ward boundaries"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       73.78,
+       18.52
+      ],
+      [
+       73.8025,
+       18.52
+      ],
+      [
+       73.8025,
+       18.54
+      ],
+      [
+       73.78,
+       18.54
+      ],
+      [
+       73.78,
+       18.52
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "ward_id": 28,
+    "ward_name": "PUNE MOCK WARD 28",
+    "total_population": 88882,
+    "total_households": 20810,
+    "slum_households": 5287,
+    "literate_population": 76158,
+    "households_piped_water_premises": 16959,
+    "data_note": "MOCK DATA for testing - not real Census values or ward boundaries"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       73.8025,
+       18.52
+      ],
+      [
+       73.825,
+       18.52
+      ],
+      [
+       73.825,
+       18.54
+      ],
+      [
+       73.8025,
+       18.54
+      ],
+      [
+       73.8025,
+       18.52
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "ward_id": 29,
+    "ward_name": "PUNE MOCK WARD 29",
+    "total_population": 151460,
+    "total_households": 38411,
+    "slum_households": 5351,
+    "literate_population": 125175,
+    "households_piped_water_premises": 32486,
+    "data_note": "MOCK DATA for testing - not real Census values or ward boundaries"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       73.825,
+       18.52
+      ],
+      [
+       73.8475,
+       18.52
+      ],
+      [
+       73.8475,
+       18.54
+      ],
+      [
+       73.825,
+       18.54
+      ],
+      [
+       73.825,
+       18.52
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "ward_id": 30,
+    "ward_name": "PUNE MOCK WARD 30",
+    "total_population": 143140,
+    "total_households": 34582,
+    "slum_households": 9296,
+    "literate_population": 119422,
+    "households_piped_water_premises": 29618,
+    "data_note": "MOCK DATA for testing - not real Census values or ward boundaries"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       73.8475,
+       18.52
+      ],
+      [
+       73.87,
+       18.52
+      ],
+      [
+       73.87,
+       18.54
+      ],
+      [
+       73.8475,
+       18.54
+      ],
+      [
+       73.8475,
+       18.52
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "ward_id": 31,
+    "ward_name": "PUNE MOCK WARD 31",
+    "total_population": 142403,
+    "total_households": 32871,
+    "slum_households": 7969,
+    "literate_population": 117961,
+    "households_piped_water_premises": 25656,
+    "data_note": "MOCK DATA for testing - not real Census values or ward boundaries"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       73.87,
+       18.52
+      ],
+      [
+       73.8925,
+       18.52
+      ],
+      [
+       73.8925,
+       18.54
+      ],
+      [
+       73.87,
+       18.54
+      ],
+      [
+       73.87,
+       18.52
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "ward_id": 32,
+    "ward_name": "PUNE MOCK WARD 32",
+    "total_population": 84760,
+    "total_households": 21995,
+    "slum_households": 4061,
+    "literate_population": 73797,
+    "households_piped_water_premises": 16483,
+    "data_note": "MOCK DATA for testing - not real Census values or ward boundaries"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       73.8925,
+       18.52
+      ],
+      [
+       73.915,
+       18.52
+      ],
+      [
+       73.915,
+       18.54
+      ],
+      [
+       73.8925,
+       18.54
+      ],
+      [
+       73.8925,
+       18.52
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "ward_id": 33,
+    "ward_name": "PUNE MOCK WARD 33",
+    "total_population": 66316,
+    "total_households": 16597,
+    "slum_households": 894,
+    "literate_population": 56257,
+    "households_piped_water_premises": 14257,
+    "data_note": "MOCK DATA for testing - not real Census values or ward boundaries"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       73.915,
+       18.52
+      ],
+      [
+       73.9375,
+       18.52
+      ],
+      [
+       73.9375,
+       18.54
+      ],
+      [
+       73.915,
+       18.54
+      ],
+      [
+       73.915,
+       18.52
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "ward_id": 34,
+    "ward_name": "PUNE MOCK WARD 34",
+    "total_population": 53478,
+    "total_households": 13960,
+    "slum_households": 1585,
+    "literate_population": 47185,
+    "households_piped_water_premises": 11283,
+    "data_note": "MOCK DATA for testing - not real Census values or ward boundaries"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       73.9375,
+       18.52
+      ],
+      [
+       73.96,
+       18.52
+      ],
+      [
+       73.96,
+       18.54
+      ],
+      [
+       73.9375,
+       18.54
+      ],
+      [
+       73.9375,
+       18.52
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "ward_id": 35,
+    "ward_name": "PUNE MOCK WARD 35",
+    "total_population": 60424,
+    "total_households": 14906,
+    "slum_households": 959,
+    "literate_population": 53570,
+    "households_piped_water_premises": 12563,
+    "data_note": "MOCK DATA for testing - not real Census values or ward boundaries"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       73.78,
+       18.54
+      ],
+      [
+       73.8025,
+       18.54
+      ],
+      [
+       73.8025,
+       18.56
+      ],
+      [
+       73.78,
+       18.56
+      ],
+      [
+       73.78,
+       18.54
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "ward_id": 36,
+    "ward_name": "PUNE MOCK WARD 36",
+    "total_population": 91148,
+    "total_households": 22132,
+    "slum_households": 1660,
+    "literate_population": 77886,
+    "households_piped_water_premises": 18396,
+    "data_note": "MOCK DATA for testing - not real Census values or ward boundaries"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       73.8025,
+       18.54
+      ],
+      [
+       73.825,
+       18.54
+      ],
+      [
+       73.825,
+       18.56
+      ],
+      [
+       73.8025,
+       18.56
+      ],
+      [
+       73.8025,
+       18.54
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "ward_id": 37,
+    "ward_name": "PUNE MOCK WARD 37",
+    "total_population": 95768,
+    "total_households": 23168,
+    "slum_households": 6102,
+    "literate_population": 81602,
+    "households_piped_water_premises": 18128,
+    "data_note": "MOCK DATA for testing - not real Census values or ward boundaries"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       73.825,
+       18.54
+      ],
+      [
+       73.8475,
+       18.54
+      ],
+      [
+       73.8475,
+       18.56
+      ],
+      [
+       73.825,
+       18.56
+      ],
+      [
+       73.825,
+       18.54
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "ward_id": 38,
+    "ward_name": "PUNE MOCK WARD 38",
+    "total_population": 117754,
+    "total_households": 28527,
+    "slum_households": 5300,
+    "literate_population": 101399,
+    "households_piped_water_premises": 23940,
+    "data_note": "MOCK DATA for testing - not real Census values or ward boundaries"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       73.8475,
+       18.54
+      ],
+      [
+       73.87,
+       18.54
+      ],
+      [
+       73.87,
+       18.56
+      ],
+      [
+       73.8475,
+       18.56
+      ],
+      [
+       73.8475,
+       18.54
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "ward_id": 39,
+    "ward_name": "PUNE MOCK WARD 39",
+    "total_population": 112201,
+    "total_households": 28158,
+    "slum_households": 6043,
+    "literate_population": 91950,
+    "households_piped_water_premises": 22736,
+    "data_note": "MOCK DATA for testing - not real Census values or ward boundaries"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       73.87,
+       18.54
+      ],
+      [
+       73.8925,
+       18.54
+      ],
+      [
+       73.8925,
+       18.56
+      ],
+      [
+       73.87,
+       18.56
+      ],
+      [
+       73.87,
+       18.54
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "ward_id": 40,
+    "ward_name": "PUNE MOCK WARD 40",
+    "total_population": 90202,
+    "total_households": 20872,
+    "slum_households": 1741,
+    "literate_population": 77190,
+    "households_piped_water_premises": 17501,
+    "data_note": "MOCK DATA for testing - not real Census values or ward boundaries"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       73.8925,
+       18.54
+      ],
+      [
+       73.915,
+       18.54
+      ],
+      [
+       73.915,
+       18.56
+      ],
+      [
+       73.8925,
+       18.56
+      ],
+      [
+       73.8925,
+       18.54
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "ward_id": 41,
+    "ward_name": "PUNE MOCK WARD 41",
+    "total_population": 67570,
+    "total_households": 16573,
+    "slum_households": 758,
+    "literate_population": 60355,
+    "households_piped_water_premises": 13566,
+    "data_note": "MOCK DATA for testing - not real Census values or ward boundaries"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       73.915,
+       18.54
+      ],
+      [
+       73.9375,
+       18.54
+      ],
+      [
+       73.9375,
+       18.56
+      ],
+      [
+       73.915,
+       18.56
+      ],
+      [
+       73.915,
+       18.54
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "ward_id": 42,
+    "ward_name": "PUNE MOCK WARD 42",
+    "total_population": 50825,
+    "total_households": 13268,
+    "slum_households": 487,
+    "literate_population": 45890,
+    "households_piped_water_premises": 10935,
+    "data_note": "MOCK DATA for testing - not real Census values or ward boundaries"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       73.9375,
+       18.54
+      ],
+      [
+       73.96,
+       18.54
+      ],
+      [
+       73.96,
+       18.56
+      ],
+      [
+       73.9375,
+       18.56
+      ],
+      [
+       73.9375,
+       18.54
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "ward_id": 43,
+    "ward_name": "PUNE MOCK WARD 43",
+    "total_population": 63002,
+    "total_households": 14975,
+    "slum_households": 1955,
+    "literate_population": 53436,
+    "households_piped_water_premises": 12777,
+    "data_note": "MOCK DATA for testing - not real Census values or ward boundaries"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       73.8025,
+       18.56
+      ],
+      [
+       73.825,
+       18.56
+      ],
+      [
+       73.825,
+       18.58
+      ],
+      [
+       73.8025,
+       18.58
+      ],
+      [
+       73.8025,
+       18.56
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "ward_id": 44,
+    "ward_name": "PUNE MOCK WARD 44",
+    "total_population": 85403,
+    "total_households": 21085,
+    "slum_households": 1709,
+    "literate_population": 77172,
+    "households_piped_water_premises": 17679,
+    "data_note": "MOCK DATA for testing - not real Census values or ward boundaries"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       73.825,
+       18.56
+      ],
+      [
+       73.8475,
+       18.56
+      ],
+      [
+       73.8475,
+       18.58
+      ],
+      [
+       73.825,
+       18.58
+      ],
+      [
+       73.825,
+       18.56
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "ward_id": 45,
+    "ward_name": "PUNE MOCK WARD 45",
+    "total_population": 87010,
+    "total_households": 21038,
+    "slum_households": 2374,
+    "literate_population": 74579,
+    "households_piped_water_premises": 18144,
+    "data_note": "MOCK DATA for testing - not real Census values or ward boundaries"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       73.8475,
+       18.56
+      ],
+      [
+       73.87,
+       18.56
+      ],
+      [
+       73.87,
+       18.58
+      ],
+      [
+       73.8475,
+       18.58
+      ],
+      [
+       73.8475,
+       18.56
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "ward_id": 46,
+    "ward_name": "PUNE MOCK WARD 46",
+    "total_population": 61000,
+    "total_households": 14170,
+    "slum_households": 2095,
+    "literate_population": 53852,
+    "households_piped_water_premises": 12157,
+    "data_note": "MOCK DATA for testing - not real Census values or ward boundaries"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       73.87,
+       18.56
+      ],
+      [
+       73.8925,
+       18.56
+      ],
+      [
+       73.8925,
+       18.58
+      ],
+      [
+       73.87,
+       18.58
+      ],
+      [
+       73.87,
+       18.56
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "ward_id": 47,
+    "ward_name": "PUNE MOCK WARD 47",
+    "total_population": 69532,
+    "total_households": 15947,
+    "slum_households": 2726,
+    "literate_population": 57584,
+    "households_piped_water_premises": 12497,
+    "data_note": "MOCK DATA for testing - not real Census values or ward boundaries"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       73.8925,
+       18.56
+      ],
+      [
+       73.915,
+       18.56
+      ],
+      [
+       73.915,
+       18.58
+      ],
+      [
+       73.8925,
+       18.58
+      ],
+      [
+       73.8925,
+       18.56
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "ward_id": 48,
+    "ward_name": "PUNE MOCK WARD 48",
+    "total_population": 43870,
+    "total_households": 11051,
+    "slum_households": 253,
+    "literate_population": 36578,
+    "households_piped_water_premises": 9551,
+    "data_note": "MOCK DATA for testing - not real Census values or ward boundaries"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       73.915,
+       18.56
+      ],
+      [
+       73.9375,
+       18.56
+      ],
+      [
+       73.9375,
+       18.58
+      ],
+      [
+       73.915,
+       18.58
+      ],
+      [
+       73.915,
+       18.56
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "ward_id": 49,
+    "ward_name": "PUNE MOCK WARD 49",
+    "total_population": 68642,
+    "total_households": 17492,
+    "slum_households": 2090,
+    "literate_population": 60544,
+    "households_piped_water_premises": 14381,
+    "data_note": "MOCK DATA for testing - not real Census values or ward boundaries"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       73.825,
+       18.58
+      ],
+      [
+       73.8475,
+       18.58
+      ],
+      [
+       73.8475,
+       18.6
+      ],
+      [
+       73.825,
+       18.6
+      ],
+      [
+       73.825,
+       18.58
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "ward_id": 50,
+    "ward_name": "PUNE MOCK WARD 50",
+    "total_population": 61643,
+    "total_households": 15091,
+    "slum_households": 885,
+    "literate_population": 52626,
+    "households_piped_water_premises": 13019,
+    "data_note": "MOCK DATA for testing - not real Census values or ward boundaries"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       73.8475,
+       18.58
+      ],
+      [
+       73.87,
+       18.58
+      ],
+      [
+       73.87,
+       18.6
+      ],
+      [
+       73.8475,
+       18.6
+      ],
+      [
+       73.8475,
+       18.58
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "ward_id": 51,
+    "ward_name": "PUNE MOCK WARD 51",
+    "total_population": 53929,
+    "total_households": 12541,
+    "slum_households": 842,
+    "literate_population": 44918,
+    "households_piped_water_premises": 10319,
+    "data_note": "MOCK DATA for testing - not real Census values or ward boundaries"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       73.87,
+       18.58
+      ],
+      [
+       73.8925,
+       18.58
+      ],
+      [
+       73.8925,
+       18.6
+      ],
+      [
+       73.87,
+       18.6
+      ],
+      [
+       73.87,
+       18.58
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "ward_id": 52,
+    "ward_name": "PUNE MOCK WARD 52",
+    "total_population": 44997,
+    "total_households": 11532,
+    "slum_households": 1287,
+    "literate_population": 38869,
+    "households_piped_water_premises": 9873,
+    "data_note": "MOCK DATA for testing - not real Census values or ward boundaries"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       73.8925,
+       18.58
+      ],
+      [
+       73.915,
+       18.58
+      ],
+      [
+       73.915,
+       18.6
+      ],
+      [
+       73.8925,
+       18.6
+      ],
+      [
+       73.8925,
+       18.58
+      ]
+     ]
+    ]
+   }
+  }
+ ]
+}

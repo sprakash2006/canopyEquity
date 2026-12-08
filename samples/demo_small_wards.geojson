@@ -1,0 +1,294 @@
+{
+ "type": "FeatureCollection",
+ "name": "demo_small_wards",
+ "features": [
+  {
+   "type": "Feature",
+   "properties": {
+    "ward_id": 1,
+    "ward_name": "DEMO WARD A (South-West)",
+    "total_population": 62000,
+    "total_households": 15121,
+    "slum_households": 4536,
+    "literate_population": 52080,
+    "households_piped_water_premises": 11189,
+    "data_note": "MOCK DATA for demo - not real Census values or ward boundaries"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       73.857481,
+       18.524491
+      ],
+      [
+       73.852409,
+       18.52451
+      ],
+      [
+       73.847162,
+       18.522588
+      ],
+      [
+       73.842529,
+       18.527486
+      ],
+      [
+       73.837457,
+       18.52751
+      ],
+      [
+       73.832316,
+       18.526757
+      ],
+      [
+       73.832316,
+       18.49739
+      ],
+      [
+       73.861224,
+       18.49739
+      ],
+      [
+       73.860353,
+       18.502793
+      ],
+      [
+       73.861564,
+       18.508484
+      ],
+      [
+       73.860965,
+       18.513925
+      ],
+      [
+       73.856338,
+       18.518809
+      ],
+      [
+       73.857481,
+       18.524491
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "ward_id": 2,
+    "ward_name": "DEMO WARD B (South-East)",
+    "total_population": 41000,
+    "total_households": 10000,
+    "slum_households": 800,
+    "literate_population": 38130,
+    "households_piped_water_premises": 9500,
+    "data_note": "MOCK DATA for demo - not real Census values or ward boundaries"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       73.857481,
+       18.524491
+      ],
+      [
+       73.856338,
+       18.518809
+      ],
+      [
+       73.860965,
+       18.513925
+      ],
+      [
+       73.861564,
+       18.508484
+      ],
+      [
+       73.860353,
+       18.502793
+      ],
+      [
+       73.861224,
+       18.49739
+      ],
+      [
+       73.879684,
+       18.49739
+      ],
+      [
+       73.879684,
+       18.51503
+      ],
+      [
+       73.87517,
+       18.51675
+      ],
+      [
+       73.870274,
+       18.517572
+      ],
+      [
+       73.865884,
+       18.519583
+      ],
+      [
+       73.861659,
+       18.521981
+      ],
+      [
+       73.857481,
+       18.524491
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "ward_id": 3,
+    "ward_name": "DEMO WARD C (North-East)",
+    "total_population": 35000,
+    "total_households": 8536,
+    "slum_households": 426,
+    "literate_population": 32900,
+    "households_piped_water_premises": 8279,
+    "data_note": "MOCK DATA for demo - not real Census values or ward boundaries"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       73.857481,
+       18.524491
+      ],
+      [
+       73.861659,
+       18.521981
+      ],
+      [
+       73.865884,
+       18.519583
+      ],
+      [
+       73.870274,
+       18.517572
+      ],
+      [
+       73.87517,
+       18.51675
+      ],
+      [
+       73.879684,
+       18.51503
+      ],
+      [
+       73.879684,
+       18.54261
+      ],
+      [
+       73.852214,
+       18.54261
+      ],
+      [
+       73.852519,
+       18.538769
+      ],
+      [
+       73.852271,
+       18.534766
+      ],
+      [
+       73.855153,
+       18.531674
+      ],
+      [
+       73.856416,
+       18.528111
+      ],
+      [
+       73.857481,
+       18.524491
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "ward_id": 4,
+    "ward_name": "DEMO WARD D (North-West)",
+    "total_population": 54000,
+    "total_households": 13170,
+    "slum_households": 2897,
+    "literate_population": 46440,
+    "households_piped_water_premises": 10799,
+    "data_note": "MOCK DATA for demo - not real Census values or ward boundaries"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       73.857481,
+       18.524491
+      ],
+      [
+       73.856416,
+       18.528111
+      ],
+      [
+       73.855153,
+       18.531674
+      ],
+      [
+       73.852271,
+       18.534766
+      ],
+      [
+       73.852519,
+       18.538769
+      ],
+      [
+       73.852214,
+       18.54261
+      ],
+      [
+       73.832316,
+       18.54261
+      ],
+      [
+       73.832316,
+       18.526757
+      ],
+      [
+       73.837457,
+       18.52751
+      ],
+      [
+       73.842529,
+       18.527486
+      ],
+      [
+       73.847162,
+       18.522588
+      ],
+      [
+       73.852409,
+       18.52451
+      ],
+      [
+       73.857481,
+       18.524491
+      ]
+     ]
+    ]
+   }
+  }
+ ]
+}
